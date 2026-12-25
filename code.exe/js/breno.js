@@ -48,7 +48,8 @@ function atualizaAgente(a, P) {
   } else if (a.est === 'bomba') {
     a.vz -= .16; a.z = Math.max(0, a.z + a.vz); a.x += a.vx;
     const e = alvos().find(o => toca(a, o, 9, 13, 14)); if (!a.z || e) { explosao(a.x, a.y, a.z + 4, .7); for (const o of alvos()) if (Math.abs(o.x - a.x) < 26 + o.larg && Math.abs(o.y - a.y) < 18 + (o.prof || 0) && o.z < a.z + 40) fere(o, { dano: forcaAg(9), emp: 1.6, sobe: 3, cai: true, dir: Math.sign(o.x - a.x) || a.dir, peso: 26, forte: true, energia: .6 }, o.x, a.z + 8); quebraEm(a.x, a.y, 18, 16); volta(a); a.vz = 3; }
-  } else if (a.est === 'carrega') { const trem = P.golpe === 'b_trem'; a.x = P.x + (trem ? P.dir * (20 + a.n * 12) : (a.n - 1) * 13); a.y = P.y + (trem ? .3 : a.n % 2 ? 1 : -1); a.z = 0; a.dir = P.dir; a.mov = true; a.anda += .4; if (P.est !== 'golpe' || !GOLPES[P.golpe].carrega) volta(a); }
+  } else if (a.est === 'carrega') { const trem = P.golpe === 'b_trem'; a.x = P.x + (trem ? P.dir * (20 + a.n * 12) : (a.n - 1) * 13); a.y = P.y + (trem ? .3 : a.n % 2 ? 1 : -1); a.z = 0; a.dir = P.dir; a.mov = true; a.anda += .4; if (P.est !== 'golpe' || !GOLPES[P.golpe].carrega) volta(a);
+  } else if (a.est === 'funde' && P.est !== 'funde' && !J.proj.some(p => p.tipo === 'mega')) volta(a);      // o gigante sumiu antes da hora
   a.x = lim(a.x, J.cam - 40, J.cam + VW + 40); a.y = lim(a.y, RUA_MIN, RUA_MAX);
 }
 
