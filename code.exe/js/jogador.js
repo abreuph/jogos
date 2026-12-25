@@ -72,7 +72,7 @@ const PERS = {
   breno: { nome: 'BRENO', vel: [1.35, 2.55], hp: 115, arma: 2, ini: { S: 'b_barriga', C: 'b_aponta', R: 'b_trem' }, nomes: NOMES_B, icone: { soco: 'modelo', crocs: 'agente4', lente: 'contexto' }, rosto: 'rosto',
     cor: '#46d08a', custo: [80, 60], sprArma: 'agentinho', resumo: ['CHEFE DE EQUIPE: LUTA COM', 'MINI AGENTES E CHAMA', 'UM ENXAME'], barras: [3, 3, 5],
     semArma: 'SENTINELA CARREGANDO', furia: 'AGENTES, UNIDOS!',
-    cmd: [['J / K', 'BARRIGADA / AGENTE GRUDA E DÁ CHOQUE'], ['L', 'AGENTE SENTINELA: ATIRA'], ['I', 'ENXAME: TRAVA E ELIMINA TODOS'], ['U', 'AGENTE GIGANTE (COM O REATOR)']],
+    cmd: [['J / K', 'BARRIGADA / AGENTE QUE DÁ CHOQUE'], ['L', 'AGENTE SENTINELA: ATIRA'], ['I', 'ENXAME: TRAVA E ELIMINA TODOS'], ['U', 'AGENTE GIGANTE (COM O REATOR)']],
     combos: [['J J J J', 'BARRIGA, FOGUETE E DEPLOY'], ['J J K', 'AGENTES JOGAM PARA CIMA'], ['J J L', 'ABRAÇO COLETIVO'], ['CORRER + J', 'TREM DE AGENTES'], ['CORRER + K', 'TOBOGÃ DE BARRIGA'], ['PULO + J', 'CHUVA DE AGENTES'], ['PULO + K', 'BARRIGADA DO ALTO']],
     poder: { soco: ['MODELO TURBO', 'BARRIGADA E AGENTES +40%'], crocs: ['SENTINELA TURBO', 'ATIRA MAIS RÁPIDO E DURA MAIS'], lente: ['CONTEXTO GIGANTE', 'ENXAME MAIOR, MAIS FORTE E MAIS BARATO'], reator: ['REATOR DE ANDROIDE', 'APERTE U: AGENTE GIGANTE!'] } },
 };
