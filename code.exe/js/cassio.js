@@ -87,7 +87,7 @@ function hackeia(e, dir, P) {
     fere(e, { dano: 20, emp: .6, dir, atordoa: 60, peso: 60, forte: true }, e.x, 40); flutua(e.chefe ? 'TEM ANTIVÍRUS!' : 'BATA MAIS NELE PRIMEIRO!', e.x, e.y, Math.min(90, e.alt + 14), '#ffd65a', 60); gastaPendrive(130); return;
   }
   J.inimigos = J.inimigos.filter(o => o !== e); const vida = P.pod.crocs ? 660 : 420;
-  Object.assign(e, { aliado: true, vida, vidaMax: vida, vez: false, vx: 0, vz: 0, z: e.f.voa || 0, carga: 0, bola: null, espera: 10 }); muda(e, 'anda'); J.aliados.push(e); gastaPendrive(vida + 60);
+  Object.assign(e, { aliado: true, vida, vidaMax: vida, vez: false, vx: 0, vz: 0, z: e.f.voa || 0, carga: 0, raio: 0, bola: null, espera: 10 }); muda(e, 'anda'); J.aliados.push(e); gastaPendrive(vida + 60);
   J.combo++; J.comboT = 100; J.placar += 300; flutua('HACKEADO!', e.x, e.y, e.alt + 14, '#78ff96', 60); J.aneis.push({ x: e.x, y: e.y, z: 26, r: 6, v: 3, t: 14, c: '#78ff96' });
 }
 function atualizaAliados() {

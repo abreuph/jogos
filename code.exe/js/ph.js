@@ -47,7 +47,7 @@ const JOELHADA = [5, 23, 41], VOLEIO = 60;
 function tentaEmbaixar(P) {
   const e = alvos().filter(o => !o.chefe && !['preso', 'queda'].includes(o.est) && Math.abs(o.y - P.y) < 14 && (o.x - P.x) * P.dir > -6 && (o.x - P.x) * P.dir < 30 + o.larg && o.z < 46).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0];
   if (!e) return false;
-  P.preso = e; e.vx = e.vz = 0; e.vez = false; e.carga = 0; e.pousou = true; e.quicou = false; muda(e, 'preso'); P.x0 = e.x; muda(P, 'embaixa'); Entrada.limpa(); return true;
+  P.preso = e; e.vx = e.vz = 0; e.vez = false; e.carga = e.raio = 0; e.pousou = true; e.quicou = false; muda(e, 'preso'); P.x0 = e.x; muda(P, 'embaixa'); Entrada.limpa(); return true;
 }
 function estadoEmbaixa(P) {
   P.inv = 4; const e = P.preso;

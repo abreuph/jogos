@@ -28,7 +28,7 @@ function tentaAgarrar(P) {
   const e = alvos().filter(o => !o.chefe && !['voando', 'preso', 'queda'].includes(o.est) && Math.abs(o.y - P.y) < 14 && (o.x - P.x) * P.dir > -6 && (o.x - P.x) * P.dir < 36 + o.larg)
     .sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0];
   if (!e) return false;
-  P.preso = e; muda(e, 'preso'); e.vez = false; e.carga = 0; e.vx = e.vz = 0; e.pousou = true; P.testas = 0; P.cab = 0; P.inv = Math.max(P.inv, 24);
+  P.preso = e; muda(e, 'preso'); e.vez = false; e.carga = e.raio = 0; e.vx = e.vz = 0; e.pousou = true; P.testas = 0; P.cab = 0; P.inv = Math.max(P.inv, 24);
   muda(P, 'agarra'); Som.toca('agarra'); treme(1, 3); Entrada.limpa(); return true;
 }
 function pancadaNoChao(x, y, raio, dano, fora) {
