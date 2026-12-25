@@ -1,0 +1,143 @@
+// Cenas, placar, laco principal.
+'use strict';
+function sombra(o, r) { elipse(o.x - J.cam, o.y, Math.max(3, r - o.z * .05), Math.max(1, Math.round(r / 5)), 'rgba(12,8,20,.5)'); }
+function barra(x, y, w, h, k, c, c2 = '#5a1420') { ret(x - 1, y - 1, w + 2, h + 2, '#fff'); ret(x, y, w, h, '#1c1424'); ret(x, y, w, h, c2); const n = Math.max(0, w * k); ret(x, y, n, h, c); ret(x, y, n, 1, 'rgba(255,255,255,.55)'); ret(x, y + h - 1, w, 1, 'rgba(0,0,0,.3)'); }
+
+function desenhaMundo() {
+  const cam = J.cam, tr = J.tremor; J.cam = Math.round(cam);
+  g.save(); if (tr && OPC.tremor) g.translate(Math.round(rnd(-tr, tr) * .5), Math.round(rnd(-tr, tr) * .5));
+  desenhaCenario(J.cam); desenhaCarros(J.cam); fundoTravado(); fundoChefe();
+  for (const p of J.proj) if (p.tipo === 'missil') { const k = lim(1 - p.z / 210, 0, 1), r = p.grande ? 1.5 : 1; elipse(p.x - J.cam, p.y, (6 + 14 * k) * r, (2 + 3 * k) * r | 0, J.t % 6 < 3 ? 'rgba(255,48,60,.7)' : 'rgba(255,48,60,.35)'); } else if (!['choque', 'parede', 'coluna'].includes(p.tipo)) sombra(p, p.tipo === 'mega' ? 40 : p.tipo === 'clone' ? 13 : 5);
+  const l = [];
+  for (const q of J.quebra) if (Math.abs(q.x - J.cam - 192) < 230) l.push([q.q ? q.y - 60 : q.y, () => { if (!q.q) sombra(q, 13); const qx = q.x - J.cam + (q.t > 0 ? (q.t % 4 < 2 ? 1 : -1) : 0); J.fase === 5 ? desenhaDado(q, qx, q.y) : sprite('obj', q.tipo + (q.q ? '_q' : ''), 0, qx, q.y); }]);
+  for (const i of J.itens) l.push([i.y, () => { sombra(i, 8); if (i.poder) { g.globalAlpha = .25 + .15 * Math.sin(J.t * .15); ret(i.x - J.cam - 9, 0, 18, i.y - i.z, '#ffd65a'); g.globalAlpha = 1; } sprite('obj', (i.poder && ficha().icone[i.tipo]) || i.tipo, 0, i.x - J.cam, i.y - i.z - (i.poder ? 3 + Math.sin(J.t * .1) * 2 : 0)); }]);
+  for (const e of J.inimigos) l.push([e.y, () => { e.alfa !== undefined && e.alfa < .5 || sombra(e, e.chefe ? e.larg * 1.6 : e.larg + 6); e.chefe ? desenhaChefe(e) : desenhaInimigo(e); if (e.bug > 0) desenhaBug(e); }]);
+  for (const e of J.aliados) l.push([e.y, () => desenhaAliado(e)]);
+  if (J.ph && !(J.cena === 'final' && J.fin.dela)) l.push([J.ph.y + .1, () => { sombra(J.ph, J.ph.est === 'moto' ? 31 : 13); desenhaPH(); }]);
+  l.push(...agentesNaCena());
+  for (const m of J.motos) l.push([m.y, () => desenhaMotoSo(m)]);
+  for (const p of J.proj) l.push([p.y + (p.tipo === 'choque' ? -8 : .2), () => desenhaProj(p)]);
+  l.sort((a, b) => a[0] - b[0]); for (const [, f] of l) f();
+  for (const a of J.aneis) desenhaAnel(a); for (const p of J.part) desenhaParticula(p);
+  g.restore(); J.cam = cam;
+  if (J.clarao > 0) { g.globalAlpha = J.clarao / 20; ret(0, 0, VW, VH, '#fff'); g.globalAlpha = 1; J.clarao--; }
+}
+function desenhaHud() {
+  const P = J.ph;
+  ret(5, 5, 26, 26, '#fff'); ret(6, 6, 24, 24, '#3a2450'); const s = SPRITES.obj, rf = SPRITES[P.pers].anims.rosto ? P.pers : 'obj'; quadro(rf, SPRITES[rf].anims[ficha().rosto][0], 6, 8, false, 24, 22);
+  texto(ficha().nome, 36, 5, '#fff'); texto('x' + P.vidas, 43 + larg(ficha().nome), 5, '#ffd65a'); texto(String(J.placar).padStart(6, '0'), 104, 5, '#fff');
+  barra(37, 15, 102, 6, P.hp / P.hpMax, P.hp > 30 ? '#ffd23c' : J.t % 16 < 8 ? '#ff5a3c' : '#ffd23c');
+  barra(37, 25, 70, 3, P.en / 100, P.en >= custoLaser() ? '#46ecff' : '#3a6a8a', '#1c2a48');
+  ret(111, 23, 32, 12, '#8a7a98'); ret(112, 24, 30, 10, '#d8cce0');
+  for (let i = 0; i < P.arma; i++) { g.globalAlpha = i < P.crocs ? 1 : .22; sprite('obj', ficha().sprArma, 0, (P.arma > 1 ? 120 : 127) + i * 15, 49); g.globalAlpha = 1; }
+  let ix = 6; for (const k of ['soco', 'crocs', 'lente', 'reator']) if (P.pod[k]) { const o = s.anims[ficha().icone[k] || k][0]; g.drawImage(IMG.obj, o % s.cols * 96 + 16, (o / s.cols | 0) * 96 + 28, 66, 66, ix, 35, 16, 16); ix += 18; }
+  const boss = J.inimigos.find(e => e.chefe && !['entra', 'chega', 'ajoelha'].includes(e.est));
+  if (boss) { texto(boss.f.nome, 60, 199, CHEFES[boss.qual].cor); barra(60, 209, 264, 4, boss.hp / boss.hpMax, CHEFES[boss.qual].cor); for (const k of [1, 2]) ret(60 + 88 * k, 208, 1, 6, '#fff'); }
+  const a = J.alvo; if (J.alvoT > 0 && a && !a.chefe) { J.alvoT--; texto(a.f.nome, 276, 5, '#fff'); barra(277, 15, 100, 5, Math.max(0, a.hp) / a.hpMax, '#ff8a3c'); }
+  if (J.combo > 1) { const n = String(J.combo), k = J.comboT > 92 ? 3 : 2; texto(n, 338 - larg(n, k), 34, J.combo > 19 ? '#ff5a3c' : '#ffd65a', k); texto('GOLPES', 342, 42, '#fff'); }
+  if (J.vai > 0 && J.t % 40 < 26) { texto('VAI!', 316, 74, '#ffd65a', 2); const x = 366 + (J.t % 20 < 10 ? 0 : 2); for (let i = 0; i < 7; i++) ret(x + i, 81 - (6 - i), 1, (6 - i) * 2 + 1, '#ffd65a'); }
+  const v = J.avisos[0];
+  if (v) { const k = Math.min(1, v.t / 10, (v.dur - v.t) / 10), h = Math.round(34 * k); ret(0, 84 - h / 2, VW, h, 'rgba(16,8,26,.86)'); ret(0, 84 - h / 2, VW, 1, v.c); ret(0, 84 + h / 2, VW, 1, v.c); if (k >= 1) { centro(v.titulo, 71, v.c, 2); centro(v.sub, 90, '#fff'); } }
+}
+function painel(x, y, w, h) { ret(x, y, w, h, 'rgba(16,8,26,.9)'); ret(x, y, w, 1, '#ffd65a'); ret(x, y + h - 1, w, 1, '#ffd65a'); }
+const CMD = [['SETAS OU WASD', 'ANDAR (2X CORRE)'], ['ESPAÇO OU H', 'PULAR (OU CIMA 2X)']];
+function tabela(l, x, y, col) { l.forEach(([a, b], i) => { texto(a, x, y + i * 11, '#ffd65a'); texto(b, x + col, y + i * 11, '#fff'); }); }
+function logo(y, k = 6) {
+  // letreiro com falha digital
+  const t = 'CODE.EXE', x = (VW - larg(t, k)) / 2, f = J.t % 97 < 7 || J.t % 61 < 3;
+  if (f) { texto(t, x - 3, y, '#ff306e', k, null); texto(t, x + 3, y, '#46ecff', k, null); }
+  texto(t, x, y, '#8cf082', k, '#0c2418');
+  g.fillStyle = 'rgba(12,8,20,.3)'; for (let i = 0; i < 7 * k; i += 3) g.fillRect(x, y + i, larg(t, k), 1);
+  if (f) ret(x, y + J.t * 5 % (7 * k), larg(t, k), 2, '#fff');
+}
+function titulo() {
+  const nf = (J.t / 600 | 0) % 6; if (J.fase !== nf) escolheFase(nf); J.cam = 40 + (J.t % 600) * .5; desenhaCenario(Math.round(J.cam)); desenhaCarros(Math.round(J.cam));
+  ret(0, 0, VW, VH, 'rgba(16,8,30,.42)');
+  const ch = ['gigas', 'juggernaut', 'samurai', 'aracne', 'overlord', 'leviata'][nf]; sprite(ch, 'idle', J.t / 22, ch === 'juggernaut' || ch === 'aracne' || ch === 'leviata' ? 312 : 322, 209 - (ch === 'overlord' ? 10 + Math.sin(J.t * .06) * 3 : 0), -1);
+  elipse(98, 204, 14, 2, 'rgba(12,8,20,.5)'); sprite('ph', 'run', J.t / 5, 98, 204);
+  elipse(138, 208, 14, 2, 'rgba(12,8,20,.5)'); sprite('cassio', 'run', J.t / 5 + 3, 138, 208);
+  elipse(180, 205, 14, 2, 'rgba(12,8,20,.5)'); sprite('breno', 'run', J.t / 5 + 5, 180, 205); for (let i = 0; i < 3; i++) sprite('agente', 'run' + i, J.t / 4 + i, 204 + i * 13, 208 - i % 2 * 5);
+  elipse(40, 207, 30, 3, 'rgba(12,8,20,.5)'); sprite('moto', 'anda', J.t / 3, 40, 207 + (J.t % 6 < 2 ? 1 : 0));
+  logo(12); centro('OS QUEBRADORES DE CÓDIGOS', 64, '#ffd65a', 2);
+  centro('2064. SÓ ELES QUATRO PODEM QUEBRAR O CÓDIGO.', 80, '#fff');
+}
+const HEROIS = ['ph', 'gabriel', 'cassio', 'breno'];
+const DEMO = { ph: [['idle', 60, 10], ['jab', 15, 5], ['rajada', 32, 4], ['gancho', 24, 8], ['idle', 20, 10], ['chute', 35, 5], ['golaco', 36, 9], ['idle', 20, 10], ['crocs', 28, 7], ['idle', 30, 10], ['laser', 70, 13]],
+  gabriel: [['idle', 60, 10], ['soco1', 18, 6], ['soco2', 18, 6], ['moinho', 42, 4], ['marreta', 30, 10], ['idle', 30, 10], ['agarra', 18, 6], ['testada', 24, 12], ['testada', 24, 12], ['idle', 30, 10]],
+  cassio: [['idle', 60, 10], ['tapa', 15, 5], ['quina', 18, 6], ['bola', 32, 8], ['tela', 30, 10], ['idle', 30, 10], ['digita', 60, 4], ['enter', 36, 18], ['idle', 30, 10]],
+  breno: [['idle', 60, 10], ['barriga', 18, 6], ['soco', 18, 6], ['comando', 24, 8], ['todos', 30, 10], ['idle', 30, 10], ['chama', 40, 8], ['ergue', 50, 8], ['idle', 30, 10]] };
+function selecao() {
+  desenhaCenario(700); ret(0, 0, VW, VH, 'rgba(16,8,30,.66)'); centro('ESCOLHA SEU QUEBRADOR', 5, '#ffd65a', 2);
+  HEROIS.forEach((h, i) => {
+    const f = PERS[h], on = J.pers === h, L = 90, x = 6 + i * 94, cor = on ? f.cor : '#5a4c68', claro = on ? '#fff' : '#6a5c78';
+    ret(x - 1, 26, L + 2, 153, cor); ret(x, 27, L, 151, on ? '#2a1a3c' : '#1a1226');
+    for (let k = 0; k < 5; k++) ret(x, 145 - k * 12, L, 1, on ? '#4a2e60' : '#261a34');
+    // o personagem demonstra os golpes em tamanho dobrado
+    let a = 'idle', q = J.t / 10;
+    if (on) { const l = DEMO[h]; let r = J.selT % l.reduce((s, d) => s + d[1], 0); for (const d of l) { if (r < d[1]) { a = d[0]; q = r / d[2]; if (a !== 'idle' && !['digita', 'chama', 'ergue'].includes(a)) q = Math.min(q, SPRITES[h].anims[a].length - 1); break; } r -= d[1]; } }
+    g.save(); g.beginPath(); g.rect(x, 27, L, 120); g.clip(); if (!on) g.globalAlpha = .45;
+    g.translate(x + L / 2 - (h === 'gabriel' ? 0 : 4), 144); g.scale(1.5, 1.5); if (h === 'breno') for (let i = 0; i < 3; i++) sprite('agente', (on && ['todos', 'ergue'].includes(a) ? 'festa' : 'idle') + i, J.t / 9 + i, [-22, 19, 26][i], [1, -3, 3][i]); if (h === 'gabriel') sprite('moto', 'vazia', 0, -3, -1, 1);
+    elipse(0, 0, 14, 2, 'rgba(12,8,20,.6)'); const s = SPRITES[h], n = s.anims[a][Math.floor(q) % s.anims[a].length]; quadro(h, n, -s.ox, -s.oy); g.restore();
+    texto(f.nome, x + 5, 34, on ? cor : '#8a7a98', 1);
+    if (on) centro(f.resumo.join(' '), 186, '#fff');
+    ['FORÇA', 'RAPIDEZ', 'ALCANCE'].forEach((n, k) => { texto(n, x + 4, 151 + k * 9, on ? '#c8b8d0' : '#6a5c78'); for (let b = 0; b < 5; b++) ret(x + 48 + b * 8, 152 + k * 9, 7, 5, b < f.barras[k] ? (on ? cor : '#5a4c68') : '#140c16'); });
+    if (on) { const y = 20 + (J.t % 30 < 15 ? 0 : 1); for (let k = 0; k < 6; k++) ret(x + L / 2 - (5 - k), y + k, (5 - k) * 2 + 1, 1, cor); }
+  });
+  if (J.t % 60 < 44) centro('SETAS: ESCOLHER · ENTER: CONFIRMAR · ESC: VOLTAR', 207, '#8cf082');
+}
+function comandos(rodape) {
+  const f = PERS[J.pers], c = [...CMD, ...f.cmd];
+  painel(14, 4, VW - 28, 208); centro('COMANDOS · ' + f.nome, 9, '#ff6a4a'); tabela(c, 30, 22, 126); centro('COMBOS', 100, '#ff6a4a'); tabela(f.combos, 30, 111, 126);
+  if (J.t % 60 < 44) centro(rodape, 201, '#46ecff');
+}
+function venceu() { if (J.fase === FASES.length - 1) return comecaFinal(); avisa(CHEFES[F.chefe].queda, 'OS QUEBRADORES SEGUEM EM FRENTE', '#ffd65a', 60); J.cena = 'vitoria'; J.t = 0; J.ph.x = lim(J.ph.x, J.cam + 30, J.cam + 354); muda(J.ph, 'vitoria'); J.ph.z = 0; J.ph.inv = 0; Som.toca('vitoria'); }
+
+function passo() {
+  J.t++; Entrada.quadro();
+  if (Entrada.quer('mudo')) Som.alterna();
+  const ok = () => Entrada.quer('start') || (J.cena !== 'jogo' && (Entrada.quer('soco') || Entrada.quer('pulo')));
+  switch (J.cena) {
+    case 'titulo': case 'pausa': passoMenu(); break;
+    case 'selecao':
+      J.selT++;
+      const lado = Entrada.quer('dir') - Entrada.quer('esq');
+      if (lado) { J.pers = HEROIS[(HEROIS.indexOf(J.pers) + lado + HEROIS.length) % HEROIS.length]; J.selT = 0; Entrada.limpa(); Som.toca('pega'); }
+      else if (Entrada.quer('pausa')) vaiTitulo();
+      else if (J.t > 12 && ok()) { J.cena = 'comandos'; J.t = 0; Entrada.limpa(); Som.toca('poder'); } break;
+    case 'comandos': if (Entrada.quer('pausa')) { vaiSelecao(); Som.toca('vento'); } else if (J.t > 15 && ok()) iniciaFase(J.inicio || 0); break;
+    case 'jogo':
+      if (Entrada.quer('pausa') || Entrada.quer('start')) { pausa(); break; }
+      if (J.congela > 0) { J.congela--; for (const e of J.inimigos) if (e.brilha > 0) e.brilha--; atualizaEfeitos(); return; }
+      J.tempo++; if (J.verde > 0 && J.ph.est !== 'puxado') J.verde = Math.max(0, J.verde - .025); atualizaPH(); atualizaInimigos();
+      atualizaTiros(); atualizaFase(); atualizaEfeitos(); if (J.comboT > 0 && --J.comboT === 0) J.combo = 0; break;
+    case 'fim': atualizaEfeitos(); if (J.t >= 40 && !Menu.topo()) Menu.raiz('fim'); if (J.t > 40) passoMenu(); break;
+    case 'vitoria': J.congela = 0; J.ph.t++; J.inimigos = J.inimigos.filter(e => e.hp > 0); atualizaEfeitos(); if (J.t >= 160 && !Menu.topo()) Menu.raiz('vitoria'); if (J.t > 160) passoMenu(); break;
+    case 'final': atualizaFinal(); break;
+    case 'abre': passoAbre(); break;
+    case 'intro': atualizaIntro(); break;
+  }
+  Entrada.gasta();
+}
+function desenha() {
+  g.setTransform(ESC, 0, 0, ESC, 0, 0); g.globalAlpha = 1;
+  if (J.cena === 'titulo') { titulo(); return desenhaMenu(); }
+  if (J.cena === 'selecao') return selecao();
+  if (J.cena === 'comandos') { desenhaCenario(0); return comandos('ENTER: COMEÇAR · ESC: VOLTAR'); }
+  if (J.cena === 'final') return desenhaFinal(); if (J.cena === 'intro') return desenhaIntro(); if (J.cena === 'abre') return desenhaAbre();
+  desenhaMundo(); desenhaRaio(); desenhaCodigo(); desenhaEnxame(); desenhaHud(); telaVerde();
+  if (J.cena === 'pausa') desenhaMenu();
+  if (J.cena === 'fim') { ret(0, 0, VW, VH, 'rgba(16,8,26,.7)'); centro('FIM DE JOGO', 62, '#ff5a3c', 3); centro('PLACAR ' + J.placar, 98, '#fff'); if (J.t > 40) desenhaMenu(); }
+  if (J.cena === 'vitoria' && J.t > 60) { placarFinal(); if (J.t > 160) desenhaMenu(); }
+}
+function placarFinal() {
+  painel(62, 34, 260, 98); centro(J.fase === FASES.length - 1 ? 'MANAUS ESTÁ SALVA!' : 'FASE ' + (J.fase + 1) + ' VENCIDA!', 42, '#ffd65a', 2);
+  const s = J.tempo / 60 | 0; [['PLACAR', J.placar], ['ANDROIDES DESTRUÍDOS', J.abatidos + 1], ['MAIOR COMBO', J.comboMax], ['TEMPO', (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0')]].forEach(([a, b], i) => { texto(a, 78, 66 + i * 12, '#fff'); texto(String(b), 306 - larg(String(b)), 66 + i * 12, '#ffd65a'); });
+}
+let antes = 0, sobra = 0;
+function laco(agora) {
+  requestAnimationFrame(laco); sobra += Math.min(100, agora - antes); antes = agora; let n = 0;
+  while (sobra >= 1000 / 60 && n++ < 6) { passo(); sobra -= 1000 / 60; }
+  Som.quadro(); if (n) desenha();
+}
+addEventListener('blur', () => { Entrada.teclado = {}; if (J.cena === 'jogo') pausa(); });
+carregar().then(() => { J.cena = 'abre'; J.t = 0; antes = performance.now(); requestAnimationFrame(laco); }).catch(e => { texto('ERRO AO CARREGAR', 20, 20); console.error(e); });
