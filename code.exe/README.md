@@ -283,6 +283,10 @@ document.head.append(Object.assign(document.createElement('script'), { src: 'fer
 | `testaEtapas('samurai')` | Troca a etapa do chefão em cada instante de cada golpe |
 | `testaCaos('breno', 2)` | Aperta botões ao acaso e procura travamentos |
 | `testaCaosChefe('ph', 0)` | O mesmo, direto no chefão |
+| `testaRestos()` | Confere o que sobra quando um golpe é interrompido no meio |
+| `await testaCarga()` | Falha uma imagem de propósito: o jogo tenta de novo |
+| `await testaOpcoes()` | Abre o jogo com opções salvas estragadas |
+| `testaPasseio(6000, 1)` | Passeia ao acaso por menus, seleção, luta, pausa e fim de jogo |
 | `fotoMonstros(0)` e `fotoChefe('gigas')` | Mostram as poses de ataque |
 
 `ferramentas/folha_intro.js` fotografa partes da introdução lado a lado.

@@ -92,3 +92,55 @@ function testaEtapas(qual) {
   }
   return { qual, n, ruins: ruins.slice(0, 6), total: ruins.length };
 }
+// Regras que valem em qualquer instante da luta; devolve o nome da regra quebrada
+function regraQuebrada() {
+  const P = J.ph; if (!P || J.cena !== 'jogo') return '';
+  const solto = [...J.inimigos, ...J.aliados].find(e => e.raio > 0 && e.est !== 'ataca'); if (solto) return 'raio aceso em ' + solto.est;
+  if ((P.ags || []).some(a => a.est === 'funde') && P.est !== 'funde' && !J.proj.some(p => p.tipo === 'mega')) return 'agente preso na fusao';
+  if (P.crocs < 0 || P.crocs > P.arma) return 'arma a mais ou a menos: ' + P.crocs;
+  return '';
+}
+// O que sobra quando algo e interrompido no meio: raio de robo agarrado ou hackeado, fusao dos agentes e contagem de chefes. No console: testaRestos()
+function testaRestos() {
+  const r = {}, monta = (quem, tipo) => { J.fin = null; J.pers = quem; Menu.pilha = []; iniciaFase(0); J.onda = 0; J.luta = { g: 99, t: 0 }; J.quebra = []; for (const a in Entrada.teclado) Entrada.teclado[a] = false; const P = J.ph, e = novoInimigo(tipo, 190, 178); Object.assign(P, { x: 150, y: 178, en: 100 }); P.pod.reator = true; J.inimigos = [e]; return [P, e]; };
+  const anda = (n, cada = () => {}) => { for (let k = 0; k < n; k++) { passo(); J.congela = 0; cada(); } };
+  for (const [quem, pega] of [['gabriel', P => tentaAgarrar(P)], ['ph', P => tentaEmbaixar(P)], ['cassio', (P, e) => hackeia(e, 1, P)]]) {
+    const [P, e] = monta(quem, 'viuva'); muda(e, 'ataca'); anda(3, () => { P.inv = 9; }); P.x = e.x - 30; P.y = e.y; P.dir = 1; pega(P, e); let quebrou = ''; anda(30, () => { P.inv = 9; quebrou = quebrou || regraQuebrada(); }); r['raio ' + quem] = quebrou || 'ok';
+  }
+  { const [P, e] = monta('breno', 'estivador'); e.hp = e.hpMax = 5000; e.espera = 9999; anda(5); furia(); anda(30); P.vidas = 1; P.hp = 0; muda(P, 'caido'); anda(80); continuaDaqui(); anda(60, () => { P.hp = 100; }); r['fusao interrompida'] = regraQuebrada() || 'ok'; }
+  { monta('ph', 'auxiliar'); J.abatidos = 10; const c = novoChefe('gigas', 300); c.intocavel = false; J.inimigos = [c]; fere(c, { dano: 9999, dir: 1 }, 300, 40); proximaFase(); r['chefe contado'] = J.abatidos === 11 ? 'ok' : 'fase 2 comeca com ' + J.abatidos; }
+  Menu.pilha = []; vaiTitulo(); return r;
+}
+// Passeia ao acaso por tudo: menus, selecao, luta, pausa, fim de jogo e troca de fase. No console: testaPasseio(6000, 1)
+function testaPasseio(passos = 6000, semente = 1) {
+  let s = semente * 7919 + 13; const sorte = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648, B = ['soco', 'chute', 'crocs', 'laser', 'especial', 'pulo', 'start', 'pausa'], D = ['esq', 'dir', 'cima', 'baixo'], falhas = {}, cenas = {}, seguidas = {}, opcoes = JSON.stringify(OPC);
+  J.fin = null; vaiTitulo();
+  for (let t = 0; t < passos; t++) {
+    const menu = J.cena !== 'jogo', b = B[Math.floor(sorte() * (menu ? 8 : sorte() < .02 ? 8 : 6))]; if (t % 5 === 0) Entrada.aperta(b); if (menu && t % 7 === 0) Entrada.aperta(D[Math.floor(sorte() * 4)]); if (t % 13 === 0) for (const d of D) Entrada.teclado[d] = sorte() < .3;
+    if (J.cena === 'jogo' && t % 1500 === 1499) J.ph.vidas = 1; if (J.cena === 'jogo' && t % 1500 > 1400) J.ph.hp = Math.min(J.ph.hp, 4);
+    if (J.cena === 'jogo' && t % 700 === 699) for (const e of J.inimigos) if (e.chefe || sorte() < .6) fere(e, { dano: 999, dir: 1, cai: true, sobe: 2, forte: true }, e.x, 20);
+    try { passo(); if (t % 6 === 0) desenha(); } catch (e) { falhas['erro em ' + J.cena + ': ' + e.stack.split('\n').slice(0, 3).join(' | ')] = t; break; }
+    const q = regraQuebrada(); if (!q) for (const n in seguidas) delete seguidas[n]; else if ((seguidas[q] = (seguidas[q] || 0) + 1) > 2 && !(q in falhas)) falhas[q] = t;      // um ou dois quadros o jogo tem para se arrumar
+    const id = Menu.topo() ? J.cena + '/' + Menu.topo().id : J.cena; cenas[id] = (cenas[id] || 0) + 1;
+    if (!['jogo', 'final', 'intro', 'comandos', 'selecao', 'abre'].includes(J.cena) && !Menu.topo() && J.t > 200) { falhas['tela sem saida: ' + J.cena] = t; break; }
+  }
+  Object.assign(OPC, JSON.parse(opcoes)); guardaOpcoes(); J.fin = null; if (J.intro) vaiMenu(); vaiTitulo(); return { semente, falhas, cenas };
+}
+// Abre o jogo com opcoes salvas estragadas: tem de passar da primeira tela. No console: await testaOpcoes()
+async function testaOpcoes() {
+  const chave = 'code-exe-opcoes', antes = localStorage.getItem(chave), r = {}, espera = ms => new Promise(ok => setTimeout(ok, ms));
+  for (const v of ['lixo', 'null', '{"musica":"abc"}', '{"musica":null,"efeitos":-3}', '{"efeitos":99}']) {
+    localStorage.setItem(chave, v); const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-2000px;width:800px;height:500px'; f.src = location.pathname; document.body.append(f); await new Promise(ok => { f.onload = ok; });
+    const w = f.contentWindow; for (let k = 0; k < 80 && w.eval('J.cena') !== 'abre'; k++) await espera(100); await espera(300); w.dispatchEvent(new w.KeyboardEvent('keydown', { code: 'Enter', key: 'Enter' })); await espera(200); r[v] = w.eval('J.cena') === 'intro' ? 'ok' : 'parou em ' + w.eval('J.cena'); f.remove();
+  }
+  if (antes === null) localStorage.removeItem(chave); else localStorage.setItem(chave, antes); return r;
+}
+// Uma imagem falha nas primeiras vezes (servidor ocupado): o jogo tem de tentar de novo; se ela nao existe, tem de avisar. No console: await testaCarga()
+async function testaCarga() {
+  const Real = window.Image, r = {};
+  for (const [nome, falhas] of [['falha uma vez', 1], ['falha duas vezes', 2], ['nunca abre', 99]]) {
+    let n = 0; window.Image = function () { const im = new Real(), src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src'); Object.defineProperty(im, 'src', { set(v) { src.set.call(im, v.includes('assets/ph.png') && n++ < falhas ? 'data:image/png;base64,AAAA' : v); }, get() { return src.get.call(im); } }); return im; };
+    r[nome] = await carregar().then(() => 'abriu', e => e.message); window.Image = Real;
+  }
+  return r;
+}
