@@ -31,8 +31,10 @@ function carregar() {
       IMG[n] = im;
       ok();
     };
-    im.onerror = () => erro(new Error('Imagem não encontrada: ' + n));
-    im.src = 'assets/' + n + '.png' + VERSAO;
+    const busca = () => { im.src = 'assets/' + n + '.png' + VERSAO; };
+    let falhas = 0;      // servidor ocupado pode recusar uma imagem: espera um pouco e pede de novo
+    im.onerror = () => { if (++falhas < 4) setTimeout(busca, falhas * 300); else erro(new Error('Imagem não encontrada: ' + n)); };
+    busca();
   })));
 }
 // silhueta branca para o clarao do golpe: feita na primeira vez que alguem apanha
