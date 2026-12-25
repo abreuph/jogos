@@ -1,6 +1,7 @@
 // Menus: inicio, opcoes, pausa (ESC), fim de jogo e vitoria. Setas escolhem, ENTER confirma, ESC volta; o mouse tambem funciona.
 'use strict';
 const OPC = Object.assign({ musica: 5, efeitos: 5, tremor: true }, (() => { try { return JSON.parse(localStorage.getItem('code-exe-opcoes')) || {}; } catch { return {}; } })());
+for (const k of ['musica', 'efeitos']) if (!Number.isInteger(OPC[k]) || OPC[k] < 0 || OPC[k] > 5) OPC[k] = 5;      // valor salvo estragado nao pode calar nem travar o jogo
 function guardaOpcoes() { Som.volumes(); try { localStorage.setItem('code-exe-opcoes', JSON.stringify(OPC)); } catch { /* sem armazenamento: vale so para esta partida */ } }
 const cheia = () => !!document.fullscreenElement;
 function telaCheia() { const p = cheia() ? document.exitFullscreen() : document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p) p.catch(() => {}); }
