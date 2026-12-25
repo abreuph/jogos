@@ -131,7 +131,7 @@ function desenha() {
 }
 function placarFinal() {
   painel(62, 34, 260, 98); centro(J.fase === FASES.length - 1 ? 'MANAUS ESTÁ SALVA!' : 'FASE ' + (J.fase + 1) + ' VENCIDA!', 42, '#ffd65a', 2);
-  const s = J.tempo / 60 | 0; [['PLACAR', J.placar], ['ANDROIDES DESTRUÍDOS', J.abatidos + 1], ['MAIOR COMBO', J.comboMax], ['TEMPO', (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0')]].forEach(([a, b], i) => { texto(a, 78, 66 + i * 12, '#fff'); texto(String(b), 306 - larg(String(b)), 66 + i * 12, '#ffd65a'); });
+  const s = J.tempo / 60 | 0; [['PLACAR', J.placar], ['ANDROIDES DESTRUÍDOS', J.abatidos], ['MAIOR COMBO', J.comboMax], ['TEMPO', (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0')]].forEach(([a, b], i) => { texto(a, 78, 66 + i * 12, '#fff'); texto(String(b), 306 - larg(String(b)), 66 + i * 12, '#ffd65a'); });
 }
 let antes = 0, sobra = 0;
 function laco(agora) {

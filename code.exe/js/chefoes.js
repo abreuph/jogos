@@ -177,7 +177,7 @@ function descansa(e, n) { muda(e, 'anda'); e.espera = n * lento(e) + rnd(0, 26);
 function fereChefe(e, d) {
   const f = CHEFES[e.qual], A = ATAQUES[e.est];
   if (e.hp <= 0) {
-    e.hp = 0; muda(e, e.qual === 'overlord' ? 'ajoelha' : 'destruido'); Object.assign(e, { intocavel: true, linha: false, feixe: null, cortes: null, alvo: null, bola: 0, sombraAlvo: false, alfa: 1 }); J.placar += 5000; J.proj = J.proj.filter(p => p.tipo === 'croc' || p.tipo === 'ciranda');
+    e.hp = 0; muda(e, e.qual === 'overlord' ? 'ajoelha' : 'destruido'); Object.assign(e, { intocavel: true, linha: false, feixe: null, cortes: null, alvo: null, bola: 0, sombraAlvo: false, alfa: 1 }); J.placar += 5000; J.abatidos++; J.proj = J.proj.filter(p => p.tipo === 'croc' || p.tipo === 'ciranda');
     for (const o of J.inimigos) if (o !== e && o.hp > 0) { o.hp = 0; muda(o, 'voando'); o.vz = 3; o.z = Math.max(1, o.z); }
     Som.musica(null); return;
   }
