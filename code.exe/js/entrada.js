@@ -24,7 +24,7 @@ function olhaAparelhos() {      // guarda quem mexeu por ultimo: e assim que se 
 const quemJoga = menos => Object.keys(VISTO.uso).filter(d => d !== menos && VISTO.t - VISTO.uso[d] < 600).sort((a, b) => VISTO.uso[b] - VISTO.uso[a])[0];
 function poeAparelho(o, d) {      // o: lugar na mesa ou na fila; quem ja esta com a tecla apertada continua andando
   const c = DISP[d], k = J.mesa.indexOf(o); o.d = d; c.limpa(); c.toque = {};
-  if (doTeclado(d)) { c.teclado = {}; for (const t of SEGURANDO) if (mapaDe(d)[t]) c.teclado[mapaDe(d)[t]] = true; } else { c.foto = fotoPads().find(p => p.index === +d[1]); c.pad = botoes(c.foto, mapaPad(+d[1])); }
+  if (deLonge(d)) { /* os botoes chegam pela internet: ver js/online.js */ } else if (doTeclado(d)) { c.teclado = {}; for (const t of SEGURANDO) if (mapaDe(d)[t]) c.teclado[mapaDe(d)[t]] = true; } else { c.foto = fotoPads().find(p => p.index === +d[1]); c.pad = botoes(c.foto, mapaPad(+d[1])); }
   if (k >= 0 && J.grupo) J.grupo[k].ctl = c;
 }
 const lembra = (P, txt, z) => J.part.push({ txt, x: P.x, y: P.y, z, vx: 0, vy: 0, vz: 0, g: 0, c: '#fff', t: 170 });      // as teclas de cada um, paradas em cima dele
@@ -42,13 +42,13 @@ function saiDaFila(v) {
   J.entrando = J.entrando.filter(o => o !== v); const t = [...J.mesa, ...J.entrando].filter(m => doTeclado(m.d)); if (t.length === 1 && t[0].d === 't1') poeAparelho(t[0], 't0');      // sobrou um: o teclado volta a ser todo dele
   if (!J.entrando.length) soUmDeNovo();
 }
-function soUmDeNovo() { if (!J.mesa || J.mesa.length > 1) return; J.mesa = null; J.grupo = null; if (J.ph) delete J.ph.ctl; Entrada.limpa(); }
+function soUmDeNovo() { if (!J.mesa || J.mesa.length > 1 || deLonge(J.mesa[0].d)) return; J.mesa = null; J.grupo = null; if (J.ph) delete J.ph.ctl; Entrada.limpa(); }
 function esvaziaFila() { if (!J.entrando.length) return; J.entrando = []; soUmDeNovo(); }
 const podeNascer = () => !travado() && !time().some(P => P.est === 'puxado') && !J.inimigos.some(e => e.est === 'ajoelha');
 function nasce(v) {
   const L = lider(), antes = [vidaGrupo(false), vidaGrupo(true)], P = Object.assign(novoHeroi(HEROIS[v.i], lim(L.x - 30, J.cam + 20, J.cam + VW - 20)), { ctl: DISP[v.d], y: lim(L.y + (L.y > 180 ? -14 : 14), RUA_MIN, RUA_MAX), pod: { ...L.pod }, inv: 150 });
   J.entrando = J.entrando.filter(o => o !== v); J.mesa.push({ d: v.d, pers: P.pers }); J.grupo.push(P); P.ctl.limpa(); muda(P, 'levanta');
-  for (const e of J.inimigos) if (e.hp > 0) { const k = vidaGrupo(!!e.chefe) / antes[+!!e.chefe]; e.hp *= k; e.hpMax *= k; }      // quem ja estava na tela tambem ganha a vida do grupo maior
+  for (const e of J.inimigos) if (e.hp > 0) { const k = vidaGrupo(!!e.chefe) / antes[+!!e.chefe]; e.hp *= k; e.hpMax *= k; } reforco();      // quem ja estava na tela tambem ganha a vida do grupo maior
   const c = COR_VAGA[J.grupo.length - 1]; flutua(PERS[P.pers].nome + ' ENTROU!', P.x, P.y, 74, c, 90); if (v.d === 't2') lembra(P, nomeAndar('t2') + ' + ' + nomeAtaques('t2'), 88); Som.toca('poder'); J.aneis.push({ x: P.x, y: P.y, z: 10, r: 8, v: 5, t: 20, c }); solta(20, P.x, P.y, 26, [c, '#fff'], 3);
 }
 function passoEntradas() {
@@ -72,7 +72,7 @@ function desenhaFila(x0, passo, w) {      // no lugar onde vai ficar o placar do
   J.entrando.forEach((v, k) => {
     const i = J.grupo.length + k, x = x0 + i * passo, c = COR_VAGA[i], h = HEROIS[v.i], f = PERS[h], rf = SPRITES[h].anims.rosto ? h : 'obj', b = J.t % 30 < 15 ? 0 : 1;
     ret(x, 4, w, 24, 'rgba(16,8,30,.6)'); ret(x, 4, 22, 24, c); ret(x + 1, 5, 20, 22, '#3a2450'); quadro(rf, SPRITES[rf].anims[f.rosto][0], x + 1, 7, false, 20, 19);
-    texto('<', x + 25 - b, 5, c); texto(f.nome, x + 33, 5, '#fff'); texto('>', x + 35 + larg(f.nome) + b, 5, c); texto(v.ok ? 'JÁ VAI...' : (doTeclado(v.d) ? teclaDe(v.d, 'soco', true) : botaoDe(i, 'soco')) + ': ENTRAR', x + 25, 17, v.ok || J.t % 40 < 28 ? '#ffd65a' : '#8a7a98');
+    texto('<', x + 25 - b, 5, c); texto(f.nome, x + 33, 5, '#fff'); texto('>', x + 35 + larg(f.nome) + b, 5, c); texto(v.ok ? 'JÁ VAI...' : (doTeclado(v.d) ? teclaDe(v.d, 'soco', true) : deLonge(v.d) ? teclaOnline('soco') : botaoDe(i, 'soco')) + ': ENTRAR', x + 25, 17, v.ok || J.t % 40 < 28 ? '#ffd65a' : '#8a7a98');
   });
 }
 function avisaVagas(n) {      // n: lugares ocupados no alto. Bem apagado, e a frase so aparece de vez em quando

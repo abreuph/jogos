@@ -100,7 +100,7 @@ function venceu() { if (J.fase === FASE_EXTRA) return comecaVerdadeiro(); if (J.
 
 function passo() {
   J.t++; Entrada.quadro(); olhaAparelhos(); if (usaGrupo()) lePads();      // sempre, ate na pausa: senao o botao da pausa valeria como recem-apertado na volta
-  if (Entrada.quer('mudo')) Som.alterna(); passoEntradas();
+  if (Entrada.quer('mudo')) Som.alterna(); passoSalaOnline(); passoEntradas();
   const ok = () => Entrada.quer('start') || (J.cena !== 'jogo' && (Entrada.quer('soco') || Entrada.quer('pulo')));
   switch (J.cena) {
     case 'titulo': case 'pausa': passoMenu(); break;
@@ -124,6 +124,7 @@ function passo() {
     case 'final': atualizaFinal(); break;
     case 'abre': passoAbre(); break;
     case 'intro': atualizaIntro(); break;
+    case 'visita': passoVisita(); break;
   }
   Entrada.gasta(); if (usaGrupo()) gastaGrupo();
 }
@@ -132,7 +133,7 @@ function desenha() {
   if (J.cena === 'titulo') { titulo(); return desenhaMenu(); }
   if (J.cena === 'selecao') return selecao(); if (J.cena === 'sala') return desenhaEspera();
   if (J.cena === 'comandos') { desenhaCenario(0); return comandos('ENTER OU CLIQUE: COMEÇAR · ESC: VOLTAR'); }
-  if (J.cena === 'final') return desenhaFinal(); if (J.cena === 'intro') return desenhaIntro(); if (J.cena === 'abre') return desenhaAbre();
+  if (J.cena === 'final') return desenhaFinal(); if (J.cena === 'intro') return desenhaIntro(); if (J.cena === 'abre') return desenhaAbre(); if (J.cena === 'visita') return desenhaVisita();
   desenhaMundo(); for (const P of time()) com(P, () => { desenhaFeixe(); desenhaCodigo(); desenhaEnxame(); }); desenhaHud(); for (const P of time()) com(P, () => { desenhaLive(); desenhaAura(); if (novo(P).tela) novo(P).tela(P); }); telaVerde(); telaResgate(); telaPedido();
   if (J.cena === 'pausa') desenhaMenu();
   if (J.cena === 'fim') { ret(0, 0, VW, VH, 'rgba(16,8,26,.7)'); centro('FIM DE JOGO', 62, '#ff5a3c', 3); centro('PLACAR ' + J.placar, 98, '#fff'); if (J.t > 40) desenhaMenu(); }
@@ -146,7 +147,7 @@ let antes = 0, sobra = 0;
 function laco(agora) {
   requestAnimationFrame(laco); sobra += Math.min(100, agora - antes); antes = agora; let n = 0;
   while (sobra >= 1000 / 60 && n++ < 6) { passo(); sobra -= 1000 / 60; }
-  Som.quadro(); if (n) desenha();
+  Som.quadro(); if (n) { desenha(); mandaTela(); }
 }
-addEventListener('blur', () => { Entrada.teclado = {}; if (J.cena === 'jogo') pausa(); });
-carregar().then(() => { J.cena = 'abre'; J.t = 0; antes = performance.now(); requestAnimationFrame(laco); }).catch(e => { texto('ERRO AO CARREGAR', 20, 20); console.error(e); });
+addEventListener('blur', () => { Entrada.teclado = {}; if (J.cena === 'jogo' && !temAmigo()) pausa(); });      // com amigos pela internet, so pausa se a aba sumir
+carregar().then(() => { J.cena = 'abre'; J.t = 0; if (VISITA.codigo) vaiVisita(); antes = performance.now(); requestAnimationFrame(laco); }).catch(e => { texto('ERRO AO CARREGAR', 20, 20); console.error(e); });

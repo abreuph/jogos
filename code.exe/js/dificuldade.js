@@ -16,4 +16,4 @@ function fichaDe(tipo) {      // a ficha do monstro ja com a dificuldade aplicad
   return FICHAS_DIF.get(k);
 }
 // o golpe leve continua leve no facil, mas nunca vira zero
-const danoDif = d => Math.max(1, Math.round(d * difAtual().dano));
+const danoDif = d => Math.max(1, Math.round(d * difAtual().dano * forcaGrupo()));

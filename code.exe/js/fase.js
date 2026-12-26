@@ -78,6 +78,10 @@ function entra(grupo) { grupo = engrossa(grupo); grupo.forEach((tipo, i) => { co
   if (tipo.endsWith('^')) { const e = novoInimigo(tipo.slice(0, -1), lim(sorteia(emPe()).x + (i - (grupo.length - 1) / 2) * 74 + rnd(-14, 14), J.cam + 30, J.cam + VW - 30), rnd(RUA_MIN + 8, RUA_MAX - 8)); e.est = 'queda'; e.z = 210 + i * 46; J.inimigos.push(e); return; }
   J.inimigos.push(novoInimigo(tipo, s > 0 ? J.cam + VW + 24 + i * 16 : J.cam - 24 - i * 16, rnd(RUA_MIN + 6, RUA_MAX - 6))); }); }
 
+function reforco() {      // alguem entrou no meio da luta: chega mais um robo na hora
+  const L = J.luta, o = ONDAS[J.onda]; if (!L || L.chefe || !o.grupos || !J.inimigos.length) return; const s = Math.random() < .5 ? -1 : 1; J.inimigos.push(novoInimigo(sorteia(o.grupos.flat()).replace('^', ''), s > 0 ? J.cam + VW + 24 : J.cam - 24, rnd(RUA_MIN + 6, RUA_MAX - 6)));
+}
+
 const CHEGADA = { gigas: 'ALGO ENORME ESTÁ CAINDO DO CÉU', juggernaut: 'A PONTE ESTÁ TREMENDO', samurai: 'UMA LÂMINA BRILHA NO ESCURO', aracne: 'TEM ALGUMA COISA NAS ÁRVORES', overlord: 'O CÉU SE ABRIU SOBRE O RIO' };
 function atualizaFase() {
   const P = J.ph, o = ONDAS[J.onda];
@@ -89,7 +93,7 @@ function atualizaFase() {
       else if (o.premio && !P.pod[o.premio]) { if (!L.premio) { L.premio = true; J.itens.push({ ...novoItem(o.premio, J.cam + 230, 180, 150), poder: true }); Som.toca('item'); } }
       else if (o.preso && jaulaFechada()) { if (!L.solta) { L.solta = true; J.vai = 0; Som.toca('item'); avisa('GUARDAS DERROTADOS', 'QUEBRE A JAULA E SOLTE ' + PERS[o.preso].nome, PERS[o.preso].cor, 90); } }
       else { J.luta = null; J.onda++; voltamOsCaidos(); J.vai = 200; Som.toca('vai'); }
-    } else if (L.g < o.grupos.length && J.inimigos.length <= 1 + difAtual().juntos) { if (++L.t > 50) { entra(o.grupos[L.g++]); L.t = 0; } }
+    } else if (L.g < o.grupos.length && J.inimigos.length <= 1 + difAtual().juntos + (extras() / 2 | 0)) { if (++L.t > 50) { entra(o.grupos[L.g++]); L.t = 0; } }
   } else {
     if (J.vai > 0) J.vai--;
     if (o && J.cam >= o.cam - .5 && !(o.chefe && esperaAurora())) { J.luta = o.chefe ? { chefe: true, t: 0 } : { g: 0, t: 20 }; J.vai = 0; if (o.nome) avisa(...o.nome, '#8cf082', 120); if (o.preso) avisa(PERS[o.preso].nome + ' ESTÁ PRESO!', TITULO_PRESO[o.preso] + ' PRECISA DE VOCÊ', PERS[o.preso].cor, 120); }

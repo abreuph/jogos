@@ -7,7 +7,7 @@ const DISP = { t1: novoCtl(), t2: novoCtl(), p0: novoCtl(), p1: novoCtl(), p2: n
 const TECLAS_GRUPO = {
   t1: { KeyA: 'esq', KeyD: 'dir', KeyW: 'cima', KeyS: 'baixo', KeyJ: 'soco', KeyK: 'chute', KeyL: 'crocs', KeyI: 'laser', KeyU: 'especial', Space: 'pulo', KeyH: 'pulo', ShiftLeft: 'corre' },
   t2: { ArrowLeft: 'esq', ArrowRight: 'dir', ArrowUp: 'cima', ArrowDown: 'baixo', Numpad1: 'soco', Numpad2: 'chute', Numpad3: 'crocs', Numpad4: 'laser', Numpad5: 'especial', Numpad0: 'pulo', Digit1: 'soco', Digit2: 'chute', Digit3: 'crocs', Digit4: 'laser', Digit5: 'especial', Digit6: 'corre', Numpad6: 'corre', Digit0: 'pulo', Comma: 'soco', Period: 'chute', Slash: 'crocs', Semicolon: 'laser', Quote: 'especial', ShiftRight: 'pulo' } };
-const nomeDisp = d => d === 't1' ? 'TECLADO 1' : d === 't2' ? 'TECLADO 2' : 'CONTROLE ' + (+d[1] + 1);
+const nomeDisp = d => d === 't1' ? 'TECLADO 1' : d === 't2' ? 'TECLADO 2' : deLonge(d) ? 'PELA INTERNET' : 'CONTROLE ' + (+d[1] + 1);
 const usaGrupo = () => J.cena === 'sala' || !!J.mesa;
 addEventListener('keydown', e => { for (const d of ['t1', 't2']) { const a = MAPAS[d][e.code]; if (!a || !usaGrupo()) continue; e.preventDefault(); if (!e.repeat) { DISP[d].teclado[a] = true; DISP[d].aperta(a); } } });
 addEventListener('keyup', e => { for (const d of ['t1', 't2']) { const a = MAPAS[d][e.code]; if (a) DISP[d].teclado[a] = false; } });
@@ -37,10 +37,11 @@ function alvoDe(e) {      // cada robo escolhe o heroi mais perto e fica com ele
 }
 const DONO_TIRO = { sola: 'ph', gol: 'ph', ciranda: 'ph', urubu: 'ph', boliche: 'gabriel', pendrive: 'cassio', bug: 'cassio', parede: 'cassio', clone: 'cassio', energia: 'cassio', sentinela: 'breno', mega: 'breno' };
 const alvoDoTiro = p => { const h = DONO_TIRO[p.tipo] || (PROJ_DINO.includes(p.tipo) ? 'dino' : PROJ_GUSTAVO.includes(p.tipo) ? 'gustavo' : donoNovo(p.tipo)); if (h) return donoDe(h); const l = comVida(); return l.length ? perto(l, p) : lider(); };
-// mais gente, mais robos e mais vida neles
+// cada jogador que entra traz mais robos, com mais vida e batendo mais forte; quem sai leva isso embora
 const extras = () => emGrupo() ? J.grupo.length - 1 : 0;
+const forcaGrupo = () => 1 + extras() * .35;
 const vidaGrupo = chefe => 1 + extras() * (chefe ? .7 : .35);
-const engrossa = l => { const a = l.map(t => t.replace('^', '')), n = Math.ceil(extras() / 2) + difAtual().extra; return [...l, ...Array.from({ length: n }, (_, i) => a[i % a.length])]; };
+const engrossa = l => { const a = l.map(t => t.replace('^', '')), n = (extras() ? extras() + 1 : 0) + difAtual().extra; return [...l, ...Array.from({ length: n }, (_, i) => a[i % a.length])]; };
 
 function passoGrupo() {
   for (const P of J.grupo) { if (P.est === 'fora') continue; const tr = travador(); if (tr && tr !== P) continue; como(P, atualizaPH); if (J.cena !== 'jogo') return; }
@@ -73,7 +74,7 @@ function painelGrupo() {
     if (P.pers === 'gustavo' && P.est !== 'ciclone' && !fora) { g.save(); g.translate(x - 58, -8); hudGustavo(P); g.restore(); }
     if (NOVOS[P.pers] && !EM_ESPECIAL.includes(P.est) && !fora) { g.save(); g.translate(x - 58, -8); novo(P).hud(P); g.restore(); }
   }));
-  desenhaFila(x0, passo, w); avisaVagas(n); const s = String(J.placar).padStart(6, '0'); if (n < 4) texto(s, VW - 6 - larg(s), 5, '#fff'); else texto(s, VW - 6 - larg(s), 33, '#fff');
+  desenhaFila(x0, passo, w); avisaVagas(n); const s = String(J.placar).padStart(6, '0'); if (n < 4) texto(s, VW - 6 - larg(s), 5, '#fff'); else texto(s, VW - 6 - larg(s), 43, '#fff');
 }
 function marcaJogador(P) {      // 1P, 2P... em cima da cabeca
   if (!emGrupo() || J.cena !== 'jogo' || travado() || P.est === 'puxado') return; const i = J.grupo.indexOf(P), x = Math.round(P.x - J.cam), y = Math.round(P.y - P.z - 76); texto(i + 1 + 'P', x - 5, y, COR_VAGA[i]); for (let k = 0; k < 3; k++) ret(x - 2 + k, y + 9 + k, 5 - k * 2, 1, COR_VAGA[i]);
@@ -95,7 +96,7 @@ function passoSala() {
   if (vai && pronto() && J.t > 15) { J.mesa = S.vagas.map(v => ({ d: v.d, pers: HEROIS[v.i] })); J.pers = J.mesa[0].pers; Som.toca('vai'); limpaGrupo(); iniciaFase(S.fase, J.leva); }
 }
 function desenhaEspera() {
-  const S = J.sala; desenhaCenario(700); ret(0, 0, VW, VH, 'rgba(16,8,30,.7)'); centro('JOGAR EM GRUPO', 5, '#ffd65a', 2);
+  const S = J.sala; desenhaCenario(700); ret(0, 0, VW, VH, 'rgba(16,8,30,.7)'); centro('JOGAR EM GRUPO', 3, '#ffd65a'); linhaOnline();
   for (let i = 0; i < 4; i++) {
     const v = S.vagas[i], x = 5 + i * 94, L = 92, c = COR_VAGA[i]; ret(x, 25, L, 152, v ? c : '#5a4c68'); ret(x + 1, 26, L - 2, 150, v ? '#2a1a3c' : '#1a1226'); const meio = (t, y, cor, k = 1) => texto(t, x + (L - larg(t, k)) / 2, y, cor, k);
     meio('JOGADOR ' + (i + 1), 30, v ? c : '#8a7a98');

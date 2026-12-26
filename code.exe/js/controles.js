@@ -50,7 +50,7 @@ const teclaDe = (d, a, curto) => nomeTecla(CTRL.t[d === 't2' ? 1 : 0][a], curto)
 function nomeAndar(d) { const l = ['cima', 'esq', 'baixo', 'dir'].map(a => CTRL.t[d === 't2' ? 1 : 0][a]); return l.every(c => c.startsWith('Arrow')) ? 'SETAS' : l.every(c => nomeTecla(c).length === 1) ? l.map(c => nomeTecla(c)).join('') : 'TECLAS'; }
 const nomeAtaques = d => ['soco', 'chute', 'crocs', 'laser'].map(a => teclaDe(d, a, true)).reduce((s, n) => s + (s && (n.length > 1 || s.includes(' ')) ? ' ' : '') + n, '');
 function ajudaDe(d, i = 0) {      // i: numero do jogador
-  if (!doTeclado(d)) { const b = a => botaoDe(i, a); return [b('soco') + ' ' + b('chute') + ': GOLPES', b('crocs') + ': ARMA', b('laser') + ': ESPECIAL', b('especial') + ': FÚRIA', b('corre') + ': CORRER', b('pulo') + ': PULO']; }
+  if (deLonge(d)) d = 't0'; if (!doTeclado(d)) { const b = a => botaoDe(i, a); return [b('soco') + ' ' + b('chute') + ': GOLPES', b('crocs') + ': ARMA', b('laser') + ': ESPECIAL', b('especial') + ': FÚRIA', b('corre') + ': CORRER', b('pulo') + ': PULO']; }
   const t = a => teclaDe(d, a, true); return [nomeAndar(d) + ': ANDAR', t('soco') + ' ' + t('chute') + ': GOLPES', t('crocs') + ': ARMA', t('laser') + ': ESPECIAL', t('especial') + ': FÚRIA', teclaDe(d, 'pulo') + ': PULO'];
 }
 const LETRA = { J: 'soco', K: 'chute', L: 'crocs', I: 'laser', U: 'especial' };
