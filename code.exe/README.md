@@ -2,7 +2,7 @@
 
 Beat 'em up 2D em pixel art, no estilo Final Fight, que se passa em Manaus no ano de 2064. Cinco desenvolvedores e o QA do time enfrentam o Overlord, um código corrompido que tomou as máquinas da cidade, e resgatam pelo caminho quatro amigos capturados.
 
-São **10 heróis** (6 desde o começo e 4 para resgatar), **6 fases**, **6 chefões**, **56 monstros**, **4 níveis de dificuldade**, uma introdução e uma cena final. Roda direto no navegador, sem instalar nada.
+São **10 heróis** (6 desde o começo e 4 para resgatar), **6 fases e uma fase extra**, **7 chefões**, **62 monstros**, **4 níveis de dificuldade**, uma introdução e dois finais. Roda direto no navegador, sem instalar nada.
 
 ![Menu do jogo](docs/prints/menu.png)
 
@@ -182,6 +182,14 @@ Para mudar os níveis de dificuldade, edite `DIFICULDADES`, em `js/dificuldade.j
 
 **Final (contém spoiler).** Com o último chefão destruído, a luz do começo revela quem é: Aurora, a inteligência artificial que o Overlord mantinha presa. Ela resgata o herói, agradece por salvarem Manaus, e todos veem o sol nascer: os seis e quem foi resgatado.
 
+**A fase extra e o final verdadeiro (contém spoiler).** Depois do nascer do sol, uma luz muito forte sai de dentro do Teatro Amazonas: o Overlord ainda está vivo e mostra a verdadeira face. O time volta com as mesmas vidas (no mínimo três) e os mesmos pontos, atravessa o teatro tomado por raízes e chega ao palco, onde a Aurora está caída, sem forças, e pede ajuda mais uma vez. Vencer ali leva ao final verdadeiro.
+
+| | |
+|---|---|
+| ![A luz no teatro](docs/prints/extra-luz.png) | ![A verdadeira face](docs/prints/extra-face.png) |
+| ![A Aurora pede ajuda](docs/prints/extra-aurora.png) | ![A luta no palco](docs/prints/extra-chefe.png) |
+| ![A noite de gala](docs/prints/extra-gala.png) | ![A manhã seguinte](docs/prints/extra-manha.png) |
+
 A introdução pode ser revista em **Extras > Ver a história**, no menu.
 
 ## O resgate
@@ -348,17 +356,19 @@ Quando o chefão cai, cada herói comemora do seu jeito antes do placar (Enter p
 | 4 | Igapó | Arachne-Core | Teia de laser |
 | 5 | Encontro das Águas | Overlord-Phantom | Julgamento |
 | 6 | Dentro do CODE.EXE | Nexus Leviathan | Tempestade de Código |
+| Extra | Teatro Amazonas por dentro | Overlord: a verdadeira face | Código Absoluto |
 
 | | | |
 |---|---|---|
 | ![Fase 1](docs/prints/fase1.png) | ![Fase 2](docs/prints/fase2.png) | ![Fase 3](docs/prints/fase3.png) |
 | ![Fase 4](docs/prints/fase4.png) | ![Fase 5](docs/prints/fase5.png) | ![Fase 6](docs/prints/fase6.png) |
+| ![Fase extra](docs/prints/fase7.png) | | |
 
 Cada chefão tem três etapas: conforme perde vida, ganha golpes e fica mais rápido.
 
 ## Monstros
 
-As cinco primeiras fases têm 10 monstros cada, e a sexta tem 6. Cada um tem o seu próprio ataque. No Normal, são cerca de 40 inimigos por fase antes do chefão.
+As cinco primeiras fases têm 10 monstros cada, e a sexta e a extra têm 6 cada uma. Cada um tem o seu próprio ataque. No Normal, são cerca de 40 inimigos por fase antes do chefão.
 
 - **Teatro Amazonas**: Olho-vigia, Tanquinho, Auxiliar, Esfera, Quadri-foguete, Blindado, Quatro-patas, Cargueiro, Drone rasante, Estivador
 - **Ponte Rio Negro**: Soldado, Metralhador, Sombria, Jato, Mercenário, Atirador, Astronauta, Incendiário, Boxeador, Comandante
@@ -366,6 +376,7 @@ As cinco primeiras fases têm 10 monstros cada, e a sexta tem 6. Cada um tem o s
 - **Igapó**: Onça, Sucuri, Harpia, Jacaré, Piranha, Sapo-curare, Tarântula, Tamanduá, Tatu-bola, Arara
 - **Encontro das Águas**: Guerreiro, Caranguejo, Asura, Colosso, Oráculo, Serrador, Lançador, Viúva, Ronin, Guardião
 - **Dentro do CODE.EXE**: Vírus de Plasma, Fera do Raio, Serpente de Dados, Horror Glitch, Golem Firewall e Ciber-Fantasma
+- **Fase extra**: Maestro do Além, Bailarina de Corda, Lustre Vivo, Golem de Ruínas, Piranha do Camarim e Fera de Raiz
 
 Blindado e Guardião defendem golpe fraco pela frente: bata forte ou insista até abrir a guarda.
 
@@ -387,6 +398,7 @@ O jogo foi construído em conversa: PH dirigiu (ideia, personagens, golpes, chef
 7. **Fase 6 e final.** O interior do Overlord, o Nexus Leviathan e o resgate pela Aurora.
 8. **Introdução.** O escritório, o ataque, a luz, os quadros de poder e os ajustes do Gabriel como QA.
 9. **O resgate.** Marcelo, Matheus, Carlão e Valcinei, capturados na introdução e soltos nas fases 2 a 5.
+10. **A fase extra.** O teatro por dentro, a verdadeira face do Overlord e o final verdadeiro.
 
 Os commits separam o projeto por assunto. Eles foram feitos com o jogo já pronto, então mostram as partes que o compõem, e não a data em que cada uma nasceu.
 
@@ -458,12 +470,13 @@ code.exe/
 - `js/controles.js`: configuração de teclas e botões de cada jogador
 - `js/entrada.js`: jogador novo no meio da partida e os avisos de vaga
 - `js/dificuldade.js`: os quatro níveis de dificuldade (`DIFICULDADES`)
-- `js/inimigos.js`: vida, velocidade e dano dos 50 monstros (`FICHA`)
+- `js/inimigos.js`: vida, velocidade e dano dos monstros (`FICHA`)
 - `js/golpes.js`: o ataque de cada monstro (`GOLPE`) e os tiros deles
 - `js/chefoes.js`: vida, golpes e especial dos cinco chefões (`CHEFES` e `ATAQUES`)
 - `js/digital.js`: tudo da fase 6 (cena do Overlord, monstros digitais, Nexus Leviathan e cenário vivo)
 - `js/intro.js`: a abertura (falas e ordem das cenas em `PARTES`)
-- `js/final.js`: a cena final
+- `js/final.js`: o primeiro final
+- `js/teatro.js`: a fase extra inteira (monstros, chefão, Aurora no palco, a virada e o final verdadeiro)
 - `js/cenas.js`: ruínas, carros e clima de cada fase
 
 ## Refazer a arte
@@ -493,7 +506,7 @@ document.head.append(Object.assign(document.createElement('script'), { src: 'fer
 
 | Comando | O que faz |
 | --- | --- |
-| `testaFase('ph', 0)` | Joga uma fase inteira (fases de 0 a 5) |
+| `testaFase('ph', 0)` | Joga uma fase inteira (fases de 0 a 6; a 6 é a extra) |
 | `testaGolpes('gabriel')` | Confere cada golpe do herói |
 | `testaMonstros()` | Confere cada monstro sozinho |
 | `testaEtapas('samurai')` | Troca a etapa do chefão em cada instante de cada golpe |
@@ -505,21 +518,24 @@ document.head.append(Object.assign(document.createElement('script'), { src: 'fer
 | `testaConfig()` | Trocar teclas e botões e jogar com o que foi escolhido |
 | `testaResgate()` | Os quatro resgates do começo ao fim: guardas, jaula, falas, prêmio e o que fica salvo |
 | `testaArma()` | O golpe da arma (L) dos dez heróis acerta um robô parado na frente, de perto e de longe |
-| `testaCapa()` | A tela inicial mostra os seis heróis da turma |
+| `testaCapa()` | A tela inicial mostra os seis heróis da turma, e nenhum chefão |
 | `testaMenus()` | Desenha todos os menus, com cada linha escolhida, sem erro |
 | `testaMouse()` | Só com o mouse, do menu até a luta, com cada herói; quem está preso não pode ser escolhido |
 | `testaEscolha()` | O mesmo só com o teclado, um toque por vez, com Enter, J e espaço |
 | `testaInterrompe('ph')` | A jaula abre, ou o chefão cai, no meio de cada golpe: ninguém fica preso nem no ar |
 | `testaDonos()` | Em grupo, cada objeto lançado continua sendo do herói que o lançou |
 | `testaTextos(['ph'])` | Nenhum texto passa da borda da tela, em menus e lutas |
-| `testaHistoria('ph')` | A introdução e o final vão até o fim, sem texto cortado |
+| `testaHistoria('ph')` | A introdução e os dois finais vão até o fim, sem texto cortado |
+| `testaExtra(4)` | Da virada ao final verdadeiro, com 1 a 4 jogadores; com `true` no fim, pulando tudo |
+| `testaInterrompeExtra('gabriel', ['SSL'])` | A Aurora chama, ou a cabeça cai, no meio de cada golpe: ninguém fica preso nem perde a arma |
+| `testaCasosExtra()` | Casos soltos da fase extra: avisos da tela, ESC no fim, primeiro jogador sem vidas e gente entrando na conversa |
 | `testaRestos()` | Confere o que sobra quando um golpe é interrompido no meio |
 | `await testaCarga()` | Falha uma imagem de propósito: o jogo tenta de novo |
 | `await testaOpcoes()` | Abre o jogo com opções salvas estragadas |
 | `testaPasseio(6000, 1)` | Passeia ao acaso por menus, seleção, luta, pausa e fim de jogo |
 | `fotoMonstros(0)` e `fotoChefe('gigas')` | Mostram as poses de ataque |
 
-`ferramentas/fila.js` roda vários testes em sequência, sem congelar a página: `fila([['golpes', () => testaGolpes('ph')]])`, e o resultado fica em `LOTE.r`. `ferramentas/folha_intro.js` fotografa partes da introdução lado a lado. `ferramentas/quadros.js` faz o mesmo com golpes (`quadrosDe`) e com o resgate (`quadrosResgate`).
+`ferramentas/fila.js` roda vários testes em sequência, sem congelar a página: `fila([['golpes', () => testaGolpes('ph')]])`, e o resultado fica em `LOTE.r`. `ferramentas/folha_jogo.js` fotografa instantes do jogo e `ferramentas/folha_intro.js` fotografa partes da introdução lado a lado. `ferramentas/quadros.js` faz o mesmo com golpes (`quadrosDe`) e com o resgate (`quadrosResgate`).
 
 Os testes que jogam fases inteiras (`testaFase`, `testaGrupo`) também soltam os capturados de verdade. Para prender todos de novo: `localStorage.removeItem('code-exe-resgates')`.
 
