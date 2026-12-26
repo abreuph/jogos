@@ -91,7 +91,7 @@ function desenhaProjDino(p, x, y) {
   else if (p.tipo === 'mic') sprite('live', 'mic', p.caiu ? 0 : p.t / 3, x, y - 4, p.dir);
   else if (p.tipo === 'caixa') sprite('live', 'caixa', 0, x, y + (p.t % 4 < 2 ? 0 : 1), p.dir);
   else if (p.tipo === 'cadeira') sprite('live', 'cadeira', 0, x, y, p.t % 12 < 6 ? p.dir : -p.dir);
-  else if (p.tipo === 'botao') { const k = p.t < 5 ? 2 : 0; if (p.t > 26 && p.t % 4 < 2) return; ret(x - 37, y - 5 + k, 74, 15 - k, '#7a0c1e'); ret(x - 36, y - 6 + k, 72, 13, '#ff304a'); ret(x - 36, y - 6 + k, 72, 1, '#ff8a9a'); texto('INSCREVA-SE', x - larg('INSCREVA-SE') / 2, y - 3 + k, '#fff', 1, null); }
+  else if (p.tipo === 'botao') { const k = p.t < 5 ? 2 : 0; x = lim(x, 40, VW - 40); if (p.t > 26 && p.t % 4 < 2) return; ret(x - 37, y - 5 + k, 74, 15 - k, '#7a0c1e'); ret(x - 36, y - 6 + k, 72, 13, '#ff304a'); ret(x - 36, y - 6 + k, 72, 1, '#ff8a9a'); texto('INSCREVA-SE', x - larg('INSCREVA-SE') / 2, y - 3 + k, '#fff', 1, null); }
   else if (p.tipo === 'raid') { const f = frenteDaRaid(p) - J.cam; for (let i = 0; i < 26; i++) { const ex = f - p.dir * (i * 7 + i * 37 % 11), ey = RUA_MIN + 4 + i * 23 % (RUA_MAX - RUA_MIN - 6); if (ex < -20 || ex > VW + 20) continue; elipse(ex, ey, 6, 1, 'rgba(12,8,20,.5)'); sprite('live', EMOTES[i % 4], J.t / 4 + i, ex, ey - Math.abs(Math.sin(J.t * .25 + i)) * 5, p.dir); } }
   else if (p.tipo === 'mimo') { sprite('live', 'presente', 0, x, y, 1); }
   else if (p.tipo === 'placa') { const k = lim(p.t / BATE_PLACA, 0, 1) ** 2, yy = 186 - 260 * (1 - k); if (p.t > 62 && p.t % 4 < 2) return; g.save(); g.translate(192, yy); g.scale(2, 2); sprite('live', 'placa', 0, 0, 0, 1); g.restore(); if (p.t > BATE_PLACA) for (let i = 0; i < 5; i++) ret(192 + rnd(-84, 84), yy - rnd(8, 130), 2, 2, '#fff'); }

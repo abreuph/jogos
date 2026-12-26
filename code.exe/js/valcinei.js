@@ -90,7 +90,7 @@ function estadoCorinthians(P, t) {
 function telaValcinei(P) {      // as letras pulam como arquibancada
   if (P.est !== 'corinthians') return; const t = P.t, k = lim(t / 14, 0, 1) * lim((FIEL.fim - t) / 24, 0, 1); if (k <= 0) return; const faixa = (y, h) => { for (let i = 0; i < 16; i++) { g.globalAlpha = .9 * k; ret(i * 24, y, 12, h, '#fff'); ret(i * 24 + 12, y, 12, h, '#0c0810'); } g.globalAlpha = 1; }; faixa(0, 3); faixa(VH - 5, 5);
   if (t < FIEL.grito) { const n = lim(Math.floor(t / 9), 0, 5); return centro('VAI...'.slice(0, n + 1), 70, '#fff', 4); }
-  if (t > FIEL.sai + 20) return; const s = 'VAI CORINTHIANS!', z = t < FIEL.grito + 6 ? 5 : 3, w = larg(s, z); [...s].forEach((c, i) => texto(c, (VW - w) / 2 + i * 6 * z, (z > 3 ? 60 : 66) - Math.abs(Math.sin(t * .14 + i * .5)) * 7, i % 2 ? '#fff' : '#e8e0f0', z, '#0c0810'));
+  if (t > FIEL.sai + 20) return; const s = 'VAI CORINTHIANS!', z = t < FIEL.grito + 6 ? 4 : 3, w = larg(s, z); [...s].forEach((c, i) => texto(c, (VW - w) / 2 + i * 6 * z, (z > 3 ? 60 : 66) - Math.abs(Math.sin(t * .14 + i * .5)) * 7, i % 2 ? '#fff' : '#e8e0f0', z, '#0c0810'));
 }
 function cenaValcinei(P) {
   const l = (P.fas && P.est === 'corinthians' ? P.fas : []).map(f => [f.y, () => desenhaFa(f)]); if (P.est === 'golpe' && GOLPES[P.golpe].fas) for (const [d, y, q] of [[-26, -5, 'a'], [-40, 5, 'b'], [-54, -2, 'd']]) l.push([P.y + y, () => desenhaFa({ x: P.x + P.dir * d, y: P.y + y, dir: P.dir, quem: q, est: 'corre', t: P.t + d, bandeira: d === -40 })]);
