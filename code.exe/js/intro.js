@@ -224,6 +224,21 @@ function todosDePe(poderes, brilho = 1) {
   TURMA.forEach((h, i) => { const [x, y] = LUGAR[h], d = x < 192 ? 1 : -1; chao8(x, y); if (poderes) { g.globalAlpha = .13 * brilho; elipse(x, y - 34, 24, 40, PERS[h].cor); elipse(x, y - 34, 16, 32, PERS[h].cor); g.globalAlpha = 1; } sprite(h, 'idle', (J.t + i * 13) / 14, x, y, d); });
 }
 const faixa = (l, t, dura, y = 166) => { const q = lim(Math.min(t / 25, (dura - t) / 25), 0, 1); if (q <= 0) return; g.globalAlpha = q * .8; ret(40, y, VW - 80, 34, '#120c22'); g.globalAlpha = q; ret(40, y, VW - 80, 1, '#ffd65a'); ret(40, y + 33, VW - 80, 1, '#ffd65a'); centro(l[0], y + 6, '#fff'); centro(l[1], y + 19, '#ffd65a'); g.globalAlpha = 1; };
+// cada um corre do seu jeito, na introducao e na tela inicial: vem(x) diz onde a pessoa esta, m e a moto
+function turmaCorre(vem, m, aoVivo = true) {
+  const risco = (x, y, c, n = 5) => { for (let i = 0; i < n; i++) ret(x - 14 - (J.t * 7 + i * 23) % 46, y - i * 9 - 3, 16 + i % 3 * 6, 1, c); };
+  // Breno vai deitado nas maos dos agentes
+  const b = vem(44), pulo = Math.abs(Math.sin(J.t * .22)) * 3; chao8(b, 163, 32); for (let i = 0; i < 6; i++) sprite('agente', (i % 2 ? 'festa' : 'run') + i % 3, J.t / 4 + i, b - 28 + i * 11, 160 + i % 2 * 3); sprite('breno', 'toboga', J.t / 10, b - 9, 150 - pulo);
+  // PH desliza nas Crocs, soltando faisca do chao
+  const f = vem(98), py = 160 + (J.t % 10 < 5 ? 0 : 1); chao8(f, py, 18); risco(f, py, '#ff8a6a'); sprite('ph', 'ombrada', 0, f, py); for (let i = 0; i < 9; i++) ret(f - 14 - rnd(0, 26), py - rnd(0, 9), rnd(1, 4), 1, sorteia(['#fff2b0', '#ffb03c', '#ff6e4a']));
+  // Cassio surfa no Mac
+  const m1 = vem(150), sy = 156 + Math.sin(J.t * .14) * 3; chao8(m1, 162, 18); risco(m1, sy, '#78e2ff', 3); sprite('cassio', 'skate', 0, m1, sy); for (let i = 0; i < 5; i++) ret(m1 - 16 - rnd(0, 30), sy + rnd(0, 4), rnd(2, 6), 1, sorteia(CIANO));
+  // Gustavo vai a pe mesmo
+  const gu = vem(200); chao8(gu, 163, 14); risco(gu, 163, '#e8ff5a', 5); sprite('gustavo', 'run', J.t / 3.4, gu, 163);
+  // Dino vai na cadeira da live, puxado pela moto do Gabriel e filmando tudo
+  const cd = m - 84; for (let i = 0; i <= 20; i++) ret(cd + 14 + i * 2.6, 146 + Math.sin(i / 20 * 3.14) * 5, 3, 1, '#e8d8b0'); chao8(cd, 162, 16); sprite('dino', 'cadeira', 0, cd, 162 + (J.t % 8 < 4 ? 0 : 1)); if (aoVivo && cd > 24 && cd < VW - 26 && J.t % 40 < 26) { ret(cd - 20, 82, 42, 11, '#ff304a'); texto('AO VIVO', cd - 19, 84, '#fff', 1, null); }
+  chao8(m, 162, 30); sprite('moto', 'anda', J.t / 3, m, 162 + (J.t % 6 < 2 ? 1 : 0));
+}
 const QUADROS = {
   cidade(t) { telaInteira('f8_noite'); for (let i = 0; i < 3; i++) { const x = (J.t * (.5 + i * .2) + i * 150) % 440 - 30; ret(x, 60 + i * 13, 5, 2, '#8a94c0'); if (J.t % 40 < 20) ret(x + 5, 60 + i * 13, 1, 1, '#8cffa8'); } const k = PARTES[J.intro.i].segue ? 0 : lim(1 - t / 60, 0, 1); if (k) { g.globalAlpha = k; ret(0, 0, VW, VH, '#000'); g.globalAlpha = 1; } },
   sala() { const f = J.intro.fala; desenhaSala({ falando: f && f.quem[f.i] }); },
@@ -294,18 +309,7 @@ const QUADROS = {
   },
   corre(t) {
     const h = Math.round(t * .5); cenario('f1_fundo', 300 + h, 0, VW, 146, 0, 0); const w = 600; for (let x = -(t * 3 % w); x < VW; x += w) cenario('f1_piso', 0, 0, w, 80, x, 136); ret(0, 0, VW, VH, 'rgba(40,8,30,.3)');
-    const vem = x => x - Math.max(0, 300 - t * 5), risco = (x, y, c, n = 5) => { for (let i = 0; i < n; i++) ret(x - 14 - (J.t * 7 + i * 23) % 46, y - i * 9 - 3, 16 + i % 3 * 6, 1, c); };
-    // Breno vai deitado nas maos dos agentes
-    const b = vem(44), pulo = Math.abs(Math.sin(J.t * .22)) * 3; chao8(b, 163, 32); for (let i = 0; i < 6; i++) sprite('agente', (i % 2 ? 'festa' : 'run') + i % 3, J.t / 4 + i, b - 28 + i * 11, 160 + i % 2 * 3); sprite('breno', 'toboga', J.t / 10, b - 9, 150 - pulo);
-    // PH desliza nas Crocs, soltando faisca do chao
-    const f = vem(98), py = 160 + (J.t % 10 < 5 ? 0 : 1); chao8(f, py, 18); risco(f, py, '#ff8a6a'); sprite('ph', 'ombrada', 0, f, py); for (let i = 0; i < 9; i++) ret(f - 14 - rnd(0, 26), py - rnd(0, 9), rnd(1, 4), 1, sorteia(['#fff2b0', '#ffb03c', '#ff6e4a']));
-    // Cassio surfa no Mac
-    const m1 = vem(150), sy = 156 + Math.sin(J.t * .14) * 3; chao8(m1, 162, 18); risco(m1, sy, '#78e2ff', 3); sprite('cassio', 'skate', 0, m1, sy); for (let i = 0; i < 5; i++) ret(m1 - 16 - rnd(0, 30), sy + rnd(0, 4), rnd(2, 6), 1, sorteia(CIANO));
-    // Gustavo vai a pe mesmo
-    const gu = vem(200); chao8(gu, 163, 14); risco(gu, 163, '#e8ff5a', 5); sprite('gustavo', 'run', J.t / 3.4, gu, 163);
-    // Dino vai na cadeira da live, puxado pela moto do Gabriel e filmando tudo
-    const m = 338 - Math.max(0, 420 - t * 6), cd = m - 84; for (let i = 0; i <= 20; i++) ret(cd + 14 + i * 2.6, 146 + Math.sin(i / 20 * 3.14) * 5, 3, 1, '#e8d8b0'); chao8(cd, 162, 16); sprite('dino', 'cadeira', 0, cd, 162 + (J.t % 8 < 4 ? 0 : 1)); if (J.t % 40 < 26) { ret(cd - 20, 82, 42, 11, '#ff304a'); texto('AO VIVO', cd - 19, 84, '#fff', 1, null); }
-    chao8(m, 162, 30); sprite('moto', 'anda', J.t / 3, m, 162 + (J.t % 6 < 2 ? 1 : 0));
+    turmaCorre(x => x - Math.max(0, 300 - t * 5), 338 - Math.max(0, 420 - t * 6));
     const k = lim((t - 215) / 35, 0, 1); if (k) { g.globalAlpha = k; ret(0, 0, VW, VH, '#fff'); g.globalAlpha = 1; }
   },
 };

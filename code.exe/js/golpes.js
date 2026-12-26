@@ -40,7 +40,7 @@ function clarao(e) { const [x, z] = boca(e); J.part.push({ estrela: 6, x, y: e.y
 
 const PROJ_MONSTRO = ['tirinho', 'bico', 'mina', 'bolha', 'flecha', 'cuspe', 'poca', 'teia', 'sonico']; HOSTIL.push(...PROJ_MONSTRO);      // os especiais param e apagam estes tiros tambem
 function projMonstro(p, P) {
-  if (p.tipo === 'vortice') return vortice(p, P);
+  if (p.tipo === 'vortice') return vortice(p, P); if (PROJ_TEATRO.includes(p.tipo)) return projTeatro(p, P);
   const pega = (dx, dy = 8, der) => Math.abs(P.x - p.x) < dx && Math.abs(P.y - p.y) < dy && P.z < p.z + 10 && machuca(p.dano, Math.sign(p.vx) || 1, der);
   if (p.tipo === 'mina') { if (p.z > 0 || p.vz > 0) { p.vz -= .2; p.z = Math.max(0, p.z + p.vz); p.x += p.vx; if (p.z === 0) p.vz = 0; return; } if (p.t > 40 && Math.abs(P.x - p.x) < 15 && Math.abs(P.y - p.y) < 8 && P.z < 8 || p.t > 300) { p.fim = true; explosao(p.x, p.y, 6, 1); if (Math.abs(P.x - p.x) < 26 && Math.abs(P.y - p.y) < 13 && P.z < 26) machuca(p.dano, Math.sign(P.x - p.x) || 1, true); } return; }
   if (p.tipo === 'poca') { if (p.t % 26 === 5 && Math.abs(P.x - p.x) < 15 && Math.abs(P.y - p.y) < 6 && P.z < 3) machuca(3, Math.sign(P.x - p.x) || 1); if (p.t % 9 === 0) solta(1, p.x + rnd(-9, 9), p.y, 1, [p.cor, '#fff'], .8); if (p.t > 130) p.fim = true; return; }
@@ -53,7 +53,7 @@ function projMonstro(p, P) {
   if (p.t > 200 || Math.abs(p.x - J.cam - VW / 2) > VW / 2 + 40) p.fim = true;
 }
 function desenhaProjMonstro(p, x, y) {
-  if (p.tipo === 'vortice') return desenhaVortice(p, x, y);
+  if (p.tipo === 'vortice') return desenhaVortice(p, x, y); if (PROJ_TEATRO.includes(p.tipo)) return desenhaProjTeatro(p, x, y);
   const s = Math.sign(p.vx) || 1;
   if (p.tipo === 'tirinho') { elipse(x, y, 5, 4, '#140c16'); elipse(x, y, 4, 3, p.cor); elipse(x + s, y, 2, 1, '#fff'); }
   else if (p.tipo === 'bico') { ret(x - (s > 0 ? 9 : 0), y - 1, 9, 3, '#d86a1c'); ret(x - (s > 0 ? 6 : 0), y, 6, 1, '#fff2b0'); }

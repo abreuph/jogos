@@ -55,9 +55,11 @@ function iniciaFase(n = J.fase || 0, segue = null) {
   l.forEach((q, i) => { for (const p of PREMIOS.slice(0, n).flat()) q.pod[p] = true; if (segue) Object.assign(q, { vidas: Math.max(3, segue.vidas[i] || 0), en: 100 }); });
   Object.assign(J, { cena: 'jogo', t: 0, cam: 0, inimigos: [], proj: [], part: [], aneis: [], itens: [], avisos: [], placar: segue ? segue.placar : 0, combo: 0, comboT: 0, comboMax: segue ? segue.comboMax : 0, abatidos: segue ? segue.abatidos : 0, tempo: segue ? segue.tempo : 0, onda: 0, luta: null, vai: 0, alvo: null, clarao: 0, verde: 0, escuro: 0, travaA: 0, tremor: 0, congela: 0, continues: segue ? segue.continues : 0, ph: P, motos: [], aliados: [] });
   J.quebra = F.quebra.map(([x, tipo, y, item]) => ({ x, y, tipo, item, z: 0, hp: tipo === 'tambor' ? 2 : 1, t: 0 }));
-  montaJaula(); avisa('FASE ' + (n + 1) + ': ' + F.nome, F.sub, F.cor, 150); Som.musica(F.musica); Entrada.limpa(); if (!segue && !J.mesa) J.part.push({ txt: teclaDe('t1', 'pulo') + ': PULAR', x: 80, y: 190, z: 78, vx: 0, vy: 0, vz: 0, g: 0, c: '#ffd65a', t: 330 });
+  montaJaula(); montaAurora(); avisa(F.extra ? F.nome : 'FASE ' + (n + 1) + ': ' + F.nome, F.sub, F.cor, 150); Som.musica(F.musica); Entrada.limpa(); if (!segue && !J.mesa) J.part.push({ txt: teclaDe('t1', 'pulo') + ': PULAR', x: 80, y: 190, z: 78, vx: 0, vy: 0, vz: 0, g: 0, c: '#ffd65a', t: 330 });
 }
-function proximaFase() { iniciaFase(J.fase + 1, { vidas: time().map(P => P.vidas), placar: J.placar, comboMax: J.comboMax, abatidos: J.abatidos, tempo: J.tempo, continues: J.continues }); }
+const oQueSegue = () => ({ vidas: time().map(P => P.vidas), placar: J.placar, comboMax: J.comboMax, abatidos: J.abatidos, tempo: J.tempo, continues: J.continues });      // o que o time leva para a proxima fase
+function proximaFase() { iniciaFase(J.fase + 1, oQueSegue()); }
+const musicaDoChefe = () => F.temaChefe || (J.fase >= 4 ? 'final' : 'chefe');
 function quebraEm(x, y, dx, dy) {
   let ok = false; bateJaula(x, y, dx, dy);
   for (const q of J.quebra) if (!q.q && !(q.t > 0) && Math.abs(q.x - x) < dx + 11 && Math.abs(q.y - y) < dy) {
@@ -81,7 +83,7 @@ function atualizaFase() {
   const P = J.ph, o = ONDAS[J.onda];
   if (J.luta) {
     const L = J.luta;
-    if (L.chefe) { L.t++; if (L.t === 1) { Som.musica(null); Som.toca('alarme'); avisa('ALERTA', CHEGADA[F.chefe], '#ff306e', 90); } if (L.t === 100) { J.inimigos.push(novoChefe(F.chefe, J.cam + 280)); Som.musica(J.fase >= 4 ? 'final' : 'chefe'); } }
+    if (L.chefe) { L.t++; if (L.t === 1) { Som.musica(null); Som.toca('alarme'); avisa('ALERTA', CHEGADA[F.chefe], '#ff306e', 90); } if (L.t === 100) { J.inimigos.push(novoChefe(F.chefe, J.cam + 280)); Som.musica(musicaDoChefe()); } }
     else if (!J.inimigos.length) {
       if (L.g < o.grupos.length) { if (++L.t > 24) { entra(o.grupos[L.g++]); L.t = 0; } }
       else if (o.premio && !P.pod[o.premio]) { if (!L.premio) { L.premio = true; J.itens.push({ ...novoItem(o.premio, J.cam + 230, 180, 150), poder: true }); Som.toca('item'); } }
@@ -90,7 +92,7 @@ function atualizaFase() {
     } else if (L.g < o.grupos.length && J.inimigos.length <= 1 + difAtual().juntos) { if (++L.t > 50) { entra(o.grupos[L.g++]); L.t = 0; } }
   } else {
     if (J.vai > 0) J.vai--;
-    if (o && J.cam >= o.cam - .5) { J.luta = o.chefe ? { chefe: true, t: 0 } : { g: 0, t: 20 }; J.vai = 0; if (o.nome) avisa(...o.nome, '#8cf082', 120); if (o.preso) avisa(PERS[o.preso].nome + ' ESTÁ PRESO!', TITULO_PRESO[o.preso] + ' PRECISA DE VOCÊ', PERS[o.preso].cor, 120); }
+    if (o && J.cam >= o.cam - .5 && !(o.chefe && esperaAurora())) { J.luta = o.chefe ? { chefe: true, t: 0 } : { g: 0, t: 20 }; J.vai = 0; if (o.nome) avisa(...o.nome, '#8cf082', 120); if (o.preso) avisa(PERS[o.preso].nome + ' ESTÁ PRESO!', TITULO_PRESO[o.preso] + ' PRECISA DE VOCÊ', PERS[o.preso].cor, 120); }
     const trava = o ? o.cam : CAM_MAX, alvo = lim(emPe().reduce((s, q) => s + q.x, 0) / emPe().length - 165, J.cam, trava);
     J.cam += lim((alvo - J.cam) * .12, 0, 3.4); if (trava - J.cam < 1 && alvo === trava) J.cam = trava; if (emGrupo()) for (const q of emPe()) q.x = Math.max(q.x, J.cam + 14);      // quem ficou para tras e trazido pela borda da tela
   }
@@ -113,12 +115,18 @@ function pega(i) {
   else { const c = i.tipo === 'acai' ? 60 : 28; P.hp = Math.min(P.hpMax, P.hp + c); flutua(i.tipo === 'acai' ? 'AÇAÍ! +60' : 'COXINHA! +28', P.x, P.y, 62, '#8cf082'); }
 }
 
+const QUEBRA_PISO = [3, 9, 5, 14, 10, 4, 12, 7, 15, 8];
 // fundo de Manaus ao longe (anda mais devagar), piso e ruinas do primeiro plano
 function desenhaCenario(cam) {
-  const n = J.fase || 0, C = CENAS[n], [wf, w] = TAM_FASES['f' + (n + 1)]; cam = Math.round(cam);
+  const n = J.fase || 0, C = CENAS[n], arte = FASES[n].arte || 'f' + (n + 1), wf = TAM_FASES[arte][0]; cam = Math.round(cam);
   const h = Math.round(cam / CAM_MAX * (wf - VW) * 2) / 2;
-  cenario('f' + (n + 1) + '_fundo', h, 0, VW, 146, 0, 0);
-  for (let x = -(cam % w); x < VW; x += w) cenario('f' + (n + 1) + '_piso', 0, 0, w, 80, x, CHAO);
+  cenario(arte + '_fundo', h, 0, VW, 146, 0, 0);
+  const pisos = FASES[n].pisos || [[arte, 9999]];      // quase toda fase tem um piso so; a extra comeca na praca e entra no teatro
+  for (let i = pisos.length - 1; i >= 0; i--) {
+    const [p, ate] = pisos[i], w = TAM_FASES[p][1], a = Math.max(0, (i ? pisos[i - 1][1] : 0) - cam), b = Math.min(VW, ate - cam); if (b <= a - 20) continue;
+    g.save(); g.beginPath(); g.rect(a, CHAO, b - a, 80); if (ate < 9999) QUEBRA_PISO.forEach((q, k) => g.rect(b - 1, CHAO + k * 8, q + 1, 8)); g.clip(); for (let x = -(cam % w); x < VW + 20; x += w) cenario(p + '_piso', 0, 0, w, 80, x, CHAO); g.restore();
+    if (ate < 9999 && b < VW) QUEBRA_PISO.forEach((q, k) => { ret(b + q, CHAO + k * 8, 2, 8, '#171019'); ret(b + q + 2, CHAO + k * 8 + 7, 3, 1, '#171019'); ret(b + q - 3, CHAO + k * 8, 3, 1, '#8f889c'); if (k % 3 === 1) { ret(b + q + 6, CHAO + k * 8 + 2, 5, 4, '#171019'); ret(b + q + 7, CHAO + k * 8 + 2, 3, 3, '#6a6478'); } });      // a rua termina quebrada em cima do piso de dentro
+  }
   for (const [nome, x, vira, dy = 0] of C.cena) {
     const o = OBJETOS[nome], s = x - cam; if (s > VW + o.w || s + o.w < -20) continue;
     g.save(); g.translate(s + (vira ? o.w : 0), CHAO + 6 + dy - o.h); if (vira) g.scale(-1, 1); cenario('o_' + nome, 0, 0, o.w, o.h, 0, 0); g.restore();

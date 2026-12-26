@@ -152,7 +152,7 @@ function atualizaChefe(e) {
     }
     case 'dor': e.z += lim((f.voa ? 6 : 0) - e.z, -5, 5); if (e.t % 8 === 0) solta(4, e.x + rnd(-24, 24), e.y, rnd(20, e.alt), FAISCA, 2); if (e.t > 100) descansa(e, 20); break;
     case 'ajoelha': ajoelha(e, P); break;
-    case 'destruido':
+    case 'destruido': if (e.qual === 'cranio') despedaca(e);
       e.alfa = 1; e.z = Math.max(0, e.z - 2.4); if (e.t < 150 && e.t % 11 === 0) explosao(e.x + rnd(-40, 40), e.y + 2, rnd(10, 100), 1);
       if (e.t === 165) { explosao(e.x, e.y, 60, 2.6); treme(20, 12); J.clarao = 20; e.morto = true; venceu(); } break;
   }
@@ -246,7 +246,7 @@ function desenhaChefe(e) {
   if ((e.qual === 'aracne') && (e.est === 'entra' || (e.est === 'teia' && !pre)) && e.z > 0) ret(x, 0, 1, Math.max(0, y - 50), '#c8f0ff');
   if (e.est === 'julgamento' && !pre && e.t < A.p * lento(e) + 300) { const r = 40 + Math.sin(J.t * .1) * 3; for (let i = 0; i < 24; i++) { const u = i / 24 * 6.283 + J.t * .02, l = i % 2 ? 6 : 12; for (let k = 0; k < l; k += 2) ret(x + Math.cos(u) * (r + k), y - 74 + Math.sin(u) * (r + k), 2, 2, i % 2 ? '#d06aff' : '#ffd65a'); } }
   sprite(e.qual, a, q, x + (pre && e.t % 4 < 2 ? 1 : 0), y, e.dir, { alfa: e.alfa, branco: e.brilha > 3 || (pre && e.t > A.p * lento(e) - 10 && e.t % 6 < 2) });
-  if (e.est === 'ajoelha') luzDoPeito(e, x, y);
+  if (e.est === 'ajoelha') luzDoPeito(e, x, y); if (e.qual === 'cranio') raiosDoCranio(e, x, y);
   if (e.etapa > 1 && J.t % 5 === 0) J.part.push({ bola: 5, x: e.x - e.dir * rnd(6, 26), y: e.y - 1, z: e.z + e.alt * .9, vx: -e.dir * .3, vy: 0, vz: .8, g: 0, t: 10, t0: 40 });
   if (e.bola > 1) { const r = Math.round(e.bola) + (J.t % 4 < 2 ? 1 : 0); g.globalAlpha = .4; elipse(x, y - 130, r + 5, r + 5, '#b03cff'); g.globalAlpha = 1; elipse(x, y - 130, r, r, '#d06aff'); elipse(x, y - 130, r >> 1, r >> 1, '#fff'); }
   if (e.arco > 0) { const k = e.arco / 9; for (let i = 0; i < 40; i++) { const u = -1.5 + i / 40 * 2.6, r = 62; for (const [d, c] of [[0, '#46ecff'], [4, '#fff'], [8, '#46ecff']]) if (i / 40 < 1.3 - k) ret(x + e.dir * Math.cos(u) * (r + d), y - 44 + Math.sin(u) * (r + d) * .8, 4, 4, c); } }

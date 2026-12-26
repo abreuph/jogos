@@ -28,10 +28,13 @@ function bateJaula(x, y, dx, dy) {      // chamada por quebraEm: todo golpe que 
 function abreJaula(j) {
   j.est = 'aberta'; J.resgate = { quem: j.quem, t: 0, fase: 'sai', x: j.x, y: j.y + 1, dir: J.ph.x < j.x ? -1 : 1, fala: null, anda: 0 }; J.clarao = 12; treme(9, 8); explosao(j.x, j.y + 1, 40, 1.4); Som.toca('grande'); solta(26, j.x, j.y + 1, 40, ['#8a94a8', '#c8d4e8', '#5a6478'], 4.4, 4); J.proj = []; Entrada.limpa();
 }
+function aquieta() {      // nas conversas, quem estava no ar desce e quem estava no meio de um golpe para
+  for (const q of emPe()) { q.t++; if (q.z > 0 && q.est === 'pulo') { q.vz -= .2; q.z = Math.max(0, q.z + q.vz); } else if (q.z > 0) q.z = Math.max(0, q.z - 2.6);      // quem abriu a jaula com um golpe no ar tambem desce
+    if (q.z === 0 && !['caido', 'voando'].includes(q.est)) { q.est = 'livre'; q.mov = 'idle'; q.anda += .07; } }
+}
 // a luta para enquanto os dois conversam
 function passoResgate() {
-  const R = J.resgate, P = J.ph; R.t++; atualizaEfeitos(); for (const q of emPe()) { q.t++; if (q.z > 0 && q.est === 'pulo') { q.vz -= .2; q.z = Math.max(0, q.z + q.vz); } else if (q.z > 0) q.z = Math.max(0, q.z - 2.6);      // quem abriu a jaula com um golpe no ar tambem desce
-    if (q.z === 0 && !['caido', 'voando'].includes(q.est)) { q.est = 'livre'; q.mov = 'idle'; q.anda += .07; } }
+  const R = J.resgate, P = J.ph; R.t++; atualizaEfeitos(); aquieta();
   if (R.fase === 'sai') {
     if (R.t > 26) { const px = lim(J.jaula.x + R.dir * 34, J.cam + 60, J.cam + 330), py = J.jaula.y + 16; for (const q of emPe()) if (Math.abs(q.x - px) < 42) { const ax = lim(q.x + R.dir * 1.8, J.cam + 16, J.cam + 368); if (ax !== q.x) { q.x = ax; q.dir = R.dir; q.mov = 'walk'; q.anda += .1; } } R.x += lim(px - R.x, -1.5, 1.5); R.y += lim(py - R.y, -.8, .8); R.anda += .2; if (Math.abs(px - R.x) < 1 && Math.abs(py - R.y) < 1 && R.t > 60) { R.fase = 'fala'; R.t = 0; R.dir = P.x < R.x ? -1 : 1; P.dir = -R.dir; const l = FALAS_PRESO[R.quem]; R.fala = { l: l.map(f => f[1]), quem: l.map(f => f[0] === 'heroi' ? P.pers : f[0]), i: 0, c: 0 }; Entrada.limpa(); } }
   } else if (R.fase === 'fala') {

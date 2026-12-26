@@ -20,7 +20,7 @@ function vaiSelecao() { esvaziaFila(); if (J.mesa) return vaiSala(); limpaPartid
 function pausa() { J.cena = 'pausa'; Menu.raiz('pausa'); Som.toca('pega'); }
 function continua() { limpaGrupo(); J.cena = 'jogo'; Menu.pilha = []; Entrada.limpa(); }
 function continuaDaqui() {
-  J.cena = 'jogo'; J.continues++; J.placar = 0; J.proj = []; for (const q of time()) { Object.assign(q, { vidas: 3, hp: q.hpMax, en: 100, recF: 0, crocs: q.arma, inv: 180, z: 0 }); muda(q, 'levanta'); } Som.musica(J.luta && J.luta.chefe ? (J.fase >= 4 ? 'final' : 'chefe') : F.musica); Menu.pilha = []; Entrada.limpa();
+  J.cena = 'jogo'; J.continues++; J.placar = 0; J.proj = []; for (const q of time()) { Object.assign(q, { vidas: 3, hp: q.hpMax, en: 100, recF: 0, crocs: q.arma, inv: 180, z: 0 }); muda(q, 'levanta'); } Som.musica(J.luta && J.luta.chefe ? musicaDoChefe() : F.musica); Menu.pilha = []; Entrada.limpa();
 }
 const pergunta = (texto, sim) => () => Menu.abre('confirma', { texto, sim });
 const nivel = k => ({ valor: () => OPC[k], muda: d => { OPC[k] = lim(OPC[k] + d, 0, 5); guardaOpcoes(); } });
@@ -29,7 +29,7 @@ const MENUS = {
   titulo: { itens: [['INICIAR JOGO', () => { J.inicio = 0; comDificuldade(vaiSelecao); }], ['JOGAR EM GRUPO', () => { J.inicio = 0; comDificuldade(vaiSala); }], ['EXTRAS', () => Menu.abre('extras')], ['OPÇÕES', () => Menu.abre('opcoes')]] },
   extras: { nome: 'EXTRAS', itens: [['ESCOLHER FASE', () => Menu.abre('fases')], ['LIBERAR OS CAPTURADOS', { valor: () => OPC.livres ? 'SIM' : 'NÃO', muda: () => { OPC.livres = !OPC.livres; if (!liberado(J.pers)) J.pers = 'ph'; guardaOpcoes(); } }],
     ['GOLPES DOS HERÓIS', () => Menu.abre('golpes')], ['VER A HISTÓRIA', () => comecaIntro()], ['VOLTAR', () => Menu.volta()]] },
-  fases: { nome: 'ESCOLHER FASE', itens: [...FASES.map((f, i) => [(i + 1) + '. ' + f.nome, () => { J.inicio = i; comDificuldade(vaiSelecao); }]), ['VOLTAR', () => Menu.volta()]] },
+  fases: { nome: 'ESCOLHER FASE', itens: [...FASES.map((f, i) => [(f.extra ? 'EXTRA' : i + 1) + '. ' + f.nome, () => { J.inicio = i; comDificuldade(vaiSelecao); }]), ['VOLTAR', () => Menu.volta()]] },
   dificuldade: { nome: 'DIFICULDADE', itens: [...DIFICULDADES.map((d, i) => [d.nome, () => { OPC.dificuldade = i; guardaOpcoes(); Som.toca('vai'); Menu.topo().depois(); }]), ['VOLTAR', () => Menu.volta()]] },
   opcoes: { nome: 'OPÇÕES', itens: [['MÚSICA', nivel('musica')], ['EFEITOS', nivel('efeitos')],
     ['TREMOR DA TELA', { valor: () => OPC.tremor ? 'SIM' : 'NÃO', muda: () => { OPC.tremor = !OPC.tremor; guardaOpcoes(); } }],
