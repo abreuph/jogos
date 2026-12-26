@@ -34,7 +34,7 @@ function alvoDe(e) {      // cada robo escolhe o heroi mais perto e fica com ele
   const vivos = emPe().filter(P => P.hp > 0), l = vivos.length ? vivos : time(); e.trocaAlvo = (e.trocaAlvo || 0) - 1;
   if (!l.includes(e.quem) || (e.trocaAlvo <= 0 && !e.vez && ['anda', 'chega', 'ajoelha'].includes(e.est))) { e.quem = perto(l, e); e.trocaAlvo = rnd(50, 110); } return e.quem;
 }
-const DONO_TIRO = { sola: 'ph', gol: 'ph', ciranda: 'ph', boliche: 'gabriel', pendrive: 'cassio', bug: 'cassio', parede: 'cassio', clone: 'cassio', energia: 'cassio', sentinela: 'breno', mega: 'breno' };
+const DONO_TIRO = { sola: 'ph', gol: 'ph', ciranda: 'ph', urubu: 'ph', boliche: 'gabriel', pendrive: 'cassio', bug: 'cassio', parede: 'cassio', clone: 'cassio', energia: 'cassio', sentinela: 'breno', mega: 'breno' };
 const alvoDoTiro = p => { const h = DONO_TIRO[p.tipo] || (PROJ_DINO.includes(p.tipo) ? 'dino' : PROJ_GUSTAVO.includes(p.tipo) ? 'gustavo' : donoNovo(p.tipo)); if (h) return donoDe(h); const l = emPe().filter(P => P.hp > 0); return l.length ? perto(l, p) : lider(); };
 // mais gente, mais robos e mais vida neles
 const extras = () => emGrupo() ? J.grupo.length - 1 : 0;
