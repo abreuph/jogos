@@ -49,7 +49,7 @@ function testaCaos(quem, fase, passos = 6000, semente = 1) {
     if (J.cena === 'fim') { Menu.pilha = []; continuaDaqui(); } if (['vitoria', 'final'].includes(J.cena)) break; if (P.hp < 30 && t % 3 === 0) P.hp = 100; if (t % 900 === 899) for (const e of J.inimigos) if (!e.chefe) fere(e, { dano: 999, dir: 1, cai: true, sobe: 2, forte: true }, e.x, 20);
     try { passo(); if (t % 5 === 0) desenha(); } catch (e) { ruim('erro', e.stack.split('\n').slice(0, 3).join(' | ')); break; }
     if (![P.x, P.y, P.z, P.hp, P.en].every(Number.isFinite)) ruim('heroi NaN', P.est); if (P.x < J.cam - 2 || P.x > J.cam + VW + 2) ruim('heroi fora da tela', [P.est, P.x - J.cam | 0]); if (P.y < RUA_MIN - 1 || P.y > RUA_MAX + 1) ruim('heroi fora da rua', [P.est, P.y | 0]); if (P.z < 0) ruim('heroi no chao de baixo', [P.est, P.z]);
-    if (P.est !== est) { est = P.est; desde = t; } else if (est !== 'livre' && est !== 'moto' && t - desde > 420) ruim('heroi preso em ' + est, t - desde);
+    if (P.est !== est) { est = P.est; desde = t; } else if (est !== 'livre' && est !== 'moto' && t - desde > (est === 'aura' ? 520 : 420)) ruim('heroi preso em ' + est, t - desde);
     for (const e of J.inimigos) { if (![e.x, e.y, e.z, e.hp].every(Number.isFinite)) ruim('inimigo NaN', [e.tipo, e.est]); if (e.y < RUA_MIN - 6 || e.y > RUA_MAX + 6) ruim('inimigo fora da rua', [e.tipo, e.est, e.y | 0]); const fora = e.x < J.cam - 30 || e.x > J.cam + VW + 30; const n = fora ? (preso.get(e) || 0) + 1 : 0; preso.set(e, n); if (n > 400) ruim('inimigo preso fora da tela', [e.tipo, e.est, e.x - J.cam | 0]); }
     if (J.proj.length > 160 || J.part.length > 1500) ruim('objetos demais', [J.proj.length, J.part.length]);
   }
@@ -97,6 +97,8 @@ function regraQuebrada() {
   const P = J.ph; if (!P || J.cena !== 'jogo') return '';
   const solto = [...J.inimigos, ...J.aliados].find(e => e.raio > 0 && e.est !== 'ataca'); if (solto) return 'raio aceso em ' + solto.est;
   if ((P.ags || []).some(a => a.est === 'funde') && P.est !== 'funde' && !J.proj.some(p => p.tipo === 'mega')) return 'agente preso na fusao';
+  if (Som.tema === 'aura' && P.est !== 'aura') return 'musica da aura continuou';
+  if (J.inimigos.some(e => e.foto > 0 && e.hp <= 0 && !e.chefe && e.foto > 200)) return 'robo morto preso na foto';
   if (P.crocs < 0 || P.crocs > P.arma) return 'arma a mais ou a menos: ' + P.crocs;
   return '';
 }
@@ -122,16 +124,16 @@ function testaPasseio(passos = 6000, semente = 1) {
     try { passo(); if (t % 6 === 0) desenha(); } catch (e) { falhas['erro em ' + J.cena + ': ' + e.stack.split('\n').slice(0, 3).join(' | ')] = t; break; }
     const q = regraQuebrada(); if (!q) for (const n in seguidas) delete seguidas[n]; else if ((seguidas[q] = (seguidas[q] || 0) + 1) > 2 && !(q in falhas)) falhas[q] = t;      // um ou dois quadros o jogo tem para se arrumar
     const id = Menu.topo() ? J.cena + '/' + Menu.topo().id : J.cena; cenas[id] = (cenas[id] || 0) + 1;
-    if (!['jogo', 'final', 'intro', 'comandos', 'selecao', 'abre'].includes(J.cena) && !Menu.topo() && J.t > 200) { falhas['tela sem saida: ' + J.cena] = t; break; }
+    if (!['jogo', 'final', 'intro', 'comandos', 'selecao', 'sala', 'abre'].includes(J.cena) && !Menu.topo() && J.t > 200) { falhas['tela sem saida: ' + J.cena] = t; break; }
   }
   Object.assign(OPC, JSON.parse(opcoes)); guardaOpcoes(); J.fin = null; if (J.intro) vaiMenu(); vaiTitulo(); return { semente, falhas, cenas };
 }
-// Abre o jogo com opcoes salvas estragadas: tem de passar da primeira tela. No console: await testaOpcoes()
+// Abre o jogo com opcoes salvas estragadas: tem de passar da primeira tela. Os passos sao dados aqui porque o navegador quase para a animacao de um iframe escondido. No console: await testaOpcoes()
 async function testaOpcoes() {
   const chave = 'code-exe-opcoes', antes = localStorage.getItem(chave), r = {}, espera = ms => new Promise(ok => setTimeout(ok, ms));
   for (const v of ['lixo', 'null', '{"musica":"abc"}', '{"musica":null,"efeitos":-3}', '{"efeitos":99}']) {
     localStorage.setItem(chave, v); const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;left:-2000px;width:800px;height:500px'; f.src = location.pathname; document.body.append(f); await new Promise(ok => { f.onload = ok; });
-    const w = f.contentWindow; for (let k = 0; k < 80 && w.eval('J.cena') !== 'abre'; k++) await espera(100); await espera(300); w.dispatchEvent(new w.KeyboardEvent('keydown', { code: 'Enter', key: 'Enter' })); await espera(200); r[v] = w.eval('J.cena') === 'intro' ? 'ok' : 'parou em ' + w.eval('J.cena'); f.remove();
+    const w = f.contentWindow; for (let k = 0; k < 80 && w.eval('J.cena') !== 'abre'; k++) await espera(100); await espera(300); w.dispatchEvent(new w.KeyboardEvent('keydown', { code: 'Enter', key: 'Enter' })); for (let k = 0; k < 4 && w.eval('J.cena') === 'abre'; k++) w.eval('passo()'); r[v] = w.eval('J.cena') === 'intro' ? 'ok' : 'parou em ' + w.eval('J.cena'); f.remove();
   }
   if (antes === null) localStorage.removeItem(chave); else localStorage.setItem(chave, antes); return r;
 }
@@ -143,4 +145,45 @@ async function testaCarga() {
     r[nome] = await carregar().then(() => 'abriu', e => e.message); window.Image = Real;
   }
   return r;
+}
+// Jogo em grupo: um robo para cada jogador, com os controles separados. jeito 'joga' luta de verdade; 'caos' aperta tudo ao acaso. No console: testaGrupo(4, 0)
+function testaGrupo(n, fase, jeito = 'joga', limite = 40000, semente = 1, soChefe = false, time0 = HEROIS) {
+  let s = semente * 7919 + 13; const sorte = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648, B = ['soco', 'chute', 'crocs', 'laser', 'especial', 'pulo', 'soco', 'chute'], falhas = {}, ruim = (k, d) => { falhas[k] = falhas[k] || { n: 0, t: J.tempo, d }; falhas[k].n++; }, est = new Map();
+  Menu.pilha = []; J.mesa = time0.slice(0, n).map((pers, i) => ({ d: ['t1', 't2', 'p0', 'p1'][i], pers })); iniciaFase(fase); if (soChefe) { J.onda = ONDAS.length - 1; J.cam = CAM_MAX; J.grupo.forEach((P, i) => { P.x = CAM_MAX + 60 + i * 40; }); J.quebra = []; }
+  let t = 0, quedas = 0, conts = 0; for (; t < limite; t++) {
+    if (J.cena === 'fim') { conts++; continuaDaqui(); } if (J.cena !== 'jogo') break;
+    J.grupo.forEach((P, i) => {
+      const c = P.ctl, poe = a => { c.teclado[a] = true; c.aperta(a); };
+      if (jeito === 'caos') { if ((t + i * 3) % 11 === 0) for (const d of ['esq', 'dir', 'cima', 'baixo', 'corre']) c.teclado[d] = sorte() < (d === 'dir' ? .5 : .28); if ((t + i) % 4 === 0) poe(B[Math.floor(sorte() * B.length)]); if ((t + i) % 8 === 3) for (const k of B) c.teclado[k] = false; return; }
+      for (const a in c.teclado) c.teclado[a] = false; const a = J.inimigos.filter(e => e.hp > 0).sort((x, y) => Math.abs(x.x - P.x) + Math.abs(x.y - P.y) * 2 - Math.abs(y.x - P.x) - Math.abs(y.y - P.y) * 2)[0], alvo = a || J.itens.find(i => i.x > J.cam + 16 && i.x < J.cam + VW - 16);
+      if (!alvo) { c.teclado.dir = true; return; } const dx = alvo.x - P.x, dy = alvo.y - P.y; if (Math.abs(dy) > 5) c.teclado[dy > 0 ? 'baixo' : 'cima'] = true; if (Math.abs(dx) > (a ? 24 + (a.larg || 8) : 4)) c.teclado[dx > 0 ? 'dir' : 'esq'] = true;
+      else if (a && Math.abs(dy) < 10) { if ((dx > 0 ? 1 : -1) !== P.dir) c.teclado[dx > 0 ? 'dir' : 'esq'] = true; if ((t + i * 2) % 7 === 0) poe(t % 63 < 42 ? 'soco' : 'chute'); } if (a && (t + i * 90) % 400 === 0) poe('laser'); if (a && (t + i * 50) % 310 === 0) poe('especial'); if (a && (t + i * 30) % 230 === 0) poe('crocs');
+    });
+    if (jeito === 'caos' && t % 700 === 699) for (const e of J.inimigos) if (!e.chefe || soChefe && t % 1400 === 1399) fere(e, { dano: e.chefe ? e.hpMax * .3 : 999, dir: 1, cai: true, sobe: 2, forte: true }, e.x, 20);
+    const antes = J.grupo.map(P => P.est); try { passo(); if (t % 9 === 0) desenha(); } catch (e) { ruim('erro', e.stack.split('\n').slice(0, 4).join(' | ')); break; }
+    if (!J.grupo) break; J.grupo.forEach((P, i) => {
+      if (P.est === 'fora' && antes[i] !== 'fora') quedas++; if (![P.x, P.y, P.z, P.hp, P.en].every(Number.isFinite)) ruim('heroi NaN', [P.pers, P.est]); if (P.est !== 'fora' && J.cena === 'jogo' && (P.x < J.cam - 6 || P.x > J.cam + VW + 6)) ruim('fora da tela', [P.pers, P.est, P.x - J.cam | 0]);
+      const m = est.get(P) || { e: '', t: 0 }; if (m.e !== P.est || travado()) est.set(P, { e: P.est, t }); else if (!['livre', 'moto', 'fora'].includes(P.est) && t - m.t > 420 && J.cena === 'jogo') ruim('preso em ' + P.est, [P.pers, t - m.t]);
+    });
+    for (const e of J.inimigos) { e.solto = e.est === 'preso' && !travado() && !J.grupo.some(P => P.preso === e) ? (e.solto || 0) + 1 : 0; if (e.solto > 200) ruim('robo preso sem dono', [e.tipo]); if (![e.x, e.y, e.z, e.hp].every(Number.isFinite)) ruim('robo NaN', [e.tipo, e.est]); }
+    if (J.grupo.some((P, i) => P.preso && J.grupo.some((Q, k) => k > i && Q.preso === P.preso))) ruim('dois seguram o mesmo robo', J.grupo.map(P => P.est)); if (J.cena === 'jogo' && J.ph !== lider()) ruim('heroi da vez trocado', J.ph.pers);
+    if (Entrada.buf === (J.grupo[0].ctl || {}).buf) ruim('botoes misturados', t); if (J.proj.length > 260 || J.part.length > 2600) ruim('objetos demais', [J.proj.length, J.part.length]);
+  }
+  const r = { n, fase: fase + 1, jeito, cena: J.cena, seg: Math.round(t / 60), onda: J.onda, quedas, conts, vidas: time().map(P => P.vidas).join(','), falhas }; J.mesa = null; for (const d in DISP) { DISP[d].teclado = {}; DISP[d].limpa(); } return r;
+}
+// Jogo em grupo com controles de mentira: entrar na sala, pausar, voltar, trocar de heroi e perder a janela. No console: testaControles()
+function testaControles() {
+  const real = Object.getOwnPropertyDescriptor(navigator, 'getGamepads'), pads = [0, 1].map(index => ({ index, mapping: 'standard', connected: true, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }));
+  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => pads }); const o = {}, B = Object.fromEntries(Object.entries(PAD).map(([k, v]) => [v, +k])), b = (i, a, v) => { pads[i].buttons[B[a]].pressed = v; }, anda = n => { for (let i = 0; i < n; i++) passo(); }, toque = (i, a) => { b(i, a, true); anda(3); b(i, a, false); anda(3); }, ok = (k, v, d) => { o[k] = v ? 'ok' : ['FALHA', d]; };
+  const tecla = (code, tipo = 'keydown') => dispatchEvent(new KeyboardEvent(tipo, { code, key: code, bubbles: true }));
+  try {
+    J.mesa = null; vaiTitulo(); vaiSala(); anda(20); toque(0, 'pulo'); toque(1, 'pulo'); ok('dois entram', J.sala.vagas.length === 2, J.sala.vagas.length); ok('herois diferentes', new Set(J.sala.vagas.map(v => v.i)).size === 2);
+    b(0, 'dir', true); anda(40); b(0, 'dir', false); anda(3); ok('nunca repete heroi', new Set(J.sala.vagas.map(v => v.i)).size === 2); toque(0, 'pulo'); ok('espera o outro', J.cena === 'sala'); toque(1, 'pulo'); toque(1, 'start'); ok('comeca', J.cena === 'jogo' && J.grupo.length === 2, J.cena); if (J.cena !== 'jogo') return o;
+    anda(90); const G = J.grupo, x = G.map(P => P.x); pads[1].axes[0] = 1; anda(30); pads[1].axes[0] = 0; anda(2); ok('cada um anda sozinho', G[1].x > x[1] + 10 && Math.abs(G[0].x - x[0]) < 1, [G[0].x - x[0], G[1].x - x[1]]);
+    toque(0, 'start'); ok('start pausa', J.cena === 'pausa', J.cena); toque(0, 'start'); anda(5); ok('start volta e nao pausa de novo', J.cena === 'jogo', J.cena); if (J.cena !== 'jogo') { Menu.pilha = []; J.cena = 'jogo'; }
+    anda(20); toque(1, 'start'); anda(20); b(1, 'pulo', true); anda(4); b(1, 'pulo', false); anda(4); ok('confirmar no menu nao vira pulo', J.cena === 'jogo' && G[1].est === 'livre', [J.cena, G[1].est]); if (J.cena !== 'jogo') { Menu.pilha = []; J.cena = 'jogo'; }
+    anda(40); b(0, 'dir', true); pads[0].axes[0] = 1; anda(5); dispatchEvent(new Event('blur')); pads[0].axes[0] = 0; b(0, 'dir', false); if (J.cena === 'pausa') { Menu.pilha = []; J.cena = 'jogo'; } anda(5); const x0 = G[0].x; anda(30); ok('janela perdida solta os botoes', Math.abs(G[0].x - x0) < 2, G[0].x - x0);
+    Entrada.aperta('pausa'); anda(2); Menu.topo().itens; vaiSelecao(); ok('trocar heroi volta a sala com todos', J.cena === 'sala' && J.sala.vagas.length === 2, J.cena); Entrada.aperta('pausa'); anda(2); ok('esc sai da sala', J.cena === 'titulo' && !J.mesa, J.cena); J.pers = 'ph'; iniciaFase(0); anda(30); ok('depois o jogo de um so funciona', !J.grupo && J.cena === 'jogo' && J.ph.pers === 'ph');
+    vaiTitulo(); vaiSala(); anda(20); for (const c of ['KeyJ', 'Numpad1']) { tecla(c); passo(); tecla(c, 'keyup'); passo(); } const a = J.sala.vagas.map(v => v.i); tecla('ArrowRight'); passo(); tecla('ArrowRight', 'keyup'); passo(); ok('dois no teclado, sem misturar', J.sala.vagas.length === 2 && J.sala.vagas[0].i === a[0] && J.sala.vagas[1].i !== a[1], J.sala.vagas);
+  } catch (e) { o.erro = e.stack.slice(0, 400); } finally { if (real) Object.defineProperty(navigator, 'getGamepads', real); else delete navigator.getGamepads; J.mesa = null; for (const d in DISP) { DISP[d].teclado = {}; DISP[d].pad = {}; DISP[d].limpa(); } vaiTitulo(); } return o;
 }
