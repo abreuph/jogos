@@ -25,8 +25,9 @@ function bateJaula(x, y, dx, dy) {      // chamada por quebraEm: todo golpe que 
   if (guardada()) { solta(4, j.x, j.y + 1, 36, ['#46ecff', '#fff'], 2, 2); if (J.tempo - (j.disse || -99) > 80) { j.disse = J.tempo; flutua('PRIMEIRO OS GUARDAS!', j.x, j.y, 96, '#46ecff', 50); } return; }
   j.hp--; treme(5, 4); Som.toca('forte'); solta(12, j.x, j.y + 1, 36, ['#fff', '#ffd65a', '#8a94a8'], 3, 2); if (j.hp <= 0) abreJaula(j);
 }
+function recolheTiros() { for (const p of J.proj) if (['boliche', 'pendrive'].includes(p.tipo) && !p.fim) alvoDoTiro(p).crocs++; J.proj = []; }      // o capacete e o pendrive que estao no ar voltam para a mao de quem jogou
 function abreJaula(j) {
-  j.est = 'aberta'; J.resgate = { quem: j.quem, t: 0, fase: 'sai', x: j.x, y: j.y + 1, dir: J.ph.x < j.x ? -1 : 1, fala: null, anda: 0 }; J.clarao = 12; treme(9, 8); explosao(j.x, j.y + 1, 40, 1.4); Som.toca('grande'); solta(26, j.x, j.y + 1, 40, ['#8a94a8', '#c8d4e8', '#5a6478'], 4.4, 4); J.proj = []; Entrada.limpa();
+  j.est = 'aberta'; J.resgate = { quem: j.quem, t: 0, fase: 'sai', x: j.x, y: j.y + 1, dir: J.ph.x < j.x ? -1 : 1, fala: null, anda: 0 }; J.clarao = 12; treme(9, 8); explosao(j.x, j.y + 1, 40, 1.4); Som.toca('grande'); solta(26, j.x, j.y + 1, 40, ['#8a94a8', '#c8d4e8', '#5a6478'], 4.4, 4); recolheTiros(); Entrada.limpa();
 }
 function aquieta() {      // nas conversas, quem estava no ar desce e quem estava no meio de um golpe para
   for (const q of emPe()) { q.t++; if (q.z > 0 && q.est === 'pulo') { q.vz -= .2; q.z = Math.max(0, q.z + q.vz); } else if (q.z > 0) q.z = Math.max(0, q.z - 2.6);      // quem abriu a jaula com um golpe no ar tambem desce

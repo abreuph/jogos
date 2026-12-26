@@ -21,7 +21,7 @@ function atualizaFala(f) {      // as letras saem uma a uma; o botao completa a 
 }
 function atualizaFinal() {
   const P = J.ph, F6 = J.fin; P.t++; atualizaEfeitos(); if (J.tremor > 0 && J.t % 3 === 0) J.tremor--;
-  if (F6.ato !== 'fim' && J.t > 10 && Entrada.quer('pausa')) return pulaAto();
+  if (!(F6.ato === 'manha' && F6.t >= VERDADE_T) && J.t > 10 && Entrada.quer('pausa')) return pulaAto();
   if (F6.fala) { if (F6.ato === 'rio' && F6.fala.i >= LINHA_DA_LUZ && !F6.acende) { F6.acende = true; J.clarao = 6; Som.toca('poder'); Som.musica('salva'); } if (atualizaFala(F6.fala)) F6.fala = null; } else F6.t++;
   if (F6.acende) { F6.luz = Math.min(1, F6.luz + .008); if (J.t % 34 === 0) fogos(); }
   ({ codigo: atoCodigo, rio: atoRio, sol: atoSol, luz: atoLuz, cinzas: atoCinzas, gala: atoGala, manha: atoManha })[F6.ato](P, F6, F6.t);
@@ -139,6 +139,6 @@ function desenhaFinal() {
   } else if (f.ato === 'rio') { g.save(); if (tr) g.translate(Math.round(rnd(-tr, tr) * .5), Math.round(rnd(-tr, tr) * .5)); desenhaRio(P, f); g.restore(); if (f.t > 460) { g.globalAlpha = lim((f.t - 460) / 40, 0, 1); ret(0, 0, VW, VH, '#fff'); g.globalAlpha = 1; } }
   else if (f.ato === 'sol') desenhaSol(f.t); else if (f.ato === 'cinzas') desenhaCinzas(f); else { g.save(); if (tr) g.translate(Math.round(rnd(-tr, tr) * .5), Math.round(rnd(-tr, tr) * .5)); f.ato === 'luz' ? desenhaLuz(f) : f.ato === 'gala' ? desenhaGala(f.t) : desenhaManha(f.t); g.restore(); }
   if (!['codigo', 'cinzas'].includes(f.ato) && J.clarao > 0) { g.globalAlpha = J.clarao / 20; ret(0, 0, VW, VH, '#fff'); g.globalAlpha = 1; J.clarao--; }
-  if (f.fala) desenhaFala(f.fala); if (f.ato === 'manha' && f.t > VERDADE_T) { placarFinal(); desenhaMenu(); } else if (J.t % 80 < 56 && J.t > 60 && !(['sol', 'manha'].includes(f.ato) && f.t < 60)) { const s = ['sol', 'gala', 'manha'].includes(f.ato) ? 'ENTER: PULAR' : 'ENTER: SEGUIR · ESC: PULAR'; texto(s, VW - 8 - larg(s), 206, '#c8b8d0'); }
+  if (f.fala) desenhaFala(f.fala); if (f.ato === 'manha' && f.t > VERDADE_T) { placarFinal(); desenhaMenu(); } else if (J.t % 80 < 56 && J.t > 60 && !(['sol', 'manha'].includes(f.ato) && f.t < 60)) { const s = ['sol', 'gala', 'manha'].includes(f.ato) ? 'ENTER: PULAR' : f.fala || (f.ato === 'luz' && f.t > LUZ_T.corre + 20) ? 'ENTER: SEGUIR · ESC: PULAR' : 'ESC: PULAR'; texto(s, VW - 8 - larg(s), 206, '#c8b8d0'); }
 }
 function telaVerdeFinal() { const c = J.cena; J.cena = 'jogo'; telaVerde(); J.cena = c; }

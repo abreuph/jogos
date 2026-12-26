@@ -107,7 +107,7 @@ const PEDIDO = [['aurora', 'VOCÊS... VOLTARAM. ELE ESTAVA ESCONDIDO DENTRO DE M
 const comHeroi = l => ({ l: l.map(f => f[1]), quem: l.map(f => f[0] === 'heroi' ? J.ph.pers : f[0]), i: 0, c: 0 });
 function montaAurora() { J.pedido = null; J.caida = J.fase === FASE_EXTRA ? { x: CAM_MAX + 66, y: RUA_MIN + 6, z: 0, dir: 1, pose: 'caida', falou: false } : null; }
 function esperaAurora() {      // antes do chefao entrar, ela fala com o time
-  if (!J.caida || J.caida.falou) return false; if (!J.pedido && !travado() && emPe().every(P => ['livre', 'golpe', 'pulo', 'dor', 'levanta'].includes(P.est))) { J.pedido = { t: 0, fala: null }; J.proj = []; J.vai = 0; Som.musica(null); Entrada.limpa(); } return true;
+  if (!J.caida || J.caida.falou) return false; if (!J.pedido && !travado() && emPe().every(P => ['livre', 'golpe', 'pulo', 'dor', 'levanta'].includes(P.est))) { J.pedido = { t: 0, fala: null }; recolheTiros(); J.vai = 0; Som.musica(null); Entrada.limpa(); } return true;
 }
 function passoPedido() {
   const R = J.pedido, a = J.caida; R.t++; atualizaEfeitos(); aquieta();
@@ -115,7 +115,7 @@ function passoPedido() {
   else a.pose = R.fala.i >= 2 ? 'fraca' : 'caida';
   if (Entrada.quer('pausa') || (R.fala && atualizaFala(R.fala))) { a.falou = true; a.pose = 'caida'; J.pedido = null; Entrada.limpa(); for (const q of emPe()) q.dir = 1; }
 }
-function telaPedido() { const R = J.pedido; if (!R) return; if (R.fala) desenhaFala(R.fala); if (J.t % 80 < 56) { const s = 'ENTER: SEGUIR · ESC: PULAR'; texto(s, VW - 8 - larg(s), 206, '#c8b8d0'); } }
+function telaPedido() { const R = J.pedido; if (!R) return; if (R.fala) desenhaFala(R.fala); if (J.t % 80 < 56) { const s = R.fala ? 'ENTER: SEGUIR · ESC: PULAR' : 'ESC: PULAR'; texto(s, VW - 8 - larg(s), 206, '#c8b8d0'); } }
 function auroraNaCena() {
   const a = J.caida; if (!a || a.x - J.cam > VW + 60) return []; const x = Math.round(a.x - J.cam), y = Math.round(a.y - a.z), fraca = ['caida', 'fraca'].includes(a.pose);
   return [[a.y - 4, () => { if (!fraca) return desenhaAurora(a); g.globalAlpha = .4; elipse(x, a.y, a.pose === 'caida' ? 34 : 18, 3, '#0c0814'); g.globalAlpha = .1 + .05 * Math.sin(J.t * .06); elipse(x, y - 10, 40, 16, '#ffe28c'); g.globalAlpha = 1; sprite('aurora', a.pose, J.t / 46, x, y, a.dir); }]];

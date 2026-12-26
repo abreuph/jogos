@@ -21,6 +21,7 @@ function atualizaBugs() {
 function desenhaBug(e) {      // o robo falha e o bug aparece andando em cima dele
   if (e.bug < 50 && e.bug % 8 < 4) return; const x = Math.round(e.x - J.cam), y = Math.round(e.y - e.z), b = y - Math.min(e.alt, 112);
   if (J.t % 9 < 5) for (let i = 0; i < 4; i++) ret(x - e.larg - 3 + rnd(-3, 3), b + e.alt * (.15 + i * .2) + rnd(-3, 3), e.larg * 2 + 6, 1, i % 2 ? '#ff306e' : COR_BUG);
+  if (x < 14 || x > VW - 14) return;      // o robo ainda esta entrando na tela
   const w = 25, px = x - 13, py = Math.max(14, b - 14); ret(px - 1, py - 3, w + 2, 13, '#0c2418'); ret(px, py - 2, w, 11, e.bug % 30 < 15 ? '#c81e46' : '#8a1434'); texto('BUG', px + 4, py, '#fff', 1, null); sprite('obj', 'bug', J.t / 6, x + Math.sin(J.t * .1) * 9, py - 2, Math.cos(J.t * .1) > 0 ? 1 : -1);
 }
 function soltaPreso(P) { const e = P.preso; P.preso = null; if (e && e.est === 'preso') { e.z = 0; muda(e, 'dor'); e.atordoa = 16; e.vx = 0; } }
