@@ -46,7 +46,7 @@ function heliceNoAr(P) {
   for (const e of alvos()) if (!P.bateu.has(e) && Math.abs(e.x - P.x) < 36 + e.larg && Math.abs(e.y - P.y) < 15 + (e.prof || 0) && e.z + e.alt > P.z && e.z < P.z + 74) { P.bateu.set(e, 1); fere(e, { dano: danoMao(6) * (P.crocs ? 1 : .7), emp: 1.2, dir: Math.sign(e.x - P.x) || P.dir, atordoa: 24, peso: 12 }, e.x, Math.min(e.z + e.alt, P.z + 40)); }
   quebraEm(P.x, P.y, 26, 13);
 }
-function caiPeixinho(P) { pancadaNoChao(P.x + P.dir * 12, P.y, 42, 15); muda(P, 'agacha'); P.desliza = P.dir * 2.4; P.deitado = 12; }
+function caiPeixinho(P) { pancadaNoChao(P.x + P.dir * 12, P.y, 42, 15); if (P.est === 'voando') return; muda(P, 'agacha'); P.desliza = P.dir * 2.4; P.deitado = 12; }
 function estadoGabriel(P, lr) {
   const e = P.preso;
   switch (P.est) {

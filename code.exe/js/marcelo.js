@@ -90,7 +90,7 @@ function estadoBanquete(P, t) {
   if (t === BANQ.tampa) {
     J.clarao = 14; treme(12, 8); Som.toca('grande'); Som.toca('sino'); flutua('BOM APETITE!', cx, cy, 126, '#ffd65a', 80); solta(46, cx, cy, 60, [...COR_CARA, '#fff', '#5ac83c'], 5, 3); for (const [r, c] of [[10, '#fff'], [26, '#d88af0'], [44, '#7a2a9a']]) J.aneis.push({ x: cx, y: cy, z: 0, r, v: 9, t: 20, c, chao: true });
     for (const e of alvosNaTela()) { queima(e, true); fere(e, { dano: e.chefe ? (P.pod.lente ? 92 : 62) : 999, emp: 4.4, sobe: 4, cai: true, dir: Math.sign(e.x - cx) || 1, peso: 60, forte: true, semPausa: true }, e.x, e.z + 26); }
-    for (const Q of emPe()) { const c = P.pod.lente ? 40 : 28; Q.hp = Math.min(Q.hpMax, Q.hp + c); flutua('+' + c, Q.x, Q.y, 66, '#8cf082', 60); }      // o time inteiro come
+    for (const Q of comVida()) { const c = P.pod.lente ? 40 : 28; Q.hp = Math.min(Q.hpMax, Q.hp + c); flutua('+' + c, Q.x, Q.y, 66, '#8cf082', 60); }      // o time inteiro come
   }
   if (t > BANQ.fim) { muda(P, 'livre'); P.inv = 50; P.panela = []; Entrada.limpa(); }
 }

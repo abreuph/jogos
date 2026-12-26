@@ -243,7 +243,7 @@ function atualizaPH() {
           for (const e of alvos()) if (Math.abs(e.x - P.x) < 40 + e.larg && Math.abs(e.y - P.y) < 20 && e.z < 40) fere(e, { dano: danoMao(12), emp: 2, sobe: 3.6, cai: true, dir: Math.sign(e.x - P.x) || P.dir, peso: 30, forte: true }, e.x, 12);
           quebraEm(P.x, P.y, 34, 18);
         }
-        muda(P, 'livre');
+        if (P.est !== 'voando') muda(P, 'livre');      // o proprio golpe pode ter estourado um explosivo e derrubado ele
       }
       break;
     }
@@ -270,7 +270,7 @@ function atualizaPH() {
     case 'dor': P.x += P.vx; P.vx *= .85; if (P.t > 15) muda(P, 'livre'); break;
     case 'voando': P.vz -= GRAV; P.z += P.vz; P.x += P.vx; if (P.z <= 0 && P.vz < 0) { P.z = 0; treme(3); Som.toca('tremor'); muda(P, 'caido'); } break;
     case 'caido': if (P.hp <= 0) { if (P.t > 70) perdeVida(); } else if (P.t > 26) { muda(P, 'levanta'); } break;
-    case 'levanta': if (P.t > 12) { muda(P, 'livre'); P.inv = 60; } break;
+    case 'levanta': if (P.t > 12) { muda(P, 'livre'); P.inv = Math.max(P.inv, 60); } break;
   }
   P.x = lim(P.x, J.cam + 14, Math.min(J.cam + VW - 14, FASE_W - 14)); P.y = lim(P.y, RUA_MIN, RUA_MAX);
 }
@@ -317,10 +317,12 @@ function machuca(dano, dir, derruba) {
   if (P.hp < 0) P.hp = 0;
   return true;
 }
+// a arma volta para a mao dele, e so a dele: a que um amigo jogou continua no chao
+function recolheArma(P) { J.proj = J.proj.filter(p => !['ciranda', 'boliche', 'pendrive'].includes(p.tipo) || alvoDoTiro(p) !== P); P.crocs = P.arma; P.volta = []; }
 function perdeVida() {
-  const P = J.ph; P.vidas--;
+  const P = J.ph; P.vidas--; if (P.vidas <= 0 && J.inimigos.some(e => e.chefe && e.hp <= 0)) P.vidas = 1;      // caiu junto com o chefe: levanta para comemorar
   if (P.vidas <= 0) { if (emGrupo() && caiDoGrupo(P)) return; J.cena = 'fim'; J.t = 0; Som.musica(null); return; }
-  P.hp = P.hpMax; P.en = Math.max(P.en, 60); P.crocs = P.arma; J.proj = J.proj.filter(p => p.tipo !== 'ciranda' && p.tipo !== 'boliche' && p.tipo !== 'pendrive'); P.volta = []; muda(P, 'levanta'); P.inv = 150;
+  P.hp = P.hpMax; P.en = Math.max(P.en, 60); recolheArma(P); muda(P, 'levanta'); P.inv = 150;
   J.aneis.push({ x: P.x, y: P.y, z: 10, r: 8, v: 5, t: 20, c: '#ff421e' }); treme(5); Som.toca('poder');
   for (const e of alvos()) if (Math.abs(e.x - P.x) < 110) fere(e, { dano: 6, emp: 4, sobe: 3, cai: true, dir: Math.sign(e.x - P.x) || 1, peso: 20 }, e.x, 20);
 }

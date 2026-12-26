@@ -20,6 +20,7 @@ const gastaGrupo = () => { for (const d in DISP) DISP[d].gasta(); };
 const emGrupo = () => !!J.grupo && J.grupo.length > 1;
 const time = () => emGrupo() ? J.grupo : J.ph ? [J.ph] : [];
 const emPe = () => time().filter(P => P.est !== 'fora');
+const comVida = () => emPe().filter(P => P.hp > 0);      // quem ainda pode ser curado
 const lider = () => emPe()[0] || J.ph;
 const travador = () => time().find(P => TRAVA.includes(P.est));
 const donoDe = pers => time().find(P => P.pers === pers) || J.ph;
@@ -31,11 +32,11 @@ function como(P, f) {      // troca o heroi e os botoes
 }
 function alvoDe(e) {      // cada robo escolhe o heroi mais perto e fica com ele por um tempo; no meio do golpe nao troca
   const dono = time().find(P => P.preso === e || P.est === 'puxado'); if (dono) return dono;
-  const vivos = emPe().filter(P => P.hp > 0), l = vivos.length ? vivos : time(); e.trocaAlvo = (e.trocaAlvo || 0) - 1;
+  const vivos = comVida(), l = vivos.length ? vivos : time(); e.trocaAlvo = (e.trocaAlvo || 0) - 1;
   if (!l.includes(e.quem) || (e.trocaAlvo <= 0 && !e.vez && ['anda', 'chega', 'ajoelha'].includes(e.est))) { e.quem = perto(l, e); e.trocaAlvo = rnd(50, 110); } return e.quem;
 }
 const DONO_TIRO = { sola: 'ph', gol: 'ph', ciranda: 'ph', urubu: 'ph', boliche: 'gabriel', pendrive: 'cassio', bug: 'cassio', parede: 'cassio', clone: 'cassio', energia: 'cassio', sentinela: 'breno', mega: 'breno' };
-const alvoDoTiro = p => { const h = DONO_TIRO[p.tipo] || (PROJ_DINO.includes(p.tipo) ? 'dino' : PROJ_GUSTAVO.includes(p.tipo) ? 'gustavo' : donoNovo(p.tipo)); if (h) return donoDe(h); const l = emPe().filter(P => P.hp > 0); return l.length ? perto(l, p) : lider(); };
+const alvoDoTiro = p => { const h = DONO_TIRO[p.tipo] || (PROJ_DINO.includes(p.tipo) ? 'dino' : PROJ_GUSTAVO.includes(p.tipo) ? 'gustavo' : donoNovo(p.tipo)); if (h) return donoDe(h); const l = comVida(); return l.length ? perto(l, p) : lider(); };
 // mais gente, mais robos e mais vida neles
 const extras = () => emGrupo() ? J.grupo.length - 1 : 0;
 const vidaGrupo = chefe => 1 + extras() * (chefe ? .7 : .35);
@@ -50,7 +51,7 @@ function caiDoGrupo(P) {      // acabou a vida dele: volta quando os amigos limp
 }
 function voltamOsCaidos(vidas = 1) {
   if (!emGrupo()) return; const L = lider();
-  for (const P of J.grupo) if (P.est === 'fora') { Object.assign(P, { vidas, hp: P.hpMax, en: 60, crocs: P.arma, volta: [], inv: 150, x: lim(L.x - 24, J.cam + 20, J.cam + VW - 20), y: L.y, z: 0 }); muda(P, 'levanta'); flutua(PERS[P.pers].nome + ' VOLTOU!', P.x, P.y, 70, '#8cf082', 80); Som.toca('poder'); J.aneis.push({ x: P.x, y: P.y, z: 10, r: 8, v: 5, t: 20, c: '#8cf082' }); }
+  for (const P of J.grupo) if (P.est === 'fora') { Object.assign(P, { vidas, hp: P.hpMax, en: 60, inv: 150, x: lim(L.x - 24, J.cam + 20, J.cam + VW - 20), y: L.y, z: 0 }); recolheArma(P); muda(P, 'levanta'); flutua(PERS[P.pers].nome + ' VOLTOU!', P.x, P.y, 70, '#8cf082', 80); Som.toca('poder'); J.aneis.push({ x: P.x, y: P.y, z: 10, r: 8, v: 5, t: 20, c: '#8cf082' }); }
 }
 function festaDoTime() {      // todos comemoram ao mesmo tempo, espalhados pela tela
   const l = time(); if (emGrupo()) voltamOsCaidos(); l.forEach((P, i) => com(P, () => comecaFesta(P, l.length > 1 ? J.cam + VW * (i + .5) / l.length : null, l.length > 1 ? [184, 200, 176, 194][i] : 186)));
@@ -91,7 +92,7 @@ function passoSala() {
     if (!v.ok) { if (lado) { anda(v, lado); Som.toca('pega'); } if (conf) { v.ok = true; Som.toca('item'); } else if (c.quer('chute')) { S.vagas = S.vagas.filter(o => o !== v); Som.toca('vento'); } }
     else if (c.quer('chute')) { v.ok = false; Som.toca('vento'); } else { if (sobe) { S.fase = (S.fase + sobe + FASES.length) % FASES.length; Som.toca('tecla'); } if (conf && pronto()) vai = true; }
   }
-  if (vai && pronto() && J.t > 15) { J.mesa = S.vagas.map(v => ({ d: v.d, pers: HEROIS[v.i] })); J.pers = J.mesa[0].pers; Som.toca('vai'); limpaGrupo(); iniciaFase(S.fase); }
+  if (vai && pronto() && J.t > 15) { J.mesa = S.vagas.map(v => ({ d: v.d, pers: HEROIS[v.i] })); J.pers = J.mesa[0].pers; Som.toca('vai'); limpaGrupo(); iniciaFase(S.fase, J.leva); }
 }
 function desenhaEspera() {
   const S = J.sala; desenhaCenario(700); ret(0, 0, VW, VH, 'rgba(16,8,30,.7)'); centro('JOGAR EM GRUPO', 5, '#ffd65a', 2);

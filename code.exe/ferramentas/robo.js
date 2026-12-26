@@ -406,3 +406,13 @@ function testaLuz() {
   J.t = 0; g.save(); desenhaRuina({ luz: 0 }); const sem = conta(); desenhaRuina({ luz: 1 }); const com1 = conta(); g.restore(); if (com1 < sem + .3) f['a luz nao aparece'] = [sem, com1];
   return Object.keys(f).length ? f : 'ok';
 }
+// Robo apaixonado na beira da tela quando alguem usa o especial: ele fica parado como os outros e nunca some do mapa. No console: testaApaixonado()
+function testaApaixonado(tipos = Object.keys(FICHA)) {
+  const f = {}, livres = OPC.livres; OPC.livres = true; const some = e => [e.x, e.y, e.z].some(v => !Number.isFinite(v)); let atacou = 0;
+  for (const t of tipos) for (const lado of [0, 1]) for (const quando of [1, 5, 9, 13]) for (const quem of ['matheus', 'ph']) {
+    Menu.pilha = []; J.mesa = [{ d: 't1', pers: 'matheus' }, { d: 't2', pers: quem === 'matheus' ? 'dino' : quem }]; iniciaFase(0); J.luta = { g: 99, t: 0 }; J.quebra = []; const Q = J.grupo.find(P => P.pers === quem), x = J.cam + (lado ? VW - 4 : 4); J.grupo.forEach(P => { P.x = 190; P.y = 180; P.inv = 999; });
+    const e = novoInimigo(t, x, 180), a = novoInimigo('estivador', x + (lado ? -40 : 40), 180); a.hp = a.hpMax = 9e4; J.inimigos = [e, a]; apaixona(e, 440); for (let i = 0; i < 90 && e.est !== 'ataca'; i++) { a.espera = 9999; passo(); } if (e.est !== 'ataca') continue; for (let i = 0; i < quando; i++) passo(); atacou++; e.x = x; Q.en = 100; Q.ctl.aperta('laser');
+    for (let i = 0; i < 260 && J.inimigos.includes(e); i++) { a.espera = 9999; passo(); if (some(e) || J.proj.some(p => ['x', 'y', 'z'].some(k => p[k] !== undefined && !Number.isFinite(p[k])))) { f[t] = (f[t] || 0) + 1; break; } }
+  }
+  J.mesa = null; J.grupo = null; OPC.livres = livres; for (const d in DISP) DISP[d].limpa(); vaiTitulo(); if (atacou < tipos.length * 8) f['poucos casos valeram'] = atacou; return Object.keys(f).length ? f : 'ok ' + atacou;
+}

@@ -15,7 +15,7 @@ const Menu = {
   topo() { return this.pilha[this.pilha.length - 1]; },
 };
 function limpaPartida() { esvaziaFila(); J.ph = J.grupo = null; Som.musica(null); Object.assign(J, { inimigos: [], aliados: [], motos: [], proj: [], part: [], aneis: [], itens: [], quebra: [], avisos: [], congela: 0, verde: 0, tremor: 0, clarao: 0, luta: null }); }
-function vaiTitulo() { limpaPartida(); J.mesa = null; J.cena = 'titulo'; J.t = 0; Menu.raiz('titulo'); }
+function vaiTitulo() { limpaPartida(); J.mesa = J.leva = null; J.cena = 'titulo'; J.t = 0; Menu.raiz('titulo'); }
 function vaiSelecao() { esvaziaFila(); if (J.mesa) return vaiSala(); limpaPartida(); J.cena = 'selecao'; J.t = J.selT = 0; Menu.pilha = []; Entrada.limpa(); }
 function pausa() { J.cena = 'pausa'; Menu.raiz('pausa'); Som.toca('pega'); }
 function continua() { limpaGrupo(); J.cena = 'jogo'; Menu.pilha = []; Entrada.limpa(); }
@@ -39,7 +39,7 @@ const MENUS = {
   controles: { nome: 'CONTROLES', itens: [] },      // tela propria, em js/controles.js
   confirma: { nome: 'TEM CERTEZA?', itens: [['NÃO, VOLTAR', () => Menu.volta()], ['SIM', () => Menu.topo().sim()]] },
   fim: { itens: [['CONTINUAR DAQUI', continuaDaqui], ['ESCOLHER OUTRO PERSONAGEM', () => { J.inicio = J.fase; vaiSelecao(); }], ['MENU INICIAL', vaiTitulo]] },
-  vitoria: { itens: [['PRÓXIMA FASE', () => { Menu.pilha = []; proximaFase(); }], ['TROCAR DE PERSONAGEM E SEGUIR', () => { J.inicio = J.fase + 1; vaiSelecao(); }], ['MENU INICIAL', vaiTitulo]] },
+  vitoria: { itens: [['PRÓXIMA FASE', () => { Menu.pilha = []; proximaFase(); }], ['TROCAR DE PERSONAGEM E SEGUIR', () => { J.inicio = J.fase + 1; J.leva = oQueSegue(); vaiSelecao(); }], ['MENU INICIAL', vaiTitulo]] },
   zerou: { itens: [['JOGAR DE NOVO', () => { J.inicio = 0; comDificuldade(vaiSelecao); }], ['ESCOLHER FASE', () => { vaiTitulo(); Menu.abre('fases'); }], ['MENU INICIAL', vaiTitulo]] },
 };
 function escolhe(m, d = 0) {      // d: -1 ou 1 quando veio das setas para os lados

@@ -49,9 +49,9 @@ function escolheFase(n) {
 const CACO = { caixa: ['#a0683a', '#683e24', '#d0965a'], tambor: ['#3474a8', '#6eb0d6', '#1e466e'], explosivo: ['#ce2c24', '#ff6e4a', '#821618'] };
 
 function novoItem(tipo, x, y, z = 6) { return { tipo, x: lim(x, J.cam + 16, J.cam + VW - 16), y: lim(y, RUA_MIN + 2, RUA_MAX), z, vz: z > 20 ? 0 : 3, t: 0 }; }
-/* n: fase; segue: vem da fase anterior e guarda vidas, melhorias e placar */
+/* n: fase; segue: vem da fase anterior e guarda vidas, melhorias e placar (J.leva guarda isso enquanto o time troca de heroi) */
 function iniciaFase(n = J.fase || 0, segue = null) {
-  esvaziaFila(); escolheFase(n); const l = (J.mesa || [{ pers: J.pers }]).map((m, i) => Object.assign(novoHeroi(m.pers, 60 + i * 26), J.mesa ? { ctl: DISP[m.d], y: [180, 196, 166, 204][i] } : {})), P = l[0]; J.grupo = J.mesa ? l : null;
+  esvaziaFila(); escolheFase(n); J.leva = null; const l = (J.mesa || [{ pers: J.pers }]).map((m, i) => Object.assign(novoHeroi(m.pers, 60 + i * 26), J.mesa ? { ctl: DISP[m.d], y: [180, 196, 166, 204][i] } : {})), P = l[0]; J.grupo = J.mesa ? l : null;
   l.forEach((q, i) => { for (const p of PREMIOS.slice(0, n).flat()) q.pod[p] = true; if (segue) Object.assign(q, { vidas: Math.max(3, segue.vidas[i] || 0), en: 100 }); });
   Object.assign(J, { cena: 'jogo', t: 0, cam: 0, inimigos: [], proj: [], part: [], aneis: [], itens: [], avisos: [], placar: segue ? segue.placar : 0, combo: 0, comboT: 0, comboMax: segue ? segue.comboMax : 0, abatidos: segue ? segue.abatidos : 0, tempo: segue ? segue.tempo : 0, onda: 0, luta: null, vai: 0, alvo: null, clarao: 0, verde: 0, escuro: 0, travaA: 0, tremor: 0, congela: 0, continues: segue ? segue.continues : 0, ph: P, motos: [], aliados: [] });
   J.quebra = F.quebra.map(([x, tipo, y, item]) => ({ x, y, tipo, item, z: 0, hp: tipo === 'tambor' ? 2 : 1, t: 0 }));
@@ -107,11 +107,11 @@ function atualizaFase() {
 }
 function pega(i) {
   const P = J.ph; i.fim = true;
-  if (i.poder) { for (const q of time()) { q.pod[i.tipo] = true; q.en = 100; q.hp = Math.min(q.hpMax, q.hp + 25); }      // a melhoria vale para o time todo
+  if (i.poder) { for (const q of time()) { q.pod[i.tipo] = true; q.en = 100; if (q.hp > 0) q.hp = Math.min(q.hpMax, q.hp + 25); }      // a melhoria vale para o time todo
      avisa(...ficha().poder[i.tipo]); Som.toca('poder'); treme(3); J.aneis.push({ x: P.x, y: P.y, z: 26, r: 6, v: 4, t: 18, c: '#ffd65a' }); solta(24, P.x, P.y, 26, ['#ffd65a', '#fff'], 3); J.placar += 1000; return; }
   Som.toca('item'); J.placar += 100;
   if (i.tipo === 'pilha') { P.en = Math.min(100, P.en + 45); flutua('+ESPECIAL', P.x, P.y, 62, '#46ecff'); }
-  else if (i.tipo === 'marmita') { for (const q of emPe()) { q.hp = Math.min(q.hpMax, q.hp + 22); flutua('CARÁ DO MARCELO! +22', q.x, q.y, 62, '#8cf082'); } }      // o prato do cozinheiro serve o time todo
+  else if (i.tipo === 'marmita') { for (const q of comVida()) { q.hp = Math.min(q.hpMax, q.hp + 22); flutua('CARÁ DO MARCELO! +22', q.x, q.y, 62, '#8cf082'); } }      // o prato do cozinheiro serve o time todo
   else { const c = i.tipo === 'acai' ? 60 : 28; P.hp = Math.min(P.hpMax, P.hp + c); flutua(i.tipo === 'acai' ? 'AÇAÍ! +60' : 'COXINHA! +28', P.x, P.y, 62, '#8cf082'); }
 }
 

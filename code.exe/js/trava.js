@@ -7,7 +7,7 @@ const alvosNaTela = () => alvos().filter(e => naTela(e));
 // quem leva golpe ainda voa e cai; quem esta fora da tela ainda pode chegar
 function congelado(e) {
   if (e.hp <= 0 || ['queda', 'cai', 'chega'].includes(e.est)) return false;
-  return e.chefe || (!['voando', 'dor', 'caido', 'preso'].includes(e.est) && naTela(e, -10));
+  return e.chefe || (!['voando', 'dor', 'caido', 'preso'].includes(e.est) && (e.amor > 0 || naTela(e, -10)));      // o apaixonado para onde estiver: o golpe dele nao e o da ficha
 }
 function atualizaInimigos() {
   const tr = travado(), lento = time().some(P => P.est === 'programa') && J.tempo % 4 !== 0;

@@ -112,7 +112,7 @@ function passo() {
       else if (Entrada.quer('pausa')) vaiTitulo();
       else if (J.t > 12 && !liberado(J.pers) && ok()) { Entrada.limpa(); Som.toca('nega'); J.preso = J.t; }      // ok() gasta o botao: por ultimo, senao quem esta livre nao confirma
       else if (J.t > 12 && ok()) { J.cena = 'comandos'; J.t = 0; Entrada.limpa(); Som.toca('poder'); } break;
-    case 'comandos': if (Entrada.quer('pausa')) { vaiSelecao(); Som.toca('vento'); } else if (J.t > 15 && ok()) iniciaFase(J.inicio || 0); break;
+    case 'comandos': if (Entrada.quer('pausa')) { vaiSelecao(); Som.toca('vento'); } else if (J.t > 15 && ok()) iniciaFase(J.inicio || 0, J.leva); break;
     case 'jogo':
       passoJaula(); if (J.resgate) { passoResgate(); break; } if (J.pedido) { passoPedido(); break; }
       if (Entrada.quer('pausa') || Entrada.quer('start') || time().some(P => P.ctl && P.ctl.quer('start'))) { pausa(); break; }
