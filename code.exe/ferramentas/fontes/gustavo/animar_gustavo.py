@@ -84,7 +84,7 @@ def poses():
     g = pose('guarda'); so = pose('soco'); c1, c2 = pose('crawl'), pose('crawl2'); bo, b2 = pose('borboleta'), pose('borbo2'); jo = pose('joelho'); ch = pose('chute'); te = pose('tesoura', dy=-3); la = pose('largada', meio=True); sp = pose('sprint', dy=-3); sp2 = pose('sprint', dy=-5)
     bi = [pose('bike', meio=True, k=.88), pose('bike', meio=True, k=.88, dy=-1)]; ga = pose('garrafa'); pu = pose('pulo', dy=-6); d = pose('dor'); er = pose('ergue')
     return dict(idle=[parado(k) for k in range(8)], walk=[anda(k) for k in range(8)], run=[corre(k) for k in range(8)], soco=[g, so, g], crawl=[c1, c2, c2], bracada=[c1, c2, c1, c2, c1, c2, c2], borbo=[bo, b2, b2], joelho=[g, jo, jo], chute=[jo, ch, jo], serra=[jo, ch, jo, te, jo, ch, jo, te],
-        largada=[la], sprint=[sp, sp2], tiro=[la, sp, g], bike=bi, garrafa=[g, ga, ga], crocs=[g, c1, ga, ga], mergulho=[pose('mergulho', meio=True, dy=-20)], nado=[pose('nado', meio=True, dy=-8), pose('nado2', meio=True, dy=-8)], pulo=[pu, pu], bomba=[pose('bomba', meio=True, dy=-6)], giro=[pose('giro')], ergue=[er],
+        largada=[la], sprint=[sp, sp2], tiro=[la, sp, g], bike=bi, garrafa=[g, ga, ga], crocs=[g, c1, ga, ga], mergulho=[pose('mergulho', meio=True, dy=-20)], nado=[pose('nado', meio=True, dy=-8), pose('nado2', meio=True, dy=-8)], pulo=[pu, pu], bomba=[pose('bomba', meio=True, dy=-6)], giro=[pose('giro_f', meio=True), pose('giro_l', meio=True), pose('giro_c', meio=True)], ergue=[er],
         dor=[d], voando=[A.rot(d, 55, 8)], caido=[pose('caido', meio=True)], levanta=[pose('levanta', k=1.12)], vitoria=[pose('vitoria'), pose('vitoria', dy=-1)], fita=[pose('fita')], medalha=[pose('medalha')])
 
 # ---------------------------------------------------------------- objetos e icones

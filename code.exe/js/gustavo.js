@@ -53,7 +53,7 @@ function projGustavo(p, P) {
   } else if (p.tipo === 'agua') {
     if (p.t > p.dura) { p.fim = true; return; } if (p.t % 26 === 0) solta(1, p.x + rnd(-p.r, p.r) * .7, p.y + rnd(-4, 4), 1, ['#fff', '#e8ff5a'], 1, 1);
     for (const e of alvos()) if (e.z < 3 && !['caido', 'voando', 'levanta', 'queda', 'cai', 'chega', 'preso'].includes(e.est) && Math.abs(e.x - p.x) < p.r && Math.abs(e.y - p.y) < p.r * .34 && p.t - (p.pisou.get(e) ?? -999) > 70) {
-      p.pisou.set(e, p.t); fere(e, { dano: danoMao(6), emp: 1.2, sobe: 2.4, cai: !e.chefe, dir: e.dir || 1, peso: e.chefe ? 4 : 40, semPausa: true, energia: .6 }, e.x, 8); espirra(8, e.x, e.y, 1, 2); solta(6, e.x, e.y + 1, 26, ['#fff', '#e8ff5a', '#6cd2ff'], 2, 1); Som.toca('energia'); if (!p.falou) { p.falou = true; flutua('ESCORREGOU!', e.x, e.y, 60, '#bdf0ff', 40); }
+      p.pisou.set(e, p.t); fere(e, { dano: danoMao(6), emp: 1.2, sobe: 2.4, cai: !e.chefe, dir: e.dir || 1, peso: e.chefe ? 4 : 40, semPausa: true }, e.x, 8); espirra(8, e.x, e.y, 1, 2); solta(6, e.x, e.y + 1, 26, ['#fff', '#e8ff5a', '#6cd2ff'], 2, 1); Som.toca('energia'); if (!p.falou) { p.falou = true; flutua('ESCORREGOU!', e.x, e.y, 60, '#bdf0ff', 40); }
     }
   } else if (p.tipo === 'mar') {
     p.x += p.dir * 4.4; const h = alturaMar(p); if (p.t % 2) espirra(2, p.x + p.dir * 8, p.y, rnd(0, h), 1.6);
@@ -85,8 +85,8 @@ function desenhaCiclone(p, x, y) {
 // ---------- especial (I): CICLONE. A tela trava, ele da voltas cada vez mais rapidas, o vento vira ciclone, engole todos e joga longe
 const CICLO = { corre: 26, puxa: 96, solta: 226, fim: 262 };
 function abreCiclone() {
-  const P = J.ph; if (P.en < custoLaser()) { flutua('SEM ENERGIA', P.x, P.y, 66, '#46ecff', 40); Som.toca('nega'); return; }
-  P.en -= custoLaser(); muda(P, 'ciclone'); comecaTrava(); P.volteia = Math.atan2((P.y - 180) / 24, (P.x - J.cam - 192) / 150); P.levados = []; P.dir = P.x < J.cam + 192 ? 1 : -1; Som.toca('apito');
+  const P = J.ph; if (!podeEspecial(P)) return;
+  gastaEspecial(P); muda(P, 'ciclone'); comecaTrava(); P.volteia = Math.atan2((P.y - 180) / 24, (P.x - J.cam - 192) / 150); P.levados = []; P.dir = P.x < J.cam + 192 ? 1 : -1; Som.toca('apito');
 }
 function estadoGustavo(P) {
   const t = P.t; P.inv = 4; if (P.est === 'pelotao') return contraRelogio(P, t);
@@ -94,20 +94,20 @@ function estadoGustavo(P) {
   if (t === CICLO.corre) { Som.toca('foguete'); J.proj.push({ tipo: 'ciclone', x: cx, y: cy, z: 0, dir: 1, t: 0 }); solta(16, P.x, P.y, 1, ['#8a7a98', '#c8b8d0'], 3, 3); }
   if (t > CICLO.corre && t < CICLO.solta) {      // as voltas apertam ate ele virar o miolo do ciclone
     const k = lim((t - CICLO.corre) / 80, 0, 1), rx = 150 * (1 - k ** 1.6), ry = 22 * (1 - k ** 1.6); P.volteia += .1 + k * .36; const x = cx + Math.cos(P.volteia) * rx, y = 180 + Math.sin(P.volteia) * ry + k * 4.5; P.x += (x - P.x) * .6; P.y += (y - P.y) * .6; if (k < 1) P.dir = Math.sin(P.volteia) > 0 ? -1 : 1;
-    if (k < 1) { rastroDele(P, 'sprint', t / 4, 14); riscoDeVento(P, 2); } if (t % 7 === 0) Som.toca('vento'); if (t % 24 === 0) { Som.toca('ventania'); treme(3); } J.tremor = Math.max(J.tremor, k * 2);
+    if (t < CICLO.puxa) { rastroDele(P, 'sprint', t / 4, 14); riscoDeVento(P, 2); } if (t % 7 === 0) Som.toca('vento'); if (t % 24 === 0) { Som.toca('ventania'); treme(3); } J.tremor = Math.max(J.tremor, k * 2);
   }
   if (t >= CICLO.puxa && t < CICLO.solta) {
     J.proj = J.proj.filter(p => !HOSTIL.includes(p.tipo));
     for (const e of alvosNaTela()) if (!P.levados.some(l => l.e === e)) { P.levados.push({ e, a: Math.atan2(e.y - cy, e.x - cx), r: Math.abs(e.x - cx), n: P.levados.length, x: e.x, y: e.y }); e.foto = 0; e.danca = 0; if (!e.chefe) { e.raio = 0; e.vez = false; soltaDeQuemSegura(e); muda(e, 'anda'); } else Som.toca('metal'); }
     const u = lim((t - CICLO.puxa) / 100, 0, 1);
-    for (const l of P.levados) { const e = l.e; if (e.hp <= 0) continue; if (e.chefe) { if (t % 20 === 0) { fere(e, { dano: 3, emp: 0, dir: 1, peso: 0, semPausa: true, energia: 0, segura: true }, e.x + rnd(-14, 14), e.z + rnd(20, 60)); } continue; }      // chefe e pesado: so apanha do vento
+    for (const l of P.levados) { const e = l.e; if (e.hp <= 0) continue; if (e.chefe) { if (t % 20 === 0) { fere(e, { dano: 3, emp: 0, dir: 1, peso: 0, semPausa: true, segura: true }, e.x + rnd(-14, 14), e.z + rnd(20, 60)); } continue; }      // chefe e pesado: so apanha do vento
       l.a += .07 + u * .16; const alto = 24 + l.n * 29 % 86, r = l.r + (18 + alto * .55 - l.r) * Math.min(1, u * 1.8); e.x = cx + Math.cos(l.a) * r; e.y = lim(cy + Math.sin(l.a) * 9, RUA_MIN, RUA_MAX); e.z = alto * Math.min(1, u * 1.5) ** 1.4; e.dir = Math.sin(l.a) > 0 ? -1 : 1; e.vx = 0; if ((t + l.n * 5) % 16 === 0) { e.brilha = 3; solta(2, e.x, e.y + 1, e.z + 20, SUCATA, 2, 2); } }
     for (const q of J.quebra) if (t % 30 === 0 && naTela(q, 0)) quebraEm(q.x, q.y, 1, 2);
   }
   if (t === CICLO.solta - 14) flutua('CICLONE!', cx, cy, 120, '#fff', 60);
   if (t === CICLO.solta) {
     J.clarao = 14; treme(12, 8); Som.toca('grande'); Som.toca('explode'); Som.toca('ventania'); for (const [r, c] of [[10, '#fff'], [26, '#9adcff'], [44, '#e8ff5a']]) J.aneis.push({ x: cx, y: cy, z: 0, r, v: 9, t: 20, c, chao: true });
-    for (const e of alvosNaTela()) { fere(e, { dano: e.chefe ? (P.pod.lente ? 90 : 60) : 999, emp: 4.6, sobe: 3.6, cai: true, dir: Math.sign(e.x - cx) || 1, peso: 60, forte: true, energia: 0, semPausa: true }, e.x, e.z + 26); explosao(e.x, e.y + 1, e.z + 24, 1.2); } P.levados = []; espirra(20, cx, cy, 60, 4);
+    for (const e of alvosNaTela()) { fere(e, { dano: e.chefe ? (P.pod.lente ? 90 : 60) : 999, emp: 4.6, sobe: 3.6, cai: true, dir: Math.sign(e.x - cx) || 1, peso: 60, forte: true, semPausa: true }, e.x, e.z + 26); explosao(e.x, e.y + 1, e.z + 24, 1.2); } P.levados = []; espirra(20, cx, cy, 60, 4);
   }
   if (t > CICLO.fim) { muda(P, 'livre'); P.inv = 50; P.ritmo = 100; P.levados = []; Entrada.limpa(); }
 }
@@ -117,11 +117,11 @@ const FAIXAS_BIKE = [160, 182, 204];
 function contraRelogio(P, t) {
   if (t === 1) { P.dir = P.x < J.cam + 192 ? 1 : -1; P.lado = P.dir; Som.toca('apito'); } if (t < 14) return; const n = Math.min(2, (t - 14) / 42 | 0), u = (t - 14) % 42, d = n % 2 ? -P.lado : P.lado; if (t >= 14 + 126) { muda(P, 'livre'); P.inv = 40; P.ritmo = 100; Entrada.limpa(); return; }
   if (u === 0) { P.atropelou = new Set(); Som.toca('foguete'); } P.dir = d; P.y += (FAIXAS_BIKE[n] - P.y) * .3; P.x += d * 10.5; if (t % 2) rastroDele(P, 'bike', 0, 12); riscoDeVento(P, 2, ['#e8ff5a', '#fff', '#6cd2ff']); if (t % 6 === 0) Som.toca('corrente');
-  for (const e of alvos()) if (!P.atropelou.has(e) && Math.abs(e.x - P.x) < 34 + e.larg && Math.abs(e.y - P.y) < 24 + (e.prof || 0) && e.z < 70) { P.atropelou.add(e); fere(e, { dano: 30, emp: 4, sobe: 4, cai: true, dir: d, peso: 50, forte: true, energia: 0, semPausa: true }, e.x, 24); } quebraEm(P.x, P.y, 26, 18);
+  for (const e of alvos()) if (!P.atropelou.has(e) && Math.abs(e.x - P.x) < 34 + e.larg && Math.abs(e.y - P.y) < 24 + (e.prof || 0) && e.z < 70) { P.atropelou.add(e); fere(e, { dano: 30, emp: 4, sobe: 4, cai: true, dir: d, peso: 50, forte: true, semPausa: true }, e.x, 24); } quebraEm(P.x, P.y, 26, 18);
 }
 function quadroGustavo(P) {
   const t = P.t;
-  if (P.est === 'ciclone') return t < CICLO.corre ? ['largada', 0] : t < CICLO.puxa ? ['sprint', t / 3] : t < CICLO.solta ? ['giro', 0, t % 6 < 3 ? 1 : -1] : ['ergue', 0];
+  if (P.est === 'ciclone') return t < CICLO.corre ? ['largada', 0] : t < CICLO.puxa ? ['sprint', t / 3] : t < CICLO.solta ? ['giro', [0, 1, 2, 1][(t / 3 | 0) % 4], (t / 3 | 0) % 4 === 3 ? -1 : 1] : ['ergue', 0];
   if (P.est === 'pelotao') return t < 14 ? ['ergue', 0] : ['bike', t / 3];
   if (P.est === 'pulo' && P.ar === 'nado') return ['nado', (P.nadou || 0) / 5];
   return null;

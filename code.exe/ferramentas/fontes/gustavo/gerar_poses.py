@@ -23,7 +23,9 @@ POSES = dict(
  pulo='He is jumping in the air: knees bent up, both feet off the ground, arms raised to the sides.',
  tesoura='He is in the air doing a flying kick: one leg fully extended horizontally toward the right with the shoe sole forward, the other knee bent under his body, fists closed.',
  bomba='He is doing a cannonball jump: seen from the side facing right, sitting in the air curled up, both knees pulled up to his chest and hugged by both arms, both neon yellow shoes together below, head up with black curly hair, eyes closed and cheeks full of air.',
- giro='He is spinning very fast like a whirlwind: standing on the tip of one foot, the other leg bent, both arms fully stretched out horizontally to both sides, front view facing the viewer, shouting face, hair blown by the wind.',
+ giro_f='He is spinning on the spot like a figure skater in a tight upright spin, seen exactly from the FRONT, face toward the viewer: body perfectly straight and vertical, both legs straight and pressed tightly together, both feet together on tiptoe, both arms crossed and hugged tight against his chest, hands on opposite shoulders, eyes closed, calm focused face. Very narrow silhouette like a pencil.',
+ giro_l='He is spinning on the spot like a figure skater in a tight upright spin, seen in pure SIDE profile facing right: body perfectly straight and vertical, both legs straight and pressed tightly together, both feet together on tiptoe, both arms crossed and hugged tight against his chest, eyes closed. Very narrow silhouette like a pencil.',
+ giro_c='He is spinning on the spot like a figure skater in a tight upright spin, seen completely FROM BEHIND: only the back of his curly hair, his back and the back of his legs are visible, the face is not visible. Body perfectly straight and vertical, both legs straight and pressed tightly together, both feet together on tiptoe, both arms hugged in front of his chest so that only his elbows show at the sides. Very narrow silhouette like a pencil.',
  ergue='He is standing with legs apart and raising both arms high above his head with closed fists, shouting with an open mouth, happy.',
  dor='He is being hit and hurt: body leaning back to the left, eyes closed in pain, teeth clenched, arms bent in front of his chest, stumbling backwards, both legs complete, both feet on the ground.',
  caido='He is lying flat on his back on the ground, knocked out, body horizontal, head on the left, feet on the right, eyes closed.',
@@ -40,5 +42,5 @@ if __name__ == '__main__':
     s = [int(x) for x in sys.argv[1].split(',')]
     for n in sys.argv[2:] or [*POSES, *CENAS, *O]:
         if n in O: gera(n, O[n] + EST, [], seeds=s, tam=(512, 512))
-        else: gera('p_' + n, CENAS.get(n) or 'Redraw the character of image 1 in a new pose. ' + POSES[n] + FIM, [q], seeds=s, tam=(1088, 1088))
+        else: gera('p_' + n, CENAS.get(n) or 'Redraw the character of image 1 in a new pose. ' + POSES[n] + (FIM.replace(' Three-quarter view facing right.', '') if n.startswith('giro') else FIM), [q], seeds=s, tam=(1088, 1088))
         print(n, flush=True)
