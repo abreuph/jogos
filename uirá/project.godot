@@ -1,0 +1,38 @@
+config_version=5
+
+[application]
+config/name="UIRÁ — O Último Guardião"
+run/main_scene="res://scenes/principal.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+boot_splash/bg_color=Color(0.02, 0.03, 0.03, 1)
+boot_splash/show_image=false
+config/icon="res://assets/ui/icone.png"
+
+[autoload]
+Jogo="*res://scripts/core/jogo.gd"
+Som="*res://scripts/audio/som.gd"
+
+[display]
+window/size/viewport_width=960
+window/size/viewport_height=540
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[layer_names]
+2d_physics/layer_1="terreno"
+2d_physics/layer_2="plataforma"
+2d_physics/layer_3="corpo_uira"
+2d_physics/layer_4="ferido_uira"
+2d_physics/layer_5="ferido_inimigo"
+2d_physics/layer_6="barreira_espiritual"
+
+[physics]
+2d/default_gravity=1500.0
+
+[rendering]
+textures/canvas_textures/default_texture_filter=0
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.02, 0.03, 0.03, 1)

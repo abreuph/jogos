@@ -1,0 +1,4 @@
+# cache do Godot e o motor (passa do limite de 100 MB do GitHub)
+.godot/
+tools/godot/
+__pycache__/
