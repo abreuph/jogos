@@ -37,7 +37,7 @@ Apesar do nome, `code.exe` é uma pasta, e não um programa: não há nada para 
 Se preferir usar um servidor local, rode dentro da pasta `code.exe` e abra `http://localhost:8064`:
 
 ```bash
-python -m http.server 8064
+python ferramentas/servidor.py 8064
 ```
 
 ### Controles
@@ -96,10 +96,24 @@ Antes de cada partida, sozinho ou em grupo, o jogo pergunta o nível. A última 
 
 ## Jogar em grupo
 
-De 2 a 4 jogadores no mesmo computador, na mesma tela. No menu, escolha **Jogar em grupo**. Cada pessoa aperta o soco do seu teclado ou controle para entrar, escolhe um herói (sem repetir) e confirma.
+De 2 a 4 jogadores, no mesmo computador ou [cada um no seu](#jogar-pela-internet). Dá para misturar teclado, controles e amigos pela internet na mesma partida. No menu, escolha **Jogar em grupo**. Cada pessoa aperta o soco do seu teclado ou controle para entrar, escolhe um herói (sem repetir) e confirma.
 
 ![Sala do jogo em grupo](docs/prints/grupo-sala.png)
 ![Quatro jogadores na fase 1](docs/prints/grupo.png)
+
+### Jogar pela internet
+
+1. Em **Jogar em grupo**, aperte **O** (ou clique na linha azul no alto). A sala abre e o link é copiado.
+2. Mande o link para até três amigos. Quem abre aperta **Enter** e já aparece em uma vaga, com o teclado inteiro ou um controle só para si.
+3. O link vale também no meio da luta. Se alguém sair, o herói dele deixa a partida e os outros continuam.
+
+![Tela de quem abre o link](docs/prints/online-convite.png)
+
+- O jogo roda só no computador de quem abriu a sala. Os amigos recebem a imagem e o som e mandam os botões, direto de navegador para navegador (WebRTC). No canto da tela de cada convidado aparece o atraso.
+- Quem abriu a sala precisa deixar o jogo à vista: se minimizar ou trocar de aba, a partida pausa para todos. Só essa pessoa pausa e mexe nos menus.
+- Um serviço público e gratuito, o PeerJS, apresenta os computadores. Ele recebe o código sorteado da sala e os dados de conexão, que incluem o endereço de rede; os participantes também veem o endereço uns dos outros. Entre na sala só com quem você conhece.
+- O link aponta para o endereço em que o jogo foi aberto. Aberto do próprio computador (`localhost` ou o arquivo), ele não funciona para os outros. Na mesma rede, use `python ferramentas/servidor.py --rede` e abra o endereço que ele mostrar.
+- Algumas redes, como as de empresa e de celular, bloqueiam a conexão direta.
 
 ### Entrar no meio da partida
 
@@ -131,10 +145,10 @@ Estas são as teclas de fábrica; dá para [mudar todas](#mudar-os-controles).
 Os números valem tanto na fileira de cima quanto no teclado numérico. O teclado serve dois jogadores: para jogar em 3 é preciso um controle, e em 4, dois.
 
 - Cada um tem a sua barra de vida, a sua barra de especial e três vidas. O placar é do time.
-- Quem perde todas as vidas volta com uma vida quando os amigos limpam a área. O jogo só acaba se todos caírem.
+- Quem perde todas as vidas volta com uma vida quando os amigos limpam a área. O jogo só acaba se todos caírem. E se o chefão já caiu, ninguém perde: quem caiu junto levanta para comemorar.
 - Melhorias (Luva, Crocs, Lente e Reator) valem para o time todo. Comida é de quem pegar.
 - O especial de um jogador trava a tela para todos.
-- Com mais gente vêm mais robôs, e eles e os chefões têm mais vida.
+- Cada pessoa que entra aumenta a luta: vêm mais robôs por grupo (dois a mais com 2 jogadores, três com 3 e quatro com 4), eles e os chefões têm mais vida e batem 35% mais forte por jogador a mais. Quem entra no meio traz um robô na hora; quando alguém sai, a luta diminui.
 - Todos comemoram juntos depois do chefão.
 
 ## Configuração
@@ -457,6 +471,7 @@ code.exe/
 - `js/cassio.js`: bola de energia, pendrive, firewall, bugs, clones e o programa que explode a tela
 - `js/breno.js`: mini agentes, sentinela, agente gigante e enxame
 - `js/grupo.js`: jogo em grupo (sala, controles de cada jogador, placar do time)
+- `js/online.js`: sala pela internet, dos dois lados (quem abre e quem entra pelo link)
 - `js/comemora.js`: a comemoração de cada herói depois do chefão
 - `js/dino.js`: microfone, flash, público da live, raid e o especial ao vivo
 - `js/gustavo.js`: ritmo, nado, bike, garrafinha, contra-relógio e o ciclone
@@ -513,6 +528,7 @@ document.head.append(Object.assign(document.createElement('script'), { src: 'fer
 | `testaCaos('breno', 2)` | Aperta botões ao acaso e procura travamentos |
 | `testaCaosChefe('ph', 0)` | O mesmo, direto no chefão |
 | `testaGrupo(4, 0)` | Joga uma fase com 2 a 4 robôs, cada um com o seu controle; com `'caos'` no fim, aperta tudo ao acaso |
+| `await testaSala(3)` | Abre uma sala de verdade e chama três amigos: entrar, escolher, andar, sair, sala cheia (precisa de internet) |
 | `testaControles()` | Jogo em grupo com controles simulados: entrar, pausar, voltar, trocar de herói |
 | `testaEntradas()` | Jogadores entrando no meio da partida, por teclado e controles simulados |
 | `testaConfig()` | Trocar teclas e botões e jogar com o que foi escolhido |
@@ -523,6 +539,9 @@ document.head.append(Object.assign(document.createElement('script'), { src: 'fer
 | `testaMouse()` | Só com o mouse, do menu até a luta, com cada herói; quem está preso não pode ser escolhido |
 | `testaEscolha()` | O mesmo só com o teclado, um toque por vez, com Enter, J e espaço |
 | `testaInterrompe('ph')` | A jaula abre, ou o chefão cai, no meio de cada golpe: ninguém fica preso nem no ar |
+| `testaQuedas()` | Quem fica sem vida cai de verdade, e a queda, a volta ou a saída de um jogador não mexe na arma do outro |
+| `testaFimDeFase()` | Trocar de herói leva o placar, cair junto com o chefão ainda é vitória, quem levanta fica protegido e o grupo apanha mais |
+| `testaApaixonado()` | Robô apaixonado pelo Matheus na beira da tela, com todos os monstros: ninguém some do mapa durante um especial |
 | `testaDonos()` | Em grupo, cada objeto lançado continua sendo do herói que o lançou |
 | `testaTextos(['ph'])` | Nenhum texto passa da borda da tela, em menus e lutas |
 | `testaHistoria('ph')` | A introdução e os dois finais vão até o fim, sem texto cortado |
@@ -541,4 +560,4 @@ Os testes que jogam fases inteiras (`testaFase`, `testaGrupo`) também soltam os
 
 ## O que ainda não foi testado
 
-Os testes automáticos não substituem gente jogando. Ainda falta conferir a dificuldade com jogadores de verdade, o controle de videogame (também no jogo em grupo), a tela cheia e outros navegadores além de Chrome e Edge.
+Os testes automáticos não substituem gente jogando. Ainda falta conferir a dificuldade com jogadores de verdade, o controle de videogame (também no jogo em grupo), a sala online entre casas diferentes, a tela cheia e outros navegadores além de Chrome e Edge.
