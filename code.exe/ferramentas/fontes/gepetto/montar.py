@@ -7,8 +7,8 @@ from lista import M, POSES
 from ajustes import ESCALA, SEED, TROCA, EIXO
 from pathlib import Path
 cv2.setNumThreads(1); AQUI = Path(__file__).resolve().parent; IA = AQUI / 'raw/ia'; SAI = AQUI / 'out'; E, SUB = 2, 4
-ALT = dict(gigas=114, juggernaut=118, samurai=112, aracne=104, overlord=144, leviata=138)
-VOA = {'olho', 'quadri', 'drone', 'jato', 'feiticeira', 'orbital', 'harpia', 'piranha', 'arara', 'oraculo', 'wisp', 'glitch', 'fantasma', 'aurora'}
+ALT = dict(gigas=114, juggernaut=118, samurai=112, aracne=104, overlord=144, leviata=138, cranio=124)
+VOA = {'maestro', 'piranhao', 'cranio', 'olho', 'quadri', 'drone', 'jato', 'feiticeira', 'orbital', 'harpia', 'piranha', 'arara', 'oraculo', 'wisp', 'glitch', 'fantasma', 'aurora'}
 FICHAS = {v[0]: v for v in M.values()}; FINAL = dict(aurora=66, costas_ph=68, costas_gabriel=82, costas_cassio=82, costas_breno=68, mesa_ph=60, mesa_gabriel=66, mesa_cassio=66, mesa_breno=60, mesa_vazia=50); FICHAS.update({n: (n, '', a, '', '', '') for n, a in FINAL.items()})      # final.py desenha estes
 def tom(a): c = (a[..., :3] / 255.) ** .95; l = c.mean(-1, keepdims=True); c = np.clip(l + (c - l) * 1.16, 0, 1); c = np.clip((c - .5) * 1.05 + .5, 0, 1); o = a.copy(); o[..., :3] = (c * 255).astype(np.uint8); return o
 CLARO = {'serrador': .5}      # desenho escuro demais para a rua: clareia os tons medios, o contorno fica
@@ -72,6 +72,7 @@ def monstro(nome):
     b = Boneco(nome); q = b.quadro; j, pre, atq = FICHAS[nome][3:]; base = q(); b.anim('idle', base, base, q(resp=1), q(resp=1)); sw = lambda f: [q(onda=lambda y, i=i: math.sin(i * math.pi / 2 + y * f) * 2.2 * min(1, y / 40)) for i in range(4)]
     if j == 'pe': A, B = q('anda_a'), q('anda_b'); b.anim('walk', A, B, base, B) if b.tem('anda_a') else b.anim('walk', base, B)
     elif j == 'quad': b.anim('walk', q('anda_a'), base, q('anda_b'), base)
+    elif nome == 'lustre': b.anim('walk', q(ang=4), q(dy=-1), q(ang=-4), q(dy=-1))
     elif j == 'aranha': b.anim('walk', q('anda_a'), base, q('anda_a', dy=-1), q(dy=-1))
     elif nome == 'esfera': b.anim('walk', *[q(ang=i * 45) for i in range(8)])
     elif nome in ('harpia', 'arara'): b.anim('walk', q('prepara'), base, q(dy=1), base)
@@ -95,11 +96,12 @@ def chefe(nome):
     if nome == 'aracne': b.anim('anda', *d2(A, base, B, base)); b.anim('anda_b', B); b.anim('garra', q(dx=-3), q('garra')); b.anim('laser', *s('laser')); b.anim('broca', q('broca'), q('broca', dx=2)); b.anim('salto', q('salto'))
     if nome == 'overlord': b.anim('anda', q('voa'), q('voa', dy=1)); b.anim('voa', q('voa')); b.anim('raio', *s('raio')); b.anim('laminas', q('orbe'), q('laminas')); [b.anim(n, q(n)) for n in ('mergulho', 'orbe', 'joelho')]
     if nome == 'leviata': b.anim('anda', *d2(A, base, B, base)); b.anim('laser', *s('laser')); b.anim('maos', *s('maos')); [b.anim(n, q(n)) for n in ('espada_a', 'espada_b', 'foice_a', 'foice_b')]; b.anim('pisa', q('anda_a', ang=-17, deita=True)); b.anim('especial', *s('pisa'))
+    if nome == 'cranio': b.anim('anda', base, q(dy=1), q(dy=2), q(dy=1)); b.anim('laser', *s('laser')); b.anim('fecha', *s('fecha')); b.anim('morde', q('morde'))
     if nome != 'leviata': b.anim('especial', *s('especial'))
     b.anim('dor', q('dor')); b.grava()
 def do_final(nome):
     b = Boneco(nome); q = b.quadro; b.anim('idle', *([q()] if nome[:4] == 'mesa' else [q(), q(dy=1) if nome == 'aurora' else q(resp=1)]))
-    if nome == 'aurora': [b.anim(p, q(p)) for p in ('estende', 'abre', 'sobe')]
+    if nome == 'aurora': [b.anim(p, q(p)) for p in ('estende', 'abre', 'sobe')]; [b.anim(p, q(p, deita=True), q(p, deita=True, resp=1)) for p in ('caida', 'fraca') if b.tem(p)]
     b.grava()
 def um(n): return do_final(n) if n in FINAL else chefe(n) if n in ALT else monstro(n)
 if __name__ == '__main__':
