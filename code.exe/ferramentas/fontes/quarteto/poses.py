@@ -3,7 +3,7 @@ ESCOLHA = {'marcelo_dor': 2, 'o_prato': 1, 'marcelo_caido': 2, 'marcelo_mexe': 2
 # o Matheus anda sempre com a caneca: estas poses usam o desenho com ela
 TROCA = {f'matheus_{n}': f'c_{n}' for n in ('guarda', 'pulo', 'rosa', 'tango', 'tango2', 'fala', 'vitoria')}
 # quanto o desenho saiu maior (>1) ou menor (<1) que o boneco parado, medido pela cabeca (escala.py): e desfeito na montagem
-ESCALA = dict(carlao_drop=1.3, carlao_desliza=1.12, carlao_levanta=1.2, carlao_pisa=1.13, carlao_toca=1.06, carlao_palmas=1.06, carlao_risca=1.04, carlao_pulo=.88, carlao_shuffle=.88, carlao_shuffle2=.92, carlao_maos=.9, carlao_sobe=.86,
+ESCALA = dict(matheus_c_esmaga=1.16, matheus_c_guarda=1.02, carlao_drop=1.3, carlao_desliza=1.12, carlao_levanta=1.2, carlao_pisa=1.13, carlao_toca=1.06, carlao_palmas=1.06, carlao_risca=1.04, carlao_pulo=.88, carlao_shuffle=.88, carlao_shuffle2=.92, carlao_maos=.9, carlao_sobe=.86,
  matheus_levanta=1.2, matheus_ajoelha=1.1, matheus_desliza=1.16, matheus_mergulha=1.2, marcelo_levanta=1.16, marcelo_rolo=1.16, marcelo_sopra=1.06, marcelo_pica=1.06, marcelo_frigi2=.82,
  valcinei_levanta=1.2, valcinei_peitada=1.1, valcinei_pisa=1.13, valcinei_bandeira2=.76, valcinei_taca=.8, valcinei_mergulha=.9, valcinei_corre=.9)
 def p(n, **o): return (n, o)

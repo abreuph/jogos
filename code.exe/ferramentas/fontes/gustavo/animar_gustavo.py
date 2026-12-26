@@ -74,10 +74,12 @@ def rosto():
 # ---------------------------------------------------------------- golpes (raw/poses)
 def camisa(a): return (a[..., 3] > 0) & (a[..., 2] > 150) & (a[..., 0] < 100)
 _c = {}
+# quanto o desenho saiu maior que o oficial, medido pela cabeca: ninguem cresce no meio do golpe
+ESCALA = dict(largada=1.18, crawl2=1.12, borbo2=1.08)
 def pose(n, dx=0, dy=0, ang=0, k=1, meio=False):
     """desenho inteiro da pose; o meio da camisa (ou do desenho todo) fica no meio do boneco e o ponto mais baixo no chao"""
     if n not in _c: a = D.limpa(AQUI / 'raw' / 'poses' / f'{n}.png'); m = a[..., 3] > 0; _c[n] = a, np.median(np.nonzero(camisa(a))[1]), np.nonzero(m.sum(1) > 3)[0].max() + 1
-    a, cx, ch = _c[n]
+    a, cx, ch = _c[n]; k *= ESCALA.get(n, 1)
     if meio: xs = np.nonzero((a[..., 3] > 0).sum(0) > 3)[0]; cx = (xs.min() + xs.max()) / 2
     i = reduz(a, cx - dx * RAW, ch, RAW * k, dy); return A.rot(i, ang, 0) if ang else i
 def poses():
