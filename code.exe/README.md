@@ -1,17 +1,19 @@
 # CODE.EXE - Os Quebradores de Códigos
 
-Beat 'em up 2D em pixel art, no estilo Final Fight, que se passa em Manaus no ano de 2064. Três desenvolvedores e o QA do time enfrentam o Overlord, um código corrompido que tomou as máquinas da cidade.
+Beat 'em up 2D em pixel art, no estilo Final Fight, que se passa em Manaus no ano de 2064. Cinco desenvolvedores e o QA do time enfrentam o Overlord, um código corrompido que tomou as máquinas da cidade, e resgatam pelo caminho quatro amigos capturados.
 
-São **4 heróis**, **6 fases**, **6 chefões**, **56 monstros**, uma introdução e uma cena final. Roda direto no navegador, sem instalar nada.
+São **10 heróis** (6 desde o começo e 4 para resgatar), **6 fases**, **6 chefões**, **56 monstros**, **4 níveis de dificuldade**, uma introdução e uma cena final. Roda direto no navegador, sem instalar nada.
 
 ![Menu do jogo](docs/prints/menu.png)
 
 ## Sumário
 
 - [Como jogar](#como-jogar)
+- [Dificuldade](#dificuldade)
 - [Jogar em grupo](#jogar-em-grupo)
 - [Configuração](#configuração)
 - [A história](#a-história)
+- [O resgate](#o-resgate)
 - [Heróis e golpes](#heróis-e-golpes)
 - [Comemorações](#comemorações)
 - [Fases e chefões](#fases-e-chefões)
@@ -52,6 +54,16 @@ python -m http.server 8064
 | Esc ou Enter | Menu de pausa: continuar, golpes, opções, escolher outro personagem, recomeçar ou menu inicial | igual | igual | igual | igual | igual |
 | M | Som | igual | igual | igual | igual | igual |
 
+Os quatro resgatados usam as mesmas teclas:
+
+| Tecla | Marcelo | Matheus | Carlão | Valcinei |
+| --- | --- | --- | --- | --- |
+| J ou Z | Frigideirada | Golpe de rosa, e a caneca no fim do combo | Soco | Chicotada de cachecol |
+| K ou X | Flambado: a frigideira solta fogo | Beijo que procura o robô e o deixa tonto | Equalizador: barras sobem do chão | Sinalizador, que deixa fumaça |
+| L ou C | Panela de pressão: apita e explode cará para todo lado | Carta de amor: o robô se apaixona e luta por ele | Vinil que pula de robô em robô | Gambá: pula na cara de um, arranha e vai para o próximo |
+| I ou V | Banquete: a tela trava, cai um caldeirão de caldo de cará e os robôs viram ingrediente; o time recupera vida | Rodada de chopp: a tela trava, ele brinda, bebe, e uma caneca gigante vira na rua; a onda de chopp leva todos os robôs | Festival: a tela trava, sobe a cabine de DJ e o drop acaba com todos | Vai Corinthians!: a tela trava e a torcida invade a rua e bate em todos |
+| U ou B | Rodízio de cará (com o Reator) | Serenata do cupido (com o Reator) | Globo de espelhos (com o Reator) | Poropopó (com o Reator) |
+
 Nos menus: setas escolhem, Enter confirma, Esc volta; o mouse também funciona. Em Opções dá para mudar o volume da música e dos efeitos, o tremor e a tela cheia (as escolhas ficam salvas).
 
 Controle de videogame também é aceito.
@@ -60,26 +72,65 @@ Nos menus, as setas escolhem, Enter confirma e Esc volta. O mouse também funcio
 
 O código também aceita controle de videogame padrão (Gamepad API): A pula, X soca, B chuta, Y arma, LB fúria, RB especial, RT corre e Start pausa.
 
+## Dificuldade
+
+Antes de cada partida, sozinho ou em grupo, o jogo pergunta o nível. A última escolha fica salva.
+
+![Menu de dificuldade](docs/prints/dificuldade.png)
+
+| Nível | Vida dos monstros | Vida dos chefões | Dano | O que mais muda |
+| --- | --- | --- | --- | --- |
+| Fácil | 75% | 75% | 60% | Mais lentos, avisam mais antes do golpe e descansam mais |
+| Normal | 100% | 100% | 100% | |
+| Difícil | 130% | 125% | 135% | Mais rápidos, um a mais em cada grupo e até três atacando juntos |
+| Insano | 150% | 145% | 160% | Bem mais rápidos, dois a mais em cada grupo e até quatro atacando juntos |
+
+### Recarga dos poderes
+
+- **Especial (I):** todo herói começa com a barra cheia. Ao usar, ela esvazia e volta a encher aos poucos, em 20 segundos (15 com a melhoria do especial). Fica **azul** enquanto carrega, mostrando os segundos que faltam, e **dourada, piscando**, quando já dá para usar. A pilha enche quase metade dela.
+- **Fúria (U):** tem a sua própria recarga, de 15 segundos, e não gasta a barra do especial.
+
+| Pronto para usar | Carregando |
+| --- | --- |
+| ![Barra dourada](docs/prints/especial-pronto.png) | ![Barra azul](docs/prints/especial-recarga.png) |
+
 ## Jogar em grupo
 
-De 2 a 4 jogadores no mesmo computador, na mesma tela. No menu, escolha **Jogar em grupo (2 a 4)**. Cada pessoa aperta o soco do seu teclado ou controle para entrar, escolhe um herói (sem repetir) e confirma.
+De 2 a 4 jogadores no mesmo computador, na mesma tela. No menu, escolha **Jogar em grupo**. Cada pessoa aperta o soco do seu teclado ou controle para entrar, escolhe um herói (sem repetir) e confirma.
 
 ![Sala do jogo em grupo](docs/prints/grupo-sala.png)
 ![Quatro jogadores na fase 1](docs/prints/grupo.png)
 
+### Entrar no meio da partida
+
+Não precisa combinar antes: comece sozinho e, a qualquer momento da luta, outra pessoa pode entrar, até completar quatro. As vagas aparecem apagadas no alto da tela (2P, 3P e 4P).
+
+1. Aperte **2** no teclado ou **Start** em um controle livre.
+2. Escolha o herói no alto da tela, com os lados. O jogo não para.
+3. Confirme com o soco (**1** no teclado 2, **X** no controle). O chute desiste.
+
+Quem entra recebe três vidas, o especial cheio e as melhorias que o time já pegou. Quando dois dividem o teclado, o primeiro passa a usar só WASD e J K L I U, e as setas ficam com o segundo.
+
+![Segundo jogador escolhendo o herói durante a luta](docs/prints/entrar.png)
+
+### Teclas de cada um
+
 | Ação | Teclado 1 | Teclado 2 | Controles 1 a 4 |
 | --- | --- | --- | --- |
 | Andar | WASD | Setas | Direcional ou analógico |
-| Soco | J | 1 do numérico ou vírgula | X |
-| Chute | K | 2 do numérico ou ponto | B |
-| Arma | L | 3 do numérico ou barra (tecla ; em ABNT2) | Y |
-| Especial | I | 4 do numérico ou a tecla ao lado do L | RB |
-| Fúria | U | 5 do numérico ou a segunda tecla ao lado do L | LB |
-| Pular | Espaço ou H | 0 do numérico ou Shift direito | A |
+| Soco | J | 1 ou vírgula | X |
+| Chute | K | 2 ou ponto | B |
+| Arma | L | 3 ou barra (tecla ; em ABNT2) | Y |
+| Especial | I | 4 ou a tecla ao lado do L | RB |
+| Fúria | U | 5 ou a segunda tecla ao lado do L | LB |
+| Pular | Espaço ou H | 0 ou Shift direito | A |
+| Correr | Shift esquerdo ou direção duas vezes | 6 ou direção duas vezes | RT ou direção duas vezes |
 
-O teclado serve dois jogadores: para jogar em 3 é preciso um controle, e em 4, dois.
+Estas são as teclas de fábrica; dá para [mudar todas](#mudar-os-controles).
 
-- Cada um tem a sua vida, energia e três vidas. O placar é do time.
+Os números valem tanto na fileira de cima quanto no teclado numérico. O teclado serve dois jogadores: para jogar em 3 é preciso um controle, e em 4, dois.
+
+- Cada um tem a sua barra de vida, a sua barra de especial e três vidas. O placar é do time.
 - Quem perde todas as vidas volta com uma vida quando os amigos limpam a área. O jogo só acaba se todos caírem.
 - Melhorias (Luva, Crocs, Lente e Reator) valem para o time todo. Comida é de quem pegar.
 - O especial de um jogador trava a tela para todos.
@@ -96,10 +147,25 @@ Em **Opções**, no menu inicial ou na pausa:
 | Efeitos | Volume de 0 a 5 |
 | Tremor da tela | Liga ou desliga |
 | Tela cheia | Liga ou desliga |
+| Liberar os capturados (em **Extras**, no menu inicial) | Permite escolher os quatro sem resgate |
+| Controles | Escolhe as teclas e os botões de cada jogador |
 
-Volumes e tremor ficam salvos no próprio navegador (`localStorage`). O jogo não envia dados para lugar nenhum e não depende de internet.
+### Mudar os controles
 
-Para mudar a dificuldade, edite as fichas: `PERS` e `GOLPES` (heróis, em `js/jogador.js`), `FICHA` (monstros, em `js/inimigos.js`) e `CHEFES` (chefões, em `js/chefoes.js` e `js/digital.js`).
+Em **Opções > Controles**, no menu inicial ou na pausa, cada jogador tem a sua aba. Escolha a ação, aperte Enter (ou clique) e depois a tecla ou o botão novo.
+
+![Tela de controles](docs/prints/controles.png)
+
+- Os jogadores 1 e 2 têm teclado e controle; os jogadores 3 e 4 jogam só com controle.
+- Se a tecla já era de outra ação, as duas trocam de lugar: nenhuma ação fica sem tecla.
+- O que você mudou aparece na cor do jogador. **Voltar ao de fábrica** desfaz só os dele.
+- No controle, andar é sempre no direcional ou no analógico, e Start pausa.
+- Quem joga sozinho no teclado usa as teclas do jogador 1, e as setas também andam.
+- Os menus usam sempre as teclas de fábrica, para ninguém ficar preso.
+
+Volumes, tremor e controles ficam salvos no próprio navegador (`localStorage`). O jogo não envia dados para lugar nenhum e não depende de internet.
+
+Para mudar os níveis de dificuldade, edite `DIFICULDADES`, em `js/dificuldade.js`; para o tempo de recarga, `RECARGA`, em `js/jogador.js`. Para mexer em cada um separadamente, edite as fichas: `PERS` e `GOLPES` (heróis, em `js/jogador.js`), `FICHA` (monstros, em `js/inimigos.js`) e `CHEFES` (chefões, em `js/chefoes.js` e `js/digital.js`).
 
 ## A história
 
@@ -107,14 +173,39 @@ Para mudar a dificuldade, edite as fichas: `PERS` e `GOLPES` (heróis, em `js/jo
 |---|---|
 | ![Escritório](docs/prints/intro-escritorio.png) | ![Ataque a Manaus](docs/prints/intro-ataque.png) |
 | ![A luz](docs/prints/intro-luz.png) | ![Final](docs/prints/final.png) |
+| ![A cozinha](docs/prints/intro-cozinha.png) | ![Matheus e o código](docs/prints/intro-codigo.png) |
+| ![A festa](docs/prints/intro-festa.png) | ![A captura](docs/prints/intro-jaulas.png) |
 
-**Introdução.** De madrugada, em um escritório do centro de Manaus, PH, Gabriel, Carsio, Breno, Dino e Gustavo trabalham. As telas ficam vermelhas, a energia cai e o Overlord ataca a cidade com um exército de máquinas. O escritório é atingido e os seis caem. Uma luz desconhecida entra pelo rombo da parede, acorda todos, explica o que está acontecendo e dá poderes diferentes a cada um. Os quadros de poder não são animações gravadas: cada um roda o golpe de verdade do jogo.
+**Introdução.** De madrugada, em um escritório do centro de Manaus, o time que cuida do código da cidade ainda trabalha. Valcinei, o líder, avisa PH, Gabriel, Carsio, Breno, Dino e Gustavo: tem que entregar tudo hoje, e depois tem festa. Na cozinha, Marcelo prepara uma panela de cará roxo; na sala do telão, Matheus tenta corrigir um erro no galanteio; no salão, Carlão já arruma a festa. As telas ficam vermelhas, a energia cai e o Overlord ataca a cidade com um exército de máquinas. Como só quem cria código pode quebrá-lo, ele manda prender o time: Marcelo, Matheus, Carlão e Valcinei são levados em jaulas. O escritório é atingido e os seis caem. Uma luz desconhecida entra pelo rombo da parede, acorda todos, explica o que está acontecendo e dá um poder diferente a cada um. A luz também chega aos quatro presos, e a história mostra os poderes dos dez heróis. Os quadros de poder não são animações gravadas: cada um roda o golpe de verdade do jogo.
 
 **Fase 5 para a 6.** O Overlord não explode. Ele cai de joelhos, o peito se abre e uma luz verde puxa o herói para dentro dele.
 
-**Final (contém spoiler).** Com o último chefão destruído, a luz do começo revela quem é: Aurora, a inteligência artificial que o Overlord mantinha presa. Ela resgata o herói, agradece por salvarem Manaus, e os seis veem o sol nascer.
+**Final (contém spoiler).** Com o último chefão destruído, a luz do começo revela quem é: Aurora, a inteligência artificial que o Overlord mantinha presa. Ela resgata o herói, agradece por salvarem Manaus, e todos veem o sol nascer: os seis e quem foi resgatado.
 
-A introdução pode ser revista em **Ver a história**, no menu.
+A introdução pode ser revista em **Extras > Ver a história**, no menu.
+
+## O resgate
+
+![O resgate na Ponte Rio Negro](docs/prints/resgate.png)
+
+Da fase 2 à fase 5 há um amigo preso em cada uma, perto do fim. Na tela de escolha, quem ainda está preso aparece na sombra, com a fase onde está.
+
+| Fase | Quem está preso |
+| --- | --- |
+| 2. Ponte Rio Negro | Marcelo |
+| 3. Ponta Negra | Matheus |
+| 4. Igapó | Carlão |
+| 5. Encontro das Águas | Valcinei |
+
+1. Derrote todos os guardas. Antes disso a jaula não abre.
+2. Bata na jaula até quebrar. O caminho só abre depois do resgate.
+3. O time recupera vida, enche o especial e ganha o novo herói na tela de escolha, no jogo em grupo e para quem entra no meio da partida.
+
+O resgate fica salvo no navegador (`localStorage`, chave `code-exe-resgates`). Quem já foi solto não volta para a jaula.
+
+### Jogar com os quatro sem resgatar
+
+No menu inicial, em **Extras**, a opção **Liberar os capturados: SIM** deixa escolher Marcelo, Matheus, Carlão e Valcinei desde a primeira fase. Quem for escolhido está solto; **os outros continuam presos**, cada um na sua fase, e podem ser resgatados (com a opção ligada, isso vale também para quem já tinha sido salvo). No jogo em grupo, todos os que estiverem jogando estão soltos. Com a opção em **NÃO**, volta a valer só quem já foi resgatado.
 
 ## Heróis e golpes
 
@@ -128,18 +219,25 @@ A introdução pode ser revista em **Ver a história**, no menu.
 | **Breno** | Desenvolvedor | Comanda mini agentes que atacam, atiram e formam um enxame |
 | **Dino** | Desenvolvedor e streamer | Microfone, flash, cadeira de live e o chat inteiro do lado dele: quanto mais acerta, mais público e mais força |
 | **Gustavo** | Desenvolvedor e triatleta | Nada, pedala e corre em cima dos robôs: quanto mais se mexe, mais rápido fica, e o especial é um ciclone |
+| **Marcelo** (resgate) | Desenvolvedor e cozinheiro | Frigideira, faca, rolo de massa, fogo e cará roxo, que recupera a vida do time |
+| **Matheus** (resgate) | Desenvolvedor galanteador e bom de chopp | Rosa, tango, beijo e carta de amor: robô apaixonado luta do lado dele. No especial, a rodada de chopp é por conta dele |
+| **Carlão** (resgate) | Desenvolvedor e DJ | Trance e techno a 128 batidas por minuto: golpe dado na batida bate mais forte |
+| **Valcinei** (resgate) | Líder de todo o time | Corintiano: bandeira, bumbo, gambá e a torcida, que deixa o time inteiro mais forte |
 
 | | |
 |---|---|
 | ![Farmar aura do PH](docs/prints/poder-ph.png) | ![Capacete do Gabriel](docs/prints/poder-gabriel.png) |
 | ![Programa do Carsio](docs/prints/poder-cassio.png) | ![Enxame do Breno](docs/prints/poder-breno.png) |
 | ![Live do Dino](docs/prints/poder-dino.png) | ![Ciclone do Gustavo](docs/prints/poder-gustavo.png) |
+| ![Banquete do Marcelo](docs/prints/poder-marcelo.png) | ![Rodada de chopp do Matheus](docs/prints/poder-matheus.png) |
+| ![Festival do Carlão](docs/prints/poder-carlao.png) | ![Vai Corinthians do Valcinei](docs/prints/poder-valcinei.png) |
+| ![Urubu do PH, no fim do combo](docs/prints/poder-ph-urubu.png) | ![Saideira do Matheus, no fim do combo](docs/prints/golpe-matheus-caneca.png) |
 
 Nos combos abaixo, J é soco, K é chute e L é a arma.
 
 ### Golpes do PH
 
-- J J J J: soco, direto, rajada de socos e gancho do dragão, que sobe em chamas
+- J J J J: soco, direto, rajada de socos e gancho em chamas. **Todo combo dele termina com um urubu** rubro-negro, que mergulha com as garras no robô e pega quem estiver perto
 - J J K: golaço. A bola em chamas faz tabela e passa por até 5 robôs. J J L: ciranda de Crocs (duas Crocs giram em volta dele batendo)
 - K K: embaixadinha. Ele controla o robô no joelho três vezes e chuta em cima dos outros (o chefe não entra). K J: lançador. K L: crocada na cara
 - J K J: elevador. J K K: furacão. J K L: joelhada e crocada
@@ -186,6 +284,35 @@ Nos combos abaixo, J é soco, K é chute e L é a arma.
 - L: garrafinha. São 2, que enchem de novo sozinhas
 - Correndo: J atropela de bike, K mergulho de largada. No pulo: J nada no ar por cima da rua, K salto bomba
 
+### Golpes do Marcelo
+
+- Cada golpe tempera a panela (barra embaixo da vida). Cheia, sai um prato de **cará roxo**, que recupera a vida de todo o time
+- J J J J: frigideirada, corte rápido, vira o robô como panqueca e termina com a frigideira de ferro. J J K: bafo de pimenta, uma rajada de fogo. J J L: chuva de sal, que dá curto e deixa os robôs parados
+- L: panela de pressão. São 2, que voltam sozinhas
+- Correndo: J garçom apressado, K rolo de massa, que passa por cima de todos. No pulo: J três facas, K panela na cabeça, que deixa o robô tampado
+
+### Golpes do Matheus
+
+- Cada golpe enche o charme. Cheio, o próximo robô acertado se apaixona na hora
+- Ele anda sempre com a caneca de chopp na mão
+- J J J J J: rosa, piscada, tango, o passo final e a **saideira**, a canecada que fecha o combo. J J K: **olé!**, com a jaqueta, que joga para trás quem vem pela frente. J J L: pedido de casamento, e todos param sem saber o que responder
+- L: carta de amor. O robô muda de lado por alguns segundos e depois fica de coração partido. Chefão não se apaixona, mas sente o golpe
+- Correndo: J desliza de joelhos com a rosa, K chute do galã. No pulo: J flechas do cupido, K buquê no chão
+
+### Golpes do Carlão
+
+- O equalizador embaixo da vida marca a batida: a bolinha branca acende na hora certa. Golpe no tempo dá 35% mais dano e enche o grave; com o grave no talo, o drop fica muito maior
+- J J J J: soco, vinil, shuffle e **drop** no chão. J J K: chute no contratempo. J J L: caixa de som, que empurra os robôs a cada batida
+- L: vinil, que pula em até 4 robôs. São 2, que voltam sozinhos
+- Correndo: J deslize neon, K parede de grave, que apaga tiros. No pulo: J mosh, quicando em cima de cada um, K bumbo
+
+### Golpes do Valcinei
+
+- Cada golpe anima a Fiel, e a Fiel deixa **o time todo** até 25% mais forte. Com ela cantando, os amigos também carregam o especial mais rápido
+- J J J J: cachecol, bandeirada, bandeirão girando e bumbo, cujo som anda pela rua. J J K: levanta a taça e o robô junto. J J L: cartão vermelho, que expulsa o robô mais próximo. K K: vai pra cima!
+- L: gambá. Pula em 3 robôs, um depois do outro
+- Correndo: J arrastão com a torcida, K peitada. No pulo: J mastro do alto, K pisada na raça
+
 ## Comemorações
 
 Quando o chefão cai, cada herói comemora do seu jeito antes do placar (Enter pula):
@@ -198,12 +325,18 @@ Quando o chefão cai, cada herói comemora do seu jeito antes do placar (Enter p
 | **Breno** | Os agentes jogam ele para o alto três vezes |
 | **Dino** | Dança com os seguidores e tira a foto da vitória |
 | **Gustavo** | Rompe a fita de chegada, sobe no pódio e morde a medalha |
+| **Marcelo** | Mexe a panela, prova e serve o prato do dia: cará roxo |
+| **Matheus** | Dança tango, manda um beijo para Manaus e recebe uma chuva de pétalas |
+| **Carlão** | A cabine sobe do chão e a rua vira pista |
+| **Valcinei** | Levanta a taça no meio da torcida |
 
 | | |
 |---|---|
 | ![Gol do PH](docs/prints/festa-ph.png) | ![Aprovado do Gabriel](docs/prints/festa-gabriel.png) |
 | ![Mac do Carsio](docs/prints/festa-cassio.png) | ![Agentes do Breno](docs/prints/festa-breno.png) |
 | ![Foto do Dino](docs/prints/festa-dino.png) | ![Pódio do Gustavo](docs/prints/festa-gustavo.png) |
+| ![Cará do Marcelo](docs/prints/festa-marcelo.png) | ![Pétalas do Matheus](docs/prints/festa-matheus.png) |
+| ![Cabine do Carlão](docs/prints/festa-carlao.png) | ![Taça do Valcinei](docs/prints/festa-valcinei.png) |
 
 ## Fases e chefões
 
@@ -225,7 +358,7 @@ Cada chefão tem três etapas: conforme perde vida, ganha golpes e fica mais rá
 
 ## Monstros
 
-As cinco primeiras fases têm 10 monstros cada, e a sexta tem 6. Cada um tem o seu próprio ataque.
+As cinco primeiras fases têm 10 monstros cada, e a sexta tem 6. Cada um tem o seu próprio ataque. No Normal, são cerca de 40 inimigos por fase antes do chefão.
 
 - **Teatro Amazonas**: Olho-vigia, Tanquinho, Auxiliar, Esfera, Quadri-foguete, Blindado, Quatro-patas, Cargueiro, Drone rasante, Estivador
 - **Ponte Rio Negro**: Soldado, Metralhador, Sombria, Jato, Mercenário, Atirador, Astronauta, Incendiário, Boxeador, Comandante
@@ -238,7 +371,7 @@ Blindado e Guardião defendem golpe fraco pela frente: bata forte ou insista at�
 
 ## Itens
 
-- **Coxinha** e **açaí** recuperam vida; a **pilha** recupera energia.
+- **Coxinha** e **açaí** recuperam vida; a **pilha** enche quase metade da barra do especial.
 - Quatro melhorias aparecem ao longo das fases, com nome e efeito próprios para cada herói. Uma reforça os golpes de mão, outra a arma, outra o especial, e o **Reator de Androide** libera a fúria (tecla U).
 
 ## Como foi feito
@@ -253,6 +386,7 @@ O jogo foi construído em conversa: PH dirigiu (ideia, personagens, golpes, chef
 6. **Caça a falhas.** Robôs de teste jogaram o jogo e as falhas achadas foram corrigidas.
 7. **Fase 6 e final.** O interior do Overlord, o Nexus Leviathan e o resgate pela Aurora.
 8. **Introdução.** O escritório, o ataque, a luz, os quadros de poder e os ajustes do Gabriel como QA.
+9. **O resgate.** Marcelo, Matheus, Carlão e Valcinei, capturados na introdução e soltos nas fases 2 a 5.
 
 Os commits separam o projeto por assunto. Eles foram feitos com o jogo já pronto, então mostram as partes que o compõem, e não a data em que cada uma nasceu.
 
@@ -269,7 +403,7 @@ Os commits separam o projeto por assunto. Eles foram feitos com o jogo já pront
 
 - **PH e Gabriel** partem das folhas do repositório PersonagensPH e são animados por peças, em Python.
 - **Carsio** parte de um desenho pronto, recortado e animado por peças.
-- **Breno, Dino, Gustavo, agentes, monstros, chefões e Aurora** foram gerados localmente com o FLUX.2 klein, no ComfyUI, e depois convertidos para a grade de pontos do jogo.
+- **Breno, Dino, Gustavo, os quatro resgatados, a torcida, agentes, monstros, chefões e Aurora** foram gerados localmente com o FLUX.2 klein, no ComfyUI, e depois convertidos para a grade de pontos do jogo.
 - **Cenários, ruas, prédios e telas da história** foram redesenhados no gerador local a partir da composição original, com o mesmo detalhe dos personagens (dois pontos por ponto do jogo). Os pedaços de cada cidade são emendados em Python.
 - **Acabamento único**: uma paleta, contorno escuro de 1 ponto e tons chapados, para ninguém parecer de outro jogo.
 
@@ -303,7 +437,7 @@ code.exe/
 - `js/efeitos.js`: estado do jogo (`J`), partículas, explosões e projéteis
 - `js/jogo.js`: laço principal, desenho do mundo, título, seleção e placar
 - `js/jogador.js`: golpes (`GOLPES`) e ficha dos heróis (`PERS`: vida, velocidade, combos, textos)
-- `js/ph.js`: golaço, embaixadinha, ciranda de Crocs, bicicleta e dragão
+- `js/ph.js`: golaço, embaixadinha, ciranda de Crocs, bicicleta e o urubu
 - `js/gabriel.js`: soco que acha bug, capacete em chamas, agarrões, foguete e boliche
 - `js/moto.js`: especial do Gabriel
 - `js/trava.js`: travada de tela dos especiais
@@ -314,8 +448,16 @@ code.exe/
 - `js/comemora.js`: a comemoração de cada herói depois do chefão
 - `js/dino.js`: microfone, flash, público da live, raid e o especial ao vivo
 - `js/gustavo.js`: ritmo, nado, bike, garrafinha, contra-relógio e o ciclone
+- `js/resgate.js`: os quatro capturados, a jaula, as falas do resgate e o que fica salvo
+- `js/marcelo.js`: frigideira, fogo, panela de pressão, rodízio e o banquete de cará
+- `js/matheus.js`: rosa, tango, robô apaixonado, serenata e a rodada de chopp
+- `js/carlao.js`: batida de 128 bpm, vinil, equalizador, globo e o festival
+- `js/valcinei.js`: torcida, bandeira, bumbo, gambá, poropopó e o Vai Corinthians
 - `js/menu.js`: menu inicial, opções, pausa, fim de jogo e vitória
 - `js/fase.js`: ondas de inimigos, caixotes, itens e melhorias
+- `js/controles.js`: configuração de teclas e botões de cada jogador
+- `js/entrada.js`: jogador novo no meio da partida e os avisos de vaga
+- `js/dificuldade.js`: os quatro níveis de dificuldade (`DIFICULDADES`)
 - `js/inimigos.js`: vida, velocidade e dano dos 50 monstros (`FICHA`)
 - `js/golpes.js`: o ataque de cada monstro (`GOLPE`) e os tiros deles
 - `js/chefoes.js`: vida, golpes e especial dos cinco chefões (`CHEFES` e `ATAQUES`)
@@ -333,7 +475,7 @@ pip install pillow numpy
 ```
 
 1. **Heróis.** `ferramentas/gerar_personagens.py` monta PH, Gabriel, moto e objetos, e junta Carsio e Breno. Precisa da pasta `PersonagensPH` ao lado de `code.exe`.
-2. **PH, Dino e Gustavo.** `ferramentas/passos_ph.py` acrescenta ao PH os quadros do farmar aura (desenhos em `ferramentas/fontes/ph_aura`). `ferramentas/comemora.py` monta as comemorações dos seis. `ferramentas/fontes/dino/animar_dino.py <pasta assets>` monta o Dino, os objetos da live e os ícones dele; `ferramentas/fontes/gustavo/animar_gustavo.py <pasta assets>` faz o mesmo com o Gustavo.
+2. **PH, Dino e Gustavo.** `ferramentas/passos_ph.py` acrescenta ao PH os quadros do farmar aura (desenhos em `ferramentas/fontes/ph_aura`). `ferramentas/comemora.py` monta as comemorações dos seis. `ferramentas/fontes/dino/animar_dino.py <pasta assets>` monta o Dino, os objetos da live e os ícones dele; `ferramentas/fontes/gustavo/animar_gustavo.py <pasta assets>` faz o mesmo com o Gustavo, e `ferramentas/fontes/quarteto/animar.py <pasta assets>` com Marcelo, Matheus, Carlão, Valcinei, a torcida e os objetos deles.
 3. **Acabamento dos heróis.** Copie os desenhos novos para `herois_antes/` e rode `ferramentas/fontes/gepetto/herois.py`. Não rode o passo 1 direto sobre `assets/` sem este passo, ou os heróis perdem o acabamento.
 4. **Monstros e chefões.** `gerar.py` cria os desenhos no ComfyUI (em `127.0.0.1:8188`) e `montar.py` põe na grade e monta as animações.
 5. **Cenários.** Em `ferramentas/fontes/gepetto/`: `cidades.py` refaz fundos, ruas e objetos no ComfyUI, `cidade_telas.py` faz as telas da história, e `cidade_monta.py --instala` emenda, acerta as cores e põe no jogo. Os scripts de `ferramentas/fontes/fases/` são os do desenho antigo, que serve de guia da composição.
@@ -359,13 +501,23 @@ document.head.append(Object.assign(document.createElement('script'), { src: 'fer
 | `testaCaosChefe('ph', 0)` | O mesmo, direto no chefão |
 | `testaGrupo(4, 0)` | Joga uma fase com 2 a 4 robôs, cada um com o seu controle; com `'caos'` no fim, aperta tudo ao acaso |
 | `testaControles()` | Jogo em grupo com controles simulados: entrar, pausar, voltar, trocar de herói |
+| `testaEntradas()` | Jogadores entrando no meio da partida, por teclado e controles simulados |
+| `testaConfig()` | Trocar teclas e botões e jogar com o que foi escolhido |
+| `testaResgate()` | Os quatro resgates do começo ao fim: guardas, jaula, falas, prêmio e o que fica salvo |
+| `testaArma()` | O golpe da arma (L) dos dez heróis acerta um robô parado na frente, de perto e de longe |
+| `testaCapa()` | A tela inicial mostra os seis heróis da turma |
+| `testaMenus()` | Desenha todos os menus, com cada linha escolhida, sem erro |
+| `testaMouse()` | Só com o mouse, do menu até a luta, com cada herói; quem está preso não pode ser escolhido |
+| `testaEscolha()` | O mesmo só com o teclado, um toque por vez, com Enter, J e espaço |
 | `testaRestos()` | Confere o que sobra quando um golpe é interrompido no meio |
 | `await testaCarga()` | Falha uma imagem de propósito: o jogo tenta de novo |
 | `await testaOpcoes()` | Abre o jogo com opções salvas estragadas |
 | `testaPasseio(6000, 1)` | Passeia ao acaso por menus, seleção, luta, pausa e fim de jogo |
 | `fotoMonstros(0)` e `fotoChefe('gigas')` | Mostram as poses de ataque |
 
-`ferramentas/folha_intro.js` fotografa partes da introdução lado a lado.
+`ferramentas/folha_intro.js` fotografa partes da introdução lado a lado. `ferramentas/quadros.js` faz o mesmo com golpes (`quadrosDe`) e com o resgate (`quadrosResgate`).
+
+Os testes que jogam fases inteiras (`testaFase`, `testaGrupo`) também soltam os capturados de verdade. Para prender todos de novo: `localStorage.removeItem('code-exe-resgates')`.
 
 ## O que ainda não foi testado
 
