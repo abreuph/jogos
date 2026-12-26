@@ -33,7 +33,7 @@ function atualizaAgente(a, P) {
     const dx = e.x - a.x, dy = e.y - a.y, dz = e.z + Math.min(40, e.alt * .5) - a.z - 8; a.x += lim(dx, -7, 7); a.y += lim(dy, -3, 3); a.z = Math.max(0, a.z + lim(dz, -4.5, 4.5));
     if (a.t % 2) J.part.push({ x: a.x, y: a.y, z: a.z + 8, vx: 0, vy: 0, vz: 0, g: 0, c: COR_AG[a.cor], t: 9, tam: 2 });
     if (Math.abs(dx) < 10 + e.larg && Math.abs(dy) < 8 + (e.prof || 0)) {
-      fere(e, { dano: a.dano, emp: a.emp, sobe: a.sobe, cai: a.cai, dir: a.dir, atordoa: 26, peso: a.cai ? 34 : 12, forte: a.cai, energia: .8 }, a.x + a.dir * 8, a.z + 10);
+      fere(e, { dano: a.dano, emp: a.emp, sobe: a.sobe, cai: a.cai, dir: a.dir, atordoa: 26, peso: a.cai ? 34 : 12, forte: a.cai }, a.x + a.dir * 8, a.z + 10);
       quebraEm(a.x, a.y, 10, 10); volta(a); a.vz = 3.2; a.x -= a.dir * 8;
     }
   } else if (a.est === 'gruda') {
@@ -43,11 +43,11 @@ function atualizaAgente(a, P) {
       if (Math.abs(dx) < 7 && Math.abs(dy) < 6) { a.preso = true; a.t = 0; Som.toca('agarra'); } return;
     }
     a.x = e.x - a.dir * e.larg * .5; a.y = e.y + .3; a.z = e.z + Math.min(70, e.alt * .55);
-    if (a.t % 16 === 8) { fere(e, { dano: forcaAg(e.chefe ? 4 : 5), emp: 0, dir: a.dir, atordoa: 30, peso: 26, semPausa: true, energia: .3 }, a.x, a.z + 6); solta(5, a.x, a.y, a.z + 6, [COR_AG[a.cor], '#fff'], 2); Som.toca('lag'); }
-    if (a.t > 84) { a.preso = false; fere(e, { dano: forcaAg(10), emp: 2.6, sobe: 3.6, cai: true, dir: a.dir, peso: 40, forte: true, energia: .6 }, e.x, a.z); explosao(e.x, e.y + 1, a.z, .7); volta(a); a.vz = 3.4; a.x -= a.dir * 16; }
+    if (a.t % 16 === 8) { fere(e, { dano: forcaAg(e.chefe ? 4 : 5), emp: 0, dir: a.dir, atordoa: 30, peso: 26, semPausa: true }, a.x, a.z + 6); solta(5, a.x, a.y, a.z + 6, [COR_AG[a.cor], '#fff'], 2); Som.toca('lag'); }
+    if (a.t > 84) { a.preso = false; fere(e, { dano: forcaAg(10), emp: 2.6, sobe: 3.6, cai: true, dir: a.dir, peso: 40, forte: true }, e.x, a.z); explosao(e.x, e.y + 1, a.z, .7); volta(a); a.vz = 3.4; a.x -= a.dir * 16; }
   } else if (a.est === 'bomba') {
     a.vz -= .16; a.z = Math.max(0, a.z + a.vz); a.x += a.vx;
-    const e = alvos().find(o => toca(a, o, 9, 13, 14)); if (!a.z || e) { explosao(a.x, a.y, a.z + 4, .7); for (const o of alvos()) if (Math.abs(o.x - a.x) < 26 + o.larg && Math.abs(o.y - a.y) < 18 + (o.prof || 0) && o.z < a.z + 40) fere(o, { dano: forcaAg(9), emp: 1.6, sobe: 3, cai: true, dir: Math.sign(o.x - a.x) || a.dir, peso: 26, forte: true, energia: .6 }, o.x, a.z + 8); quebraEm(a.x, a.y, 18, 16); volta(a); a.vz = 3; }
+    const e = alvos().find(o => toca(a, o, 9, 13, 14)); if (!a.z || e) { explosao(a.x, a.y, a.z + 4, .7); for (const o of alvos()) if (Math.abs(o.x - a.x) < 26 + o.larg && Math.abs(o.y - a.y) < 18 + (o.prof || 0) && o.z < a.z + 40) fere(o, { dano: forcaAg(9), emp: 1.6, sobe: 3, cai: true, dir: Math.sign(o.x - a.x) || a.dir, peso: 26, forte: true }, o.x, a.z + 8); quebraEm(a.x, a.y, 18, 16); volta(a); a.vz = 3; }
   } else if (a.est === 'carrega') { const trem = P.golpe === 'b_trem'; a.x = P.x + (trem ? P.dir * (20 + a.n * 12) : (a.n - 1) * 13); a.y = P.y + (trem ? .3 : a.n % 2 ? 1 : -1); a.z = 0; a.dir = P.dir; a.mov = true; a.anda += .4; if (P.est !== 'golpe' || !GOLPES[P.golpe].carrega) volta(a);
   } else if (a.est === 'funde' && P.est !== 'funde' && !J.proj.some(p => p.tipo === 'mega')) volta(a);      // o gigante sumiu antes da hora
   a.x = lim(a.x, J.cam - 40, J.cam + VW + 40); a.y = lim(a.y, RUA_MIN, RUA_MAX);
@@ -90,10 +90,10 @@ function projBreno(p, P) {
   if (p.tipo === 'sentinela') {
     if (p.t > p.vida) { p.fim = true; explosao(p.x, p.y, 10, .7); return; }
     if (p.tiro > 0) p.tiro--; const e = alvosNaTela().filter(o => Math.abs(o.y - p.y) < 40).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
-    if (e) { p.dir = Math.sign(e.x - p.x) || p.dir; if (p.t > 16 && p.t % (p.rapido ? 22 : 34) === 0) { p.tiro = 8; p.mira = { x: e.x, y: e.y - e.z - Math.min(60, e.alt * .5) }; Som.toca('tiro'); fere(e, { dano: forcaAg(6), emp: .5, dir: p.dir, atordoa: 22, peso: 12, semPausa: true, energia: .3 }, e.x - p.dir * e.larg * .5, e.z + Math.min(60, e.alt * .5)); } }
+    if (e) { p.dir = Math.sign(e.x - p.x) || p.dir; if (p.t > 16 && p.t % (p.rapido ? 22 : 34) === 0) { p.tiro = 8; p.mira = { x: e.x, y: e.y - e.z - Math.min(60, e.alt * .5) }; Som.toca('tiro'); fere(e, { dano: forcaAg(6), emp: .5, dir: p.dir, atordoa: 22, peso: 12, semPausa: true }, e.x - p.dir * e.larg * .5, e.z + Math.min(60, e.alt * .5)); } }
   } else if (p.tipo === 'mega') {
     p.x += p.dir * (p.t < 12 ? 0 : 2.6);
-    if (p.t % 13 === 0) { treme(5); Som.toca('tremor'); J.aneis.push({ x: p.x, y: p.y, z: 0, r: 8, v: 3.4, t: 12, c: '#aaffc8', chao: true }); for (const e of alvos()) if (Math.abs(e.x - p.x) < 40 + e.larg && Math.abs(e.y - p.y) < 30 + (e.prof || 0)) fere(e, { dano: 17, emp: 3.4, sobe: 3.8, cai: true, dir: p.dir, peso: 40, forte: true, energia: 0, semPausa: true }, e.x, 40); quebraEm(p.x, p.y, 38, 30); }
+    if (p.t % 13 === 0) { treme(5); Som.toca('tremor'); J.aneis.push({ x: p.x, y: p.y, z: 0, r: 8, v: 3.4, t: 12, c: '#aaffc8', chao: true }); for (const e of alvos()) if (Math.abs(e.x - p.x) < 40 + e.larg && Math.abs(e.y - p.y) < 30 + (e.prof || 0)) fere(e, { dano: 17, emp: 3.4, sobe: 3.8, cai: true, dir: p.dir, peso: 40, forte: true, semPausa: true }, e.x, 40); quebraEm(p.x, p.y, 38, 30); }
     if (p.t > 125 || Math.abs(p.x - J.cam - VW / 2) > VW / 2 + 40) { p.fim = true; if (naTela(p, 0)) explosao(p.x, p.y, 40, 2); for (const a of P.ags || []) { volta(a); if (naTela(p, 0)) { a.x = p.x + (a.n - 1) * 14; a.y = p.y; a.vz = 4; a.z = 20; } } }
   }
 }
@@ -106,8 +106,8 @@ function desenhaProjBreno(p, x, y) {
 // ---------- especial: enxame de agentes com a tela travada
 const SOBE_T = 196, CACA = 92;      // CACA: quando comecam a eliminar, um inimigo por vez
 function enxame() {
-  const P = J.ph; if (P.en < custoLaser()) { flutua('SEM ENERGIA', P.x, P.y, 66, '#46ecff', 40); Som.toca('nega'); return; }
-  P.en -= custoLaser(); muda(P, 'enxame'); P.bando = []; comecaTrava(); Som.toca('assobio');
+  const P = J.ph; if (!podeEspecial(P)) return;
+  gastaEspecial(P); muda(P, 'enxame'); P.bando = []; comecaTrava(); Som.toca('assobio');
 }
 function estadoBreno(P) {
   P.inv = 4;
@@ -127,16 +127,16 @@ function estadoBreno(P) {
     const tx = e.x + a.ox * e.larg, tz = e.z + a.oz * e.alt * .8;
     if (a.preso) { a.x = tx; a.y = e.y + .4; a.z = tz; continue; }
     const dx = tx - a.x, dy = e.y + .4 - a.y; a.dir = Math.sign(dx) || a.dir; a.x += lim(dx, -a.v, a.v); a.y += lim(dy, -2.6, 2.6); if (Math.abs(dx) < 46 || a.z > 0) a.z += lim(tz - a.z, -6, 5);
-    if (Math.abs(dx) < 5 && Math.abs(dy) < 3 && Math.abs(tz - a.z) < 5) { a.preso = true; fere(e, { dano: 1, emp: 0, dir: a.dir, peso: 0, semPausa: true, energia: 0, segura: true }, a.x, a.z + 6); }
+    if (Math.abs(dx) < 5 && Math.abs(dy) < 3 && Math.abs(tz - a.z) < 5) { a.preso = true; fere(e, { dano: 1, emp: 0, dir: a.dir, peso: 0, semPausa: true, segura: true }, a.x, a.z + 6); }
   }
   if (t >= CACA && t < SOBE_T - 20 && (t - CACA) % 16 === 0) {
     const cheio = e => P.bando.filter(a => a.preso && a.alvo === e).length, e = alvosNaTela().filter(e => cheio(e) > 2).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0];
-    if (e) { const chefe = e.chefe; fere(e, { dano: chefe ? 7 : 999, emp: 2, sobe: 4.4, cai: true, dir: Math.sign(e.x - P.x) || 1, peso: chefe ? 4 : 60, forte: true, energia: 0, semPausa: true, segura: chefe }, e.x, e.z + 26); explosao(e.x, e.y + 1, 26, 1.3); treme(6, 3); }
+    if (e) { const chefe = e.chefe; fere(e, { dano: chefe ? 7 : 999, emp: 2, sobe: 4.4, cai: true, dir: Math.sign(e.x - P.x) || 1, peso: chefe ? 4 : 60, forte: true, semPausa: true, segura: chefe }, e.x, e.z + 26); explosao(e.x, e.y + 1, 26, 1.3); treme(6, 3); }
   }
   if (t > SOBE_T - 34 && t < SOBE_T && t % 6 === 0) { Som.toca('tecla'); J.tremor = Math.max(J.tremor, 2 + (t - SOBE_T + 34) / 8); }
   if (t === SOBE_T) {
     J.clarao = 16; treme(12, 8); Som.toca('grande'); Som.toca('explode'); J.proj = J.proj.filter(p => !HOSTIL.includes(p.tipo));
-    for (const e of alvosNaTela()) { fere(e, { dano: e.chefe ? (P.pod.lente ? 95 : 65) : 999, emp: 3, sobe: 5, cai: true, dir: Math.sign(e.x - P.x) || 1, peso: 60, forte: true, energia: 0, semPausa: true }, e.x, e.z + 26); explosao(e.x, e.y + 1, 26, 1.5); }
+    for (const e of alvosNaTela()) { fere(e, { dano: e.chefe ? (P.pod.lente ? 95 : 65) : 999, emp: 3, sobe: 5, cai: true, dir: Math.sign(e.x - P.x) || 1, peso: 60, forte: true, semPausa: true }, e.x, e.z + 26); explosao(e.x, e.y + 1, 26, 1.5); }
     for (const q of J.quebra) if (naTela(q, 0)) quebraEm(q.x, q.y, 1, 2);
     for (const a of P.bando) solta(3, a.x, a.y, a.z + 8, [COR_AG[a.cor], '#fff'], 3, 3); P.bando = P.bando.filter(a => !a.alvo).slice(0, 12); for (const a of P.bando) a.festa = true;
   }

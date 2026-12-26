@@ -43,7 +43,7 @@ function atoCodigo(P, f, t) {
 }
 function saiDoCodigo() {      // troca o cenario: de volta ao Encontro das Aguas, na frente do Overlord ajoelhado
   const P = J.ph; J.cam = CAM_MAX; J.inimigos = []; J.verde = 0; P.ags = []; P.bando = []; Object.assign(P, { dir: 1, y: 186, z: 0, x: J.cam + 262 }); muda(P, 'livre');
-  J.over = { x: J.cam + 286, y: 168, dir: -1, luz: 1 }; J.fin.dela = null; J.turma = HEROIS.filter(h => h !== P.pers).map((pers, i) => ({ pers, x: J.cam - 30 - i * 34, y: [172, 186, 200, 176, 200][i], para: J.cam + [72, 44, 88, 24, 30][i], anda: 0 }));
+  J.over = { x: J.cam + 286, y: 168, dir: -1, luz: 1 }; J.fin.dela = null; J.turma = turmaAgora().filter(h => h !== P.pers).map((pers, i) => ({ pers, x: J.cam - 30 - i * 34, y: [172, 186, 200, 176, 200, 160, 164, 188, 158][i], para: J.cam + [72, 44, 88, 24, 30, 48, 98, 10, 20][i], anda: 0 }));
 }
 // ---------- ato 2: ela tira o heroi do peito do Overlord, ele se desliga e a Aurora conta o que aconteceu
 function atoRio(P, f, t) {
@@ -85,29 +85,30 @@ function desenhaOverlordFinal(t) {
 }
 function desenhaRio(P, f) {
   const fase = J.fase, t = f.t; J.fase = 4; desenhaCenario(J.cam); J.fase = fase; amanhece(f.luz); telaoDaCidade(f); const l = [[J.over.y, () => desenhaOverlordFinal(t)]], festa = f.acende && f.fala && f.fala.i === LINHA_DA_LUZ;
-  if (t >= 70) l.push([P.y + .1, () => { elipse(P.x - J.cam, P.y, 13, 3, 'rgba(12,8,20,.5)'); g.save(); g.translate(Math.round(P.x - J.cam), Math.round(P.y - P.z)); g.scale(P.tam, P.tam); festa ? sprite('festa_' + P.pers, 'loop', J.t / 5, 0, 0, 1) : sprite(P.pers, f.leva ? 'dor' : 'idle', P.t / 14, 0, 0, 1); g.restore(); if (f.leva) bolha(P); }]);
+  if (t >= 70) l.push([P.y + .1, () => { elipse(P.x - J.cam, P.y, 13, 3, 'rgba(12,8,20,.5)'); g.save(); g.translate(Math.round(P.x - J.cam), Math.round(P.y - P.z)); g.scale(P.tam, P.tam); festa ? sprite(...alegre(P.pers, J.t / 5), 0, 0, 1) : sprite(P.pers, f.leva ? 'dor' : 'idle', P.t / 14, 0, 0, 1); g.restore(); if (f.leva) bolha(P); }]);
   if (f.dela) l.push([f.dela.y, () => desenhaAurora(f.dela)]);
-  J.turma.forEach((h, i) => l.push([h.y, () => { const x = h.x - J.cam; elipse(x, h.y, 13, 3, 'rgba(12,8,20,.5)'); festa ? sprite('festa_' + h.pers, 'loop', (J.t + i * 9) / 5, x, h.y, 1) : sprite(h.pers, h.corre ? 'run' : 'idle', h.corre ? h.anda : (J.t + i * 9) / 14, x, h.y, 1); }]));
+  J.turma.forEach((h, i) => l.push([h.y, () => { const x = h.x - J.cam; elipse(x, h.y, 13, 3, 'rgba(12,8,20,.5)'); festa ? sprite(...alegre(h.pers, (J.t + i * 9) / 5), x, h.y, 1) : sprite(h.pers, h.corre ? 'run' : 'idle', h.corre ? h.anda : (J.t + i * 9) / 14, x, h.y, 1); }]));
   l.sort((a, b) => a[0] - b[0]); for (const [, q] of l) q(); for (const a of J.aneis) desenhaAnel(a); for (const p of J.part) desenhaParticula(p);
 }
-const TEXTO_FINAL = [
+const textoFinal = () => [
   ['EM 2064, UM CÓDIGO CORROMPIDO', 'TENTOU APAGAR MANAUS.'],
-  ['ELE TINHA UM EXÉRCITO DE MÁQUINAS.', 'MANAUS TINHA CINCO DESENVOLVEDORES E UM QA.'],
+  ['ELE TINHA UM EXÉRCITO DE MÁQUINAS.', 'MANAUS TINHA ' + NUMERO[5 + cativosNaTurma().length] + ' DESENVOLVEDORES E UM QA.'],
   ['LINHA POR LINHA, GOLPE POR GOLPE,', 'ELES QUEBRARAM O CÓDIGO.'],
-  ['PH, GABRIEL, CARSIO, BRENO, DINO E GUSTAVO:', 'OS QUEBRADORES DE CÓDIGOS.'],
+  cativosNaTurma().length ? [TURMA.map(h => PERS[h].nome).join(', ') + (cativosNaTurma().length > 1 ? ',' : ''), (cativosNaTurma().length > 1 ? '' : 'E ') + listaNomes(cativosNaTurma()) + '.'] : ['PH, GABRIEL, CARSIO, BRENO, DINO E GUSTAVO:', 'OS QUEBRADORES DE CÓDIGOS.'],
   ['E SE UM DIA O CÓDIGO VOLTAR...', 'ELES JÁ SABEM ONDE FICA O ERRO.'],
 ];
-const VISTA = [['costas_breno', 88], ['costas_gabriel', 128], ['costas_ph', 172], ['costas_cassio', 214], ['costas_dino', 256], ['costas_gustavo', 298]];
+const FILA = ['valcinei', 'marcelo', 'breno', 'gabriel', 'ph', 'cassio', 'dino', 'gustavo', 'carlao', 'matheus'];
+function vista() { const l = FILA.filter(naTurma), p = l.length > 8 ? 35 : 42; return l.map((h, i) => ['costas_' + h, 192 + (i - (l.length - 1) / 2) * p]); }
 function desenhaSol(t) {
   telaInteira('f7_fundo'); const nasce = lim(t / 240, 0, 1);
   for (let i = 0; i < 26; i++) { const y = 126 + i * 29 % 50, w = 34 - (y - 126) * .3; if ((J.t + i * 37) % 70 < 26) ret(192 - w + i * 53 % (w * 2), y, 7, 1, '#fff'); }
   for (let i = 0; i < 5; i++) { const x = (J.t * .22 + i * 17 + (i % 2) * 9) % 460 - 40, y = 48 + Math.abs(i - 2) * 5 + Math.sin(J.t * .02 + i) * 2, b = (J.t + i * 7) % 24 < 12 ? 1 : -1; ret(x - 3, y - b, 3, 1, '#3c3258'); ret(x, y, 1, 1, '#3c3258'); ret(x + 1, y - b, 3, 1, '#3c3258'); }
   const by = 40 + Math.sin(J.t * .03) * 2, br = 3 + Math.sin(J.t * .12); aura(330, by, 16); ret(330 - br * 2, by, br * 4 + 1, 1, '#fff'); ret(330, by - br * 2, 1, br * 4 + 1, '#fff'); ret(329, by - 1, 3, 3, '#fff');      // a Aurora virou uma estrela
   if (nasce < 1) { g.globalAlpha = (1 - nasce) * .62; ret(0, 0, VW, VH, '#241a4a'); g.globalAlpha = 1; }
-  VISTA.forEach(([n, x], i) => { g.globalAlpha = .4; elipse(x, 205, 15, 3, '#1c1024'); g.globalAlpha = 1; sprite(n, 'idle', (J.t + i * 22) / 46, x, 204); });
+  vista().forEach(([n, x], i) => { g.globalAlpha = .4; elipse(x, 205, 15, 3, '#1c1024'); g.globalAlpha = 1; sprite(n, 'idle', (J.t + i * 22) / 46, x, 204); });
   const frase = (s, y, a, b, c = '#fff', k = 1) => { const q = lim(Math.min((t - a) / 40, (b - t) / 40), 0, 1); if (q > 0) { g.globalAlpha = q; centro(s, y + 1, '#1c1024', k); centro(s, y, c, k); g.globalAlpha = 1; } };
-  TEXTO_FINAL.forEach(([a, b], i) => { const de = 60 + i * 210, q = lim(Math.min((t - de) / 40, (de + 200 - t) / 40), 0, 1); if (q > 0) { g.globalAlpha = q * .72; ret(48, 6, VW - 96, 30, '#1a1230'); g.globalAlpha = q; ret(48, 6, VW - 96, 1, '#ffd65a'); ret(48, 35, VW - 96, 1, '#ffd65a'); g.globalAlpha = 1; } frase(a, 12, de, de + 200); frase(b, 24, de + 30, de + 200, '#ffd65a'); });
-  const fim = 60 + TEXTO_FINAL.length * 210 + 10; frase('FIM', 8, fim, 9999, '#ffd65a', 3); frase('OBRIGADO POR JOGAR!', 36, fim + 40, PLACAR_T);
+  const TF = textoFinal(); TF.forEach(([a, b], i) => { const de = 60 + i * 210, q = lim(Math.min((t - de) / 40, (de + 200 - t) / 40), 0, 1); if (q > 0) { g.globalAlpha = q * .72; ret(48, 6, VW - 96, 30, '#1a1230'); g.globalAlpha = q; ret(48, 6, VW - 96, 1, '#ffd65a'); ret(48, 35, VW - 96, 1, '#ffd65a'); g.globalAlpha = 1; } frase(a, 12, de, de + 200); frase(b, 24, de + 30, de + 200, '#ffd65a'); });
+  const fim = 60 + TF.length * 210 + 10; frase('FIM', 8, fim, 9999, '#ffd65a', 3); frase('OBRIGADO POR JOGAR!', 36, fim + 40, PLACAR_T);
 }
 function rostoDaFala(quem) {
   if (quem === 'luz') { for (const [r, c] of [[17, '#c87a1e'], [13, '#ffc83c'], [9, '#fff2b0'], [5, '#fff']]) elipse(30, 26, r + (J.t % 20 < 10 ? 1 : 0), r, c); return; }

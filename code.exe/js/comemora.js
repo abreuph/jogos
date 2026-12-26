@@ -1,9 +1,9 @@
 // A comemoracao de cada heroi quando o chefe cai. PH: gol com joelhinho. Gabriel: capacete e APROVADO. Carsio: gira o Mac. Breno: os agentes jogam ele para o alto. Dino: dancinha e selfie. Gustavo: rompe a fita de chegada e sobe no podio.
 // Os desenhos estao nas folhas festa_<heroi> (ferramentas/comemora.py); aqui ficam o tempo, o caminho, os objetos soltos e os textos.
 'use strict';
-const FESTA_T = 235, COR_FESTA = { ph: ['#ff2a1a', '#fff', '#3a2a30'], gabriel: ['#ff8c1a', '#fff', '#5ab4ff'], cassio: ['#8cffa8', '#fff', '#46ecff'], breno: ['#5ae0b0', '#ffb03c', '#46b8ff'], dino: ['#a970ff', '#ff5aa8', '#ffd65a'], gustavo: ['#38b0ff', '#e8ff5a', '#fff'] };
+const FESTA_T = 235, COR_FESTA = { ph: ['#ff2a1a', '#fff', '#3a2a30'], gabriel: ['#ff8c1a', '#fff', '#5ab4ff'], cassio: ['#8cffa8', '#fff', '#46ecff'], breno: ['#5ae0b0', '#ffb03c', '#46b8ff'], dino: ['#a970ff', '#ff5aa8', '#ffd65a'], gustavo: ['#38b0ff', '#e8ff5a', '#fff'], marcelo: ['#a84ac8', '#fff', '#ff8a3c'], matheus: ['#ff304a', '#ff8ab0', '#fff'], carlao: ['#2ae8ff', '#ff4ad8', '#8cff5a'], valcinei: ['#fff', '#1a1420', '#c8c0d8'] };
 function comecaFesta(P, onde = null, linha = 186) {
-  muda(P, 'vitoria'); Object.assign(P, { z: 0, vx: 0, inv: 0, dir: 1, mov: null, ags: [], bando: [], festa: { n: 0, corre: 0, linha, meio: (onde ?? lim(J.cam + 192, J.cam + 90, J.cam + 294)) - (P.pers === 'ph' ? 62 : 0), q: ['festa_' + P.pers, 'loop', 0], obj: [] } });
+  muda(P, 'vitoria'); Object.assign(P, { z: 0, vx: 0, inv: 0, dir: 1, mov: null, ags: [], bando: [], festa: { n: 0, corre: 0, linha, meio: (onde ?? lim(J.cam + 192, J.cam + 90, J.cam + 294)) - (P.pers === 'ph' ? 62 : 0), q: NOVOS[P.pers] ? [P.pers, 'vitoria', 0] : ['festa_' + P.pers, 'loop', 0], obj: [] } });
 }
 function atualizaFesta(P) {
   const f = P.festa; if (!f) return; P.t++;
@@ -59,6 +59,25 @@ const FESTAS = {
     const k = lim((n - 40) / 16, 0, 1); f.obj = [['triatlo', 'podio', 0, 0, -34 * (1 - k), 1, 0]]; if (n === 40) Som.toca('rola'); if (n === 56) { Som.toca('pulo'); treme(3, 2); po(P, 8); }
     if (n < 58) { f.q = ['festa_gustavo', 'loop', 0]; P.z = 0; return; } const s = lim((n - 58) / 16, 0, 1); P.z = PODIO_Z * s + Math.sin(s * 3.14) * 16; if (s < 1) { f.q = ['gustavo', 'pulo', 0]; return; }
     if (n === 74) Som.toca('soco'); if (n < 88) f.q = ['gustavo', 'ergue', 0]; else if (n < 156) { f.q = ['gustavo', 'medalha', 0]; if (n === 92) { Som.toca('metal'); Som.toca('item'); } if (n % 14 === 0) solta(3, P.x + 8, P.y + 1, P.z + 40, ['#fff', '#ffd65a'], 1.4, 1); } else f.q = ['festa_gustavo', 'loop', (n - 156) / 5];
+  },
+  marcelo(P, f, n) {      // mexe a panela, prova e serve o prato do dia
+    if (n < 96) { f.q = ['marcelo', 'caldo', n / 9]; if (n % 18 === 1) Som.toca('borbulha'); if (n % 5 === 0) J.part.push({ x: P.x - P.dir * 16 + rnd(-8, 8), y: P.y + 1, z: 26, vx: rnd(-.2, .2), vy: 0, vz: rnd(.5, 1), g: 0, c: sorteia(['#fff', '#d8e8f0', '#ffd65a']), t: 26, tam: 2 }); return; }
+    if (n < 138) { f.q = ['marcelo', 'prova', 0]; if (n === 100) flutua('HUMMM...', P.x, P.y, 82, '#fff', 34); return; }
+    if (n === 138) { Som.toca('sino'); Som.toca('poder'); J.clarao = 6; flutua('PRATO DO DIA: CARÁ ROXO!', P.x, P.y, 104, '#d88af0', 90); solta(20, P.x + 8, P.y + 1, 76, ['#ffd65a', '#fff', '#ff8a3c'], 3, 2); }
+    f.q = ['marcelo', 'serve', n / 14]; if (n % 9 === 0) solta(1, P.x + P.dir * 22 + rnd(-8, 8), P.y + 1, 62, ['#fff', '#ffd65a'], 1, 1);
+  },
+  matheus(P, f, n) {      // um tango, um beijo para o publico e uma chuva de petalas
+    if (n < 84) { const k = n / 7 | 0; f.q = ['matheus', 'tango', k, k >> 1 & 1 ? -1 : 1]; if (n % 21 === 1) Som.toca('notifica'); if (n % 4 === 0) petalas(1, P.x + rnd(-16, 16), P.y, rnd(20, 60), 1.4); return; }
+    if (n < 130) { f.q = ['matheus', 'beijo', n < 96 ? 0 : 1]; if (n === 98) { Som.toca('beijo'); flutua('PARA VOCÊ, MANAUS!', P.x, P.y, 94, '#ff8ab0', 80); } if (n > 98 && n % 4 === 0) voaCoracao(P.x + P.dir * 14, P.y + 1, 50, P.dir * rnd(.4, 1.6)); return; }
+    f.q = ['matheus', 'fala', 0]; if (n === 130) { Som.toca('like'); petalas(30, P.x, P.y, 60, 4.4); } if (n % 7 === 0) petalas(1, P.x + rnd(-60, 60), P.y, 110, .6); if (n % 26 === 0) voaCoracao(P.x + rnd(-20, 20), P.y + 1, 70);
+  },
+  carlao(P, f, n) {      // a cabine sobe do chao e a rua vira pista
+    const k = lim(n / 22, 0, 1); f.q = n < 22 ? ['carlao', 'ergue', 0] : n < 120 ? ['carlao', 'toca', n / 14] : ['carlao', 'maos', n / 14]; P.z = 14 * k; f.obj = [['tralha', 'cabine', 0, 0, -50 * (1 - k), 1, 2], ['tralha', 'som', 0, -76, -70 * (1 - k) + (n % 28 < 5 ? 2 : 0), 1, 1], ['tralha', 'som', 0, 76, -70 * (1 - k) + (n % 28 < 5 ? 2 : 0), -1, 1]]; f.tapa = 1;
+    if (n === 1) Som.toca('tremor'); if (n > 22 && n < 420) { if (n % 28 === 0) { Som.toca('surdo'); J.aneis.push({ x: P.x, y: P.y, z: 0, r: 20, v: 5, t: 14, c: COR_NEON[n / 28 % 3 | 0], chao: true }); } if (n % 28 === 14) Som.toca('caixa'); } if (n === 120) { Som.toca('grave'); J.clarao = 8; treme(6, 2); flutua('MÃO PRO ALTO, MANAUS!', P.x, P.y, 112, '#2ae8ff', 90); }
+  },
+  valcinei(P, f, n) {      // levanta a taca no meio da torcida
+    const k = lim(n / 44, 0, 1); [-96, -70, -44, 44, 70, 96].forEach((l, i) => { const s = Math.sign(l), x = l + s * (1 - k) * 170, pula = k < 1 ? 0 : Math.abs(Math.sin(n * .14 + i)) * 9; f.obj.push(['torcida', FAS[i % 4] + (k < 1 ? '_corre' : '_festa'), 0, x, pula, -s, i % 2 ? 2 : -3]); if (i === 1 || i === 4) f.obj.push(['tralha', 'bandeira', 0, x - s * 5, pula + 12, -s, -4]); });
+    if (n === 1) Som.toca('torcida'); if (n < 50) { f.q = ['valcinei', 'estica', 0]; return; } if (n === 50) { Som.toca('grito'); Som.toca('torcida'); J.clarao = 8; treme(5, 2); flutua('É CAMPEÃO!', P.x, P.y, 104, '#ffd65a', 100); solta(26, P.x, P.y + 1, 70, ['#ffd65a', '#fff'], 4, 2); } f.q = ['valcinei', 'campeao', n / 12]; if (n % 84 === 0 && n < 400) Som.toca('torcida');
   },
 };
 const PODIO_Z = 24;

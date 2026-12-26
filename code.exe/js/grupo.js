@@ -2,18 +2,17 @@
 // O jogo inteiro pergunta por J.ph, "o heroi da vez": aqui cada jogador ocupa essa vaga na sua hora, com os botoes dele. Com um jogador so, nada disso entra em acao.
 'use strict';
 const COR_VAGA = ['#ffd65a', '#46ecff', '#ff8ac0', '#8cf082'], CAMPOS = ['teclado', 'pad', 'buf', 'toque', 'duplo'];
-const novoCtl = () => Object.assign(Object.create(Entrada), { teclado: {}, pad: {}, buf: {}, toque: {}, duplo: 0 });
+const novoCtl = () => Object.assign(Object.create(Entrada), { teclado: {}, pad: {}, buf: {}, toque: {}, duplo: 0, foto: null });
 const DISP = { t1: novoCtl(), t2: novoCtl(), p0: novoCtl(), p1: novoCtl(), p2: novoCtl(), p3: novoCtl() };
 const TECLAS_GRUPO = {
   t1: { KeyA: 'esq', KeyD: 'dir', KeyW: 'cima', KeyS: 'baixo', KeyJ: 'soco', KeyK: 'chute', KeyL: 'crocs', KeyI: 'laser', KeyU: 'especial', Space: 'pulo', KeyH: 'pulo', ShiftLeft: 'corre' },
-  t2: { ArrowLeft: 'esq', ArrowRight: 'dir', ArrowUp: 'cima', ArrowDown: 'baixo', Numpad1: 'soco', Numpad2: 'chute', Numpad3: 'crocs', Numpad4: 'laser', Numpad5: 'especial', Numpad0: 'pulo', Comma: 'soco', Period: 'chute', Slash: 'crocs', Semicolon: 'laser', Quote: 'especial', ShiftRight: 'pulo' } };
-const AJUDA = { t1: ['WASD: ANDAR', 'J K: GOLPES', 'L: ARMA', 'I: ESPECIAL', 'U: FÚRIA', 'ESPAÇO: PULO'], t2: ['SETAS: ANDAR', '1 2: GOLPES', '3: ARMA', '4: ESPECIAL', '5: FÚRIA', '0: PULO'], p: ['X B: GOLPES', 'Y: ARMA', 'RB: ESPECIAL', 'LB: FÚRIA', 'RT: CORRER', 'A: PULO'] };
-const ajudaDe = d => AJUDA[d] || AJUDA.p, nomeDisp = d => d === 't1' ? 'TECLADO 1' : d === 't2' ? 'TECLADO 2' : 'CONTROLE ' + (+d[1] + 1);
+  t2: { ArrowLeft: 'esq', ArrowRight: 'dir', ArrowUp: 'cima', ArrowDown: 'baixo', Numpad1: 'soco', Numpad2: 'chute', Numpad3: 'crocs', Numpad4: 'laser', Numpad5: 'especial', Numpad0: 'pulo', Digit1: 'soco', Digit2: 'chute', Digit3: 'crocs', Digit4: 'laser', Digit5: 'especial', Digit6: 'corre', Numpad6: 'corre', Digit0: 'pulo', Comma: 'soco', Period: 'chute', Slash: 'crocs', Semicolon: 'laser', Quote: 'especial', ShiftRight: 'pulo' } };
+const nomeDisp = d => d === 't1' ? 'TECLADO 1' : d === 't2' ? 'TECLADO 2' : 'CONTROLE ' + (+d[1] + 1);
 const usaGrupo = () => J.cena === 'sala' || !!J.mesa;
-addEventListener('keydown', e => { for (const d of ['t1', 't2']) { const a = TECLAS_GRUPO[d][e.code]; if (!a || !usaGrupo()) continue; e.preventDefault(); if (!e.repeat) { DISP[d].teclado[a] = true; DISP[d].aperta(a); } } });
-addEventListener('keyup', e => { for (const d of ['t1', 't2']) { const a = TECLAS_GRUPO[d][e.code]; if (a) DISP[d].teclado[a] = false; } });
+addEventListener('keydown', e => { for (const d of ['t1', 't2']) { const a = MAPAS[d][e.code]; if (!a || !usaGrupo()) continue; e.preventDefault(); if (!e.repeat) { DISP[d].teclado[a] = true; DISP[d].aperta(a); } } });
+addEventListener('keyup', e => { for (const d of ['t1', 't2']) { const a = MAPAS[d][e.code]; if (a) DISP[d].teclado[a] = false; } });
 addEventListener('blur', () => { for (const d in DISP) { DISP[d].teclado = {}; DISP[d].pad = {}; } });
-function lePads() { const l = controles(); for (let k = 0; k < 4; k++) { const c = DISP['p' + k], novo = botoes(l.find(p => p.index === k)); for (const a in novo) if (!c.pad[a]) c.aperta(a); c.pad = novo; } }
+function lePads() { const l = fotoPads(); for (let k = 0; k < 4; k++) { const c = DISP['p' + k], p = l.find(p => p.index === k), m = mapaPad(k), novo = botoes(p, m), antes = botoes(c.foto, m); for (const a in novo) if (!antes[a]) c.aperta(a); c.pad = novo; c.foto = p; } }
 const limpaGrupo = () => { for (const d in DISP) DISP[d].limpa(); };
 const gastaGrupo = () => { for (const d in DISP) DISP[d].gasta(); };
 
@@ -36,11 +35,11 @@ function alvoDe(e) {      // cada robo escolhe o heroi mais perto e fica com ele
   if (!l.includes(e.quem) || (e.trocaAlvo <= 0 && !e.vez && ['anda', 'chega', 'ajoelha'].includes(e.est))) { e.quem = perto(l, e); e.trocaAlvo = rnd(50, 110); } return e.quem;
 }
 const DONO_TIRO = { sola: 'ph', gol: 'ph', ciranda: 'ph', boliche: 'gabriel', pendrive: 'cassio', bug: 'cassio', parede: 'cassio', clone: 'cassio', energia: 'cassio', sentinela: 'breno', mega: 'breno' };
-const alvoDoTiro = p => { const h = DONO_TIRO[p.tipo] || (PROJ_DINO.includes(p.tipo) ? 'dino' : PROJ_GUSTAVO.includes(p.tipo) ? 'gustavo' : null); if (h) return donoDe(h); const l = emPe().filter(P => P.hp > 0); return l.length ? perto(l, p) : lider(); };
+const alvoDoTiro = p => { const h = DONO_TIRO[p.tipo] || (PROJ_DINO.includes(p.tipo) ? 'dino' : PROJ_GUSTAVO.includes(p.tipo) ? 'gustavo' : donoNovo(p.tipo)); if (h) return donoDe(h); const l = emPe().filter(P => P.hp > 0); return l.length ? perto(l, p) : lider(); };
 // mais gente, mais robos e mais vida neles
 const extras = () => emGrupo() ? J.grupo.length - 1 : 0;
 const vidaGrupo = chefe => 1 + extras() * (chefe ? .7 : .35);
-const engrossa = l => { const a = l.map(t => t.replace('^', '')), n = Math.ceil(extras() / 2); return [...l, ...Array.from({ length: n }, (_, i) => a[i % a.length])]; };
+const engrossa = l => { const a = l.map(t => t.replace('^', '')), n = Math.ceil(extras() / 2) + difAtual().extra; return [...l, ...Array.from({ length: n }, (_, i) => a[i % a.length])]; };
 
 function passoGrupo() {
   for (const P of J.grupo) { if (P.est === 'fora') continue; const tr = travador(); if (tr && tr !== P) continue; como(P, atualizaPH); if (J.cena !== 'jogo') return; }
@@ -62,27 +61,28 @@ const pulaFesta = n => { for (const P of time()) if (P.festa) { P.festa.chegou =
 
 // ---------- placar de cada um
 function painelGrupo() {
-  const n = J.grupo.length, w = 92, passo = n > 3 ? 95 : n > 2 ? 110 : 130, x0 = n > 3 ? 4 : 5;
+  const n = J.grupo.length + J.entrando.length, w = 92, passo = n > 3 ? 95 : n > 2 ? 110 : 130, x0 = n > 3 ? 4 : 5;
   J.grupo.forEach((P, i) => com(P, () => {
     const x = x0 + i * passo, c = COR_VAGA[i], f = ficha(), fora = P.est === 'fora', rf = SPRITES[P.pers].anims.rosto ? P.pers : 'obj'; if (fora) g.globalAlpha = .45;
     ret(x, 4, 22, 24, c); ret(x + 1, 5, 20, 22, '#3a2450'); quadro(rf, SPRITES[rf].anims[f.rosto][0], x + 1, 7, false, 20, 19);
     texto(f.nome, x + 25, 4, '#fff'); texto('x' + P.vidas, x + 28 + larg(f.nome), 4, '#ffd65a');
-    barra(x + 26, 13, w - 29, 5, P.hp / P.hpMax, P.hp > 30 || J.t % 16 < 8 ? '#ffd23c' : '#ff5a3c'); barra(x + 26, 21, 44, 3, P.en / 100, P.en >= custoLaser() ? '#46ecff' : '#3a6a8a', '#1c2a48');
+    barra(x + 26, 13, w - 29, 5, P.hp / P.hpMax, P.hp > 30 || J.t % 16 < 8 ? '#ffd23c' : '#ff5a3c'); barraEspecial(P, x + 26, 22, 44, 5);
     for (let k = 0; k < P.arma; k++) { ret(x + 75 + k * 7, 20, 5, 5, '#140c16'); ret(x + 76 + k * 7, 21, 3, 3, k < P.crocs ? f.cor : '#4a3a5a'); }
     g.globalAlpha = 1; if (fora) texto('CAIU', x + 34, 13, '#ff8a7a'); if (P.pers === 'dino' && P.est !== 'live' && !fora) { g.save(); g.translate(x - 58, -8); hudDino(P); g.restore(); }
     if (P.pers === 'gustavo' && P.est !== 'ciclone' && !fora) { g.save(); g.translate(x - 58, -8); hudGustavo(P); g.restore(); }
+    if (NOVOS[P.pers] && !EM_ESPECIAL.includes(P.est) && !fora) { g.save(); g.translate(x - 58, -8); novo(P).hud(P); g.restore(); }
   }));
-  const s = String(J.placar).padStart(6, '0'); if (n < 4) texto(s, VW - 6 - larg(s), 5, '#fff'); else texto(s, VW - 6 - larg(s), 33, '#fff');
+  desenhaFila(x0, passo, w); avisaVagas(n); const s = String(J.placar).padStart(6, '0'); if (n < 4) texto(s, VW - 6 - larg(s), 5, '#fff'); else texto(s, VW - 6 - larg(s), 33, '#fff');
 }
 function marcaJogador(P) {      // 1P, 2P... em cima da cabeca
   if (!emGrupo() || J.cena !== 'jogo' || travado() || P.est === 'puxado') return; const i = J.grupo.indexOf(P), x = Math.round(P.x - J.cam), y = Math.round(P.y - P.z - 76); texto(i + 1 + 'P', x - 5, y, COR_VAGA[i]); for (let k = 0; k < 3; k++) ret(x - 2 + k, y + 9 + k, 5 - k * 2, 1, COR_VAGA[i]);
 }
 
 // ---------- sala: cada um entra com o seu teclado ou controle e escolhe um heroi
-function vaiSala() { const antes = J.mesa; limpaPartida(); J.cena = 'sala'; J.t = 0; Menu.pilha = []; limpaGrupo(); Entrada.limpa(); J.sala = { vagas: antes ? antes.map(m => ({ d: m.d, i: HEROIS.indexOf(m.pers), ok: false })) : [], fase: J.inicio || 0 }; J.mesa = null; }
+function vaiSala() { const antes = J.mesa; limpaPartida(); J.cena = 'sala'; J.t = 0; Menu.pilha = []; limpaGrupo(); Entrada.limpa(); J.sala = { vagas: antes ? antes.map(m => ({ d: m.d === 't0' ? 't1' : m.d, i: HEROIS.indexOf(m.pers), ok: false })) : [], fase: J.inicio || 0 }; J.mesa = null; }
 function passoSala() {
   const S = J.sala; if (Entrada.quer('pausa')) return vaiTitulo();
-  const livre = (i, v) => !S.vagas.some(o => o !== v && o.i === i), anda = (v, s) => { do v.i = (v.i + s + HEROIS.length) % HEROIS.length; while (!livre(v.i, v)); };
+  const livre = (i, v) => liberado(HEROIS[i]) && !S.vagas.some(o => o !== v && o.i === i), anda = (v, s) => { do v.i = (v.i + s + HEROIS.length) % HEROIS.length; while (!livre(v.i, v)); };
   const pronto = () => S.vagas.length > 1 && S.vagas.every(v => v.ok); let vai = Entrada.quer('start');
   for (const d in DISP) {
     const c = DISP[d], v = S.vagas.find(o => o.d === d), conf = c.quer('soco') || c.quer('pulo') || c.quer('start');
@@ -98,10 +98,10 @@ function desenhaEspera() {
   for (let i = 0; i < 4; i++) {
     const v = S.vagas[i], x = 5 + i * 94, L = 92, c = COR_VAGA[i]; ret(x, 25, L, 152, v ? c : '#5a4c68'); ret(x + 1, 26, L - 2, 150, v ? '#2a1a3c' : '#1a1226'); const meio = (t, y, cor, k = 1) => texto(t, x + (L - larg(t, k)) / 2, y, cor, k);
     meio('JOGADOR ' + (i + 1), 30, v ? c : '#8a7a98');
-    if (!v) { if (i === S.vagas.length && J.t % 50 < 36) { meio('APERTE', 70, '#fff'); meio('PARA ENTRAR', 81, '#fff'); } const u = d => S.vagas.some(o => o.d === d); meio(u('t1') ? '' : 'J (TECLADO 1)', 104, '#c8b8d0'); meio(u('t2') ? '' : '1 (TECLADO 2)', 116, '#c8b8d0'); meio('A (CONTROLE)', 128, '#c8b8d0'); continue; }
+    if (!v) { if (i === S.vagas.length && J.t % 50 < 36) { meio('APERTE', 70, '#fff'); meio('PARA ENTRAR', 81, '#fff'); } const u = d => S.vagas.some(o => o.d === d); meio(u('t1') ? '' : teclaDe('t1', 'soco', true) + ' (TECLADO 1)', 104, '#c8b8d0'); meio(u('t2') ? '' : teclaDe('t2', 'soco', true) + ' (TECLADO 2)', 116, '#c8b8d0'); meio('A (CONTROLE)', 128, '#c8b8d0'); continue; }
     const h = HEROIS[v.i], f = PERS[h], s = SPRITES[h], a = v.ok ? 'vitoria' : 'idle', q = s.anims[a][Math.floor(J.t / 12) % s.anims[a].length]; meio(nomeDisp(v.d), 40, '#c8b8d0');
     g.save(); g.beginPath(); g.rect(x + 1, 48, L - 2, 65); g.clip(); g.translate(x + L / 2 - 2, 111); elipse(0, 0, 14, 2, 'rgba(12,8,20,.6)'); quadro(h, q, -s.ox, -s.oy); g.restore(); if (!v.ok) { const b = J.t % 30 < 15 ? 0 : 1; texto('<', x + 5 - b, 84, c); texto('>', x + L - 10 + b, 84, c); }
-    ret(x + 1, 114, L - 2, 11, v.ok ? '#1e6a3c' : '#4a2e60'); meio(v.ok ? 'PRONTO!' : f.nome, 116, v.ok ? '#fff' : f.cor); ajudaDe(v.d).forEach((t, k) => texto(t, x + 6, 128 + k * 8, '#c8b8d0', 1, null));
+    ret(x + 1, 114, L - 2, 11, v.ok ? '#1e6a3c' : '#4a2e60'); meio(v.ok ? 'PRONTO!' : f.nome, 116, v.ok ? '#fff' : f.cor); ajudaDe(v.d, i).forEach((t, k) => texto(t, x + 6, 128 + k * 8, '#c8b8d0', 1, null));
   }
   const n = S.vagas.length, todos = n > 1 && S.vagas.every(v => v.ok); centro('FASE ' + (S.fase + 1) + ': ' + FASES[S.fase].nome, 181, FASES[S.fase].cor);
   centro(todos ? 'ENTER OU SOCO: COMEÇAR · CIMA E BAIXO: MUDAR A FASE' : n < 2 ? 'PRECISA DE 2 A 4 JOGADORES' : 'ESPERANDO TODOS FICAREM PRONTOS', 192, todos && J.t % 40 < 28 ? '#ffd65a' : '#fff');

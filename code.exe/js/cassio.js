@@ -40,7 +40,7 @@ function projCassio(p, P) {
     p.x += p.dir * (p.grande ? 4.6 : 5.4); const m = alvos().filter(o => (o.x - p.x) * p.dir > 0 && Math.abs(o.y - p.y) < 26).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0]; if (m) { p.y += lim(m.y - p.y, -.7, .7); p.z += lim(m.z + Math.min(36, m.alt * .6) - p.z, -1, 1); }
     J.part.push({ x: p.x - p.dir * p.r + rnd(-2, 2), y: p.y - .2, z: p.z + rnd(-p.r, p.r) * .6, vx: -p.dir * rnd(.2, 1), vy: 0, vz: 0, g: 0, c: sorteia(['#78e2ff', '#fff', '#2a6aff']), t: 11, tam: p.grande ? 3 : 2 });
     for (const e of alvos()) if (!p.fim && !p.bateu.has(e) && toca(p, e, p.r + 4, 12, 26)) {
-      p.bateu.add(e); fere(e, { dano: danoMao(p.grande ? 19 : 11), emp: p.grande ? 3 : 1.4, sobe: p.grande ? 4 : 0, cai: p.grande, dir: p.dir, atordoa: 34, peso: p.grande ? 38 : 18, forte: p.grande, energia: .5 }, e.x - p.dir * e.larg * .4, p.z);
+      p.bateu.add(e); fere(e, { dano: danoMao(p.grande ? 19 : 11), emp: p.grande ? 3 : 1.4, sobe: p.grande ? 4 : 0, cai: p.grande, dir: p.dir, atordoa: 34, peso: p.grande ? 38 : 18, forte: p.grande }, e.x - p.dir * e.larg * .4, p.z);
       solta(12, p.x, p.y, p.z, ['#78e2ff', '#fff', '#2a6aff'], 3, 3); J.aneis.push({ x: p.x, y: p.y, z: p.z, r: 5, v: 3.4, t: 10, c: '#78e2ff' }); if (!p.grande) p.fim = true;      // a grande atravessa todos
     }
     if (quebraEm(p.x, p.y, p.r, 12) && !p.grande) p.fim = true;
@@ -53,14 +53,14 @@ function projCassio(p, P) {
     if (p.z > 0) { p.vz -= GRAV; p.z = Math.max(0, p.z + p.vz); return; }
     const e = alvos().filter(o => o.z < 40).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
     if (e) { const dx = e.x - p.x, dy = e.y - p.y; p.dir = Math.sign(dx) || 1; if (Math.abs(dx) > 4) p.x += p.dir * 1.3; if (Math.abs(dy) > 2) p.y += Math.sign(dy) * .8; if (Math.abs(dx) < 14 + e.larg && Math.abs(dy) < 11 + (e.prof || 0)) p.t = 999; }
-    if (p.t > 320) { p.fim = true; explosao(p.x, p.y, 8, .8); for (const o of alvos()) if (Math.abs(o.x - p.x) < 34 + o.larg && Math.abs(o.y - p.y) < 20 + (o.prof || 0) && o.z < 40) fere(o, { dano: danoMao(16), emp: 2, sobe: 3.4, cai: true, dir: Math.sign(o.x - p.x) || 1, peso: 34, forte: true, energia: .6 }, o.x, 14); quebraEm(p.x, p.y, 26, 18); }
+    if (p.t > 320) { p.fim = true; explosao(p.x, p.y, 8, .8); for (const o of alvos()) if (Math.abs(o.x - p.x) < 34 + o.larg && Math.abs(o.y - p.y) < 20 + (o.prof || 0) && o.z < 40) fere(o, { dano: danoMao(16), emp: 2, sobe: 3.4, cai: true, dir: Math.sign(o.x - p.x) || 1, peso: 34, forte: true }, o.x, 14); quebraEm(p.x, p.y, 26, 18); }
   } else if (p.tipo === 'parede') {
     if (p.t > p.dura) p.fim = true;
     for (const s of J.proj) if (['bala', 'plasma', 'pena', 'tirinho', 'bico', 'bolha', 'flecha', 'teia', 'sonico'].includes(s.tipo) && Math.abs(s.x - p.x) < 9 && Math.abs(s.y - p.y) < 34) { s.fim = true; solta(8, s.x, s.y, s.z, VERDE, 2.4, 3); Som.toca('metal'); flutua('BLOQUEADO', s.x, s.y, s.z + 12, '#78ff96', 30); }
-    for (const e of alvos()) if ((p.ultimo.get(e) || 0) < p.t && Math.abs(e.x - p.x) < 9 + e.larg && Math.abs(e.y - p.y) < 30 + (e.prof || 0) && e.z < 44) { p.ultimo.set(e, p.t + 45); fere(e, { dano: danoMao(8), emp: 3.4, sobe: 2.4, cai: true, dir: Math.sign(e.x - p.x) || p.dir, peso: 36, energia: .4 }, e.x, 28); solta(8, p.x, e.y, 28, VERDE, 2.4, 3); }
+    for (const e of alvos()) if ((p.ultimo.get(e) || 0) < p.t && Math.abs(e.x - p.x) < 9 + e.larg && Math.abs(e.y - p.y) < 30 + (e.prof || 0) && e.z < 44) { p.ultimo.set(e, p.t + 45); fere(e, { dano: danoMao(8), emp: 3.4, sobe: 2.4, cai: true, dir: Math.sign(e.x - p.x) || p.dir, peso: 36 }, e.x, 28); solta(8, p.x, e.y, 28, VERDE, 2.4, 3); }
   } else if (p.tipo === 'clone') {
     p.x += p.dir * 5; if (p.t % 5 === 0) J.part.push({ eco: ['cassio', 'run', p.t / 4], x: p.x, y: p.y - .3, z: 0, dir: p.dir, vx: 0, vy: 0, vz: 0, g: 0, t: 9 });
-    for (const e of alvos()) if (!p.bateu.has(e) && toca(p, e, 14, 9, 60)) { p.bateu.add(e); fere(e, { dano: 13, emp: 3, sobe: 3.2, cai: true, dir: p.dir, peso: 34, forte: true, energia: 0 }, e.x, 30); }
+    for (const e of alvos()) if (!p.bateu.has(e) && toca(p, e, 14, 9, 60)) { p.bateu.add(e); fere(e, { dano: 13, emp: 3, sobe: 3.2, cai: true, dir: p.dir, peso: 34, forte: true }, e.x, 30); }
     quebraEm(p.x, p.y, 10, 9); if (p.t > 130) p.fim = true;
   }
 }
@@ -94,7 +94,7 @@ function atualizaAliados() { com(donoDe('cassio'), andaAliados); }
 function andaAliados() {
   for (const e of J.aliados) {
     e.t++; e.vida--; if (e.brilha > 0) e.brilha--; const f = e.f;
-    if (e.vida <= 0) { destroi(e); const k = J.ph.pod.crocs ? 58 : 40; explosao(e.x, e.y, 20, J.ph.pod.crocs ? 1.6 : 1.1); for (const o of alvos()) if (Math.abs(o.x - e.x) < k + o.larg && Math.abs(o.y - e.y) < 26 + (o.prof || 0)) fere(o, { dano: J.ph.pod.crocs ? 34 : 22, emp: 3, sobe: 4, cai: true, dir: Math.sign(o.x - e.x) || 1, peso: 50, forte: true, energia: .5 }, o.x, 24); continue; }
+    if (e.vida <= 0) { destroi(e); const k = J.ph.pod.crocs ? 58 : 40; explosao(e.x, e.y, 20, J.ph.pod.crocs ? 1.6 : 1.1); for (const o of alvos()) if (Math.abs(o.x - e.x) < k + o.larg && Math.abs(o.y - e.y) < 26 + (o.prof || 0)) fere(o, { dano: J.ph.pod.crocs ? 34 : 22, emp: 3, sobe: 4, cai: true, dir: Math.sign(o.x - e.x) || 1, peso: 50, forte: true }, o.x, 24); continue; }
     const longe = f.voa || f.atira, m = alvos().filter(o => o.est !== 'queda' && Math.abs(o.x - J.cam - VW / 2) < VW / 2 + 20).sort((a, b) => Math.hypot(a.x - e.x, a.y - e.y) - Math.hypot(b.x - e.x, b.y - e.y))[0];
     const alc = longe ? 130 : 26 + e.larg + (m ? m.larg : 0);
     if (e.est === 'anda') {
@@ -107,7 +107,7 @@ function andaAliados() {
       if (!longe && e.t < 7) e.x += e.dir * 1.8;
       if (!e.acertou && e.t === 5) {
         e.acertou = true; const o = alvos().filter(q => (q.x - e.x) * e.dir > -12 && (q.x - e.x) * e.dir < (longe ? 190 : 38 + e.larg + q.larg) && Math.abs(q.y - e.y) < 15 + (q.prof || 0)).slice(0, longe ? 1 : 3);
-        for (const q of o) { fere(q, { dano: f.dano * 1.3 + 3, emp: 2, sobe: 2.6, cai: f.derruba || f.atira, atordoa: 26, dir: e.dir, peso: 24, forte: f.derruba, energia: .4 }, q.x, Math.min(34, q.alt * .7)); if (longe) for (let x = e.x + e.dir * 30; (q.x - x) * e.dir > 0; x += e.dir * 7) J.part.push({ x, y: e.y, z: 30, vx: 0, vy: 0, vz: 0, g: 0, c: '#78ff96', t: 7, tam: 3 }); }
+        for (const q of o) { fere(q, { dano: f.dano * 1.3 + 3, emp: 2, sobe: 2.6, cai: f.derruba || f.atira, atordoa: 26, dir: e.dir, peso: 24, forte: f.derruba }, q.x, Math.min(34, q.alt * .7)); if (longe) for (let x = e.x + e.dir * 30; (q.x - x) * e.dir > 0; x += e.dir * 7) J.part.push({ x, y: e.y, z: 30, vx: 0, vy: 0, vz: 0, g: 0, c: '#78ff96', t: 7, tam: 3 }); }
       }
       if (e.t > f.bate % 20 + 12) { muda(e, 'anda'); e.espera = 24; }
     }
@@ -124,8 +124,8 @@ function desenhaAliado(e) {
 // ---------- especial: programa no Mac e explode a tela
 function programa() {
   const P = J.ph;
-  if (P.en < custoLaser()) { flutua('SEM ENERGIA', P.x, P.y, 66, '#46ecff', 40); Som.toca('nega'); return; }
-  P.en -= custoLaser(); muda(P, 'programa'); P.lista = null; Som.toca('oculos');
+  if (!podeEspecial(P)) return;
+  gastaEspecial(P); muda(P, 'programa'); P.lista = null; Som.toca('oculos');
 }
 const digitaT = () => 84, CODIGO = ['// CARSIO.JS', 'FOR (ROBO OF CIDADE)', '  ROBO.EXPLODIR(999);'], CODIGO_N = CODIGO.join('').length;
 function estadoCassio(P) {
@@ -145,9 +145,9 @@ function estadoCassio(P) {
   if (k % 5 === 0 && k < 50) { explosao(J.cam + rnd(16, VW - 16), rnd(RUA_MIN, RUA_MAX), rnd(4, 50), rnd(.9, 1.7)); J.tremor = Math.max(J.tremor, 6); }
   if (k > 2 && k % 5 === 3) {
     const e = P.lista.find(o => o.hp > 0 && !o.chefe);
-    if (e) { fere(e, { dano: 999, emp: 1.5, sobe: 4, cai: true, dir: Math.sign(e.x - P.x) || 1, peso: 99, forte: true, energia: 0, semPausa: true }, e.x, 26); explosao(e.x, e.y, 26, 1.3); }
+    if (e) { fere(e, { dano: 999, emp: 1.5, sobe: 4, cai: true, dir: Math.sign(e.x - P.x) || 1, peso: 99, forte: true, semPausa: true }, e.x, 26); explosao(e.x, e.y, 26, 1.3); }
   }
-  if (k > 2 && k % 7 === 3) for (const c of alvos()) if (c.chefe) { fere(c, { dano: P.pod.lente ? 15 : 12, emp: 0, dir: 1, peso: 12, forte: true, energia: 0, semPausa: true }, c.x + rnd(-28, 28), rnd(30, 110)); J.part.push({ bola: rnd(8, 14), x: c.x + rnd(-30, 30), y: c.y + 1, z: rnd(20, 110), vx: 0, vy: 0, vz: .3, g: 0, t: 24, t0: 26 }); }
+  if (k > 2 && k % 7 === 3) for (const c of alvos()) if (c.chefe) { fere(c, { dano: P.pod.lente ? 15 : 12, emp: 0, dir: 1, peso: 12, forte: true, semPausa: true }, c.x + rnd(-28, 28), rnd(30, 110)); J.part.push({ bola: rnd(8, 14), x: c.x + rnd(-30, 30), y: c.y + 1, z: rnd(20, 110), vx: 0, vy: 0, vz: .3, g: 0, t: 24, t0: 26 }); }
   if (k > 2) for (const e of alvos()) if (!e.chefe && !P.lista.includes(e) && Math.abs(e.x - J.cam - VW / 2) < VW / 2) P.lista.push(e);
 }
 function quadroCassio(P) {

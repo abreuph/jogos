@@ -59,7 +59,7 @@ const FICHA = {
 };
 for (const f of Object.values(FICHA)) f.atira = !!f.longe;
 function novoInimigo(tipo, x, y) {
-  const f = FICHA[tipo];
+  const f = fichaDe(tipo);
   return { tipo, f, x, y, z: f.voa || 0, vx: 0, vz: 0, dir: -1, hp: f.hp * vidaGrupo(false), hpMax: f.hp * vidaGrupo(false), larg: f.larg, alt: f.alt, est: 'anda', t: 0, anda: rnd(0, 8), espera: rnd(30, 90), lado: Math.random() < .5 ? -1 : 1, dist: rnd(60, 110), alvoY: rnd(-24, 24), carga: 0, pulos: 0 };
 }
 const ATACANTES = 2;
@@ -73,7 +73,7 @@ function atualizaInimigo(e) {
     case 'anda': {
       e.dir = dx > 0 ? 1 : -1; e.espera--;
       const ocupados = J.inimigos.filter(o => o !== e && (o.vez || o.est === 'prepara' || o.est === 'ataca')).length;
-      if (!e.vez && e.espera <= 0 && vivo && ocupados < ATACANTES + extras()) e.vez = true;
+      if (!e.vez && e.espera <= 0 && vivo && ocupados < ATACANTES + extras() + difAtual().juntos) e.vez = true;
       if (!vivo) e.vez = false;
       let ax, ay;
       if (f.longe) { ax = P.x - Math.sign(dx || 1) * (e.vez ? f.longe : f.longe + e.dist * .4); ay = e.vez ? P.y : P.y + e.alvoY; if (e.t % 150 === 0) e.alvoY = rnd(-30, 30); }
@@ -118,7 +118,6 @@ function fere(e, d, x, z) {
   const dano = Math.round(d.dano * (e.bug > 0 ? e.chefe ? 1.15 : 1.3 : 1) * (e.foto > 0 && !e.chefe ? 1.5 : 1)); e.hp -= dano;      // robo com o bug achado pelo Gabriel apanha mais
   e.brilha = 5; J.alvo = e; J.alvoT = 150;
   J.combo++; J.comboT = 100; J.comboMax = Math.max(J.comboMax, J.combo); J.placar += dano * 5;
-  J.ph.en = Math.min(100, J.ph.en + (d.energia ?? 1.8));
   impacto(x, e.y, z, d.forte); Som.toca(d.forte ? 'forte' : 'soco'); if (J.combo % 3 === 0 || d.nome) Som.toca('metal');
   if (!d.semPausa) treme(d.forte ? 4 : 1, d.forte ? 6 : 3); else treme(1, 1);
   if (e.chefe) return fereChefe(e, d);

@@ -15,7 +15,7 @@ function laserSimples(P) {
   P.volta = [...(P.volta || []), 80].sort((a, b) => a - b); Som.toca('laser'); treme(1); const rubi = P.pod.lente, [ox] = olhoPH(P), borda = P.dir > 0 ? J.cam + VW : J.cam;
   const l = alvosNaTela().filter(e => (e.x - ox) * P.dir > -6 && Math.abs(e.y - P.y) < 13 + (e.prof || 0) && e.z < 60).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x)), acerta = rubi ? l : l.slice(0, 1), fim = !rubi && l.length ? l[0].x : borda;
   P.feixe = { t: 9, fim, z: l.length ? l[0].z + Math.min(40, l[0].alt * .6) : 46, rubi };
-  for (const e of acerta) { const z = e.z + Math.min(40, e.alt * .6); fere(e, { dano: rubi ? 16 : 11, emp: 1.2, dir: P.dir, atordoa: 22, peso: 12, energia: .5 }, e.x - P.dir * e.larg * .5, z); solta(5, e.x - P.dir * e.larg * .5, e.y + 1, z, ['#fff', '#ff5a5a'], 2, 2); }
+  for (const e of acerta) { const z = e.z + Math.min(40, e.alt * .6); fere(e, { dano: rubi ? 16 : 11, emp: 1.2, dir: P.dir, atordoa: 22, peso: 12 }, e.x - P.dir * e.larg * .5, z); solta(5, e.x - P.dir * e.larg * .5, e.y + 1, z, ['#fff', '#ff5a5a'], 2, 2); }
   if (!l.length || rubi) quebraEm(P.x + P.dir * 60, P.y, 60, 12);
 }
 function desenhaFeixe() {
@@ -27,8 +27,8 @@ function desenhaFeixe() {
 // ---------- I: farmar aura
 const AURA_TOTAL = 1000000;
 function farmaAura() {
-  const P = J.ph; if (P.en < custoLaser()) { flutua('SEM ENERGIA', P.x, P.y, 66, '#46ecff', 40); Som.toca('nega'); return; }
-  P.en -= custoLaser(); muda(P, 'aura'); Object.assign(P, { pontos: 0, temaAntes: Som.tema, feixe: null, pegos: null }); Som.musica('aura'); comecaTrava();
+  const P = J.ph; if (!podeEspecial(P)) return;
+  gastaEspecial(P); muda(P, 'aura'); Object.assign(P, { pontos: 0, temaAntes: Som.tema, feixe: null, pegos: null }); Som.musica('aura'); comecaTrava();
 }
 function acabaAura(P) { if (Som.tema === 'aura') Som.musica(P.temaAntes || null); P.temaAntes = P.pegos = null; }
 const poderAura = t => lim(t / AURA.carga, 0, 1) ** 2;      // de 0 a 1: o quanto a aura ja cresceu
@@ -52,7 +52,7 @@ function estadoAura(P) {
     for (const e of alvos()) {
       if (!naTela(e, 90) || !tudo && Math.abs(e.x - P.x) > r) continue; const c = P.pegos.get(e) || { n: 0, t: -99 }; if (!tudo && (c.n >= (e.chefe ? 2 : 1) || t - c.t < 14)) continue;
       const n = tudo && e.chefe ? 3 - c.n : 1; P.pegos.set(e, { n: c.n + n, t }); const vai = !e.chefe || tudo; explosao(e.x, e.y + 1, 14, vai ? 1.4 : 1); solta(10, e.x, e.y + 1, 24, COR_AURA, 3, 3);
-      fere(e, { dano: e.chefe ? (P.pod.lente ? 30 : 20) * n : 999, emp: vai ? 3 : 0, sobe: vai ? 5 : 0, cai: vai, dir: Math.sign(e.x - P.x) || 1, peso: vai ? 60 : 0, forte: true, energia: 0, semPausa: true, segura: !vai }, e.x, e.z + 26);
+      fere(e, { dano: e.chefe ? (P.pod.lente ? 30 : 20) * n : 999, emp: vai ? 3 : 0, sobe: vai ? 5 : 0, cai: vai, dir: Math.sign(e.x - P.x) || 1, peso: vai ? 60 : 0, forte: true, semPausa: true, segura: !vai }, e.x, e.z + 26);
     }
   }
   if (t > AURA.fim) { acabaAura(P); muda(P, 'livre'); P.inv = 40; Entrada.limpa(); }

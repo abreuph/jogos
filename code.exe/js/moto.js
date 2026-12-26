@@ -2,8 +2,8 @@
 'use strict';
 function chamaMoto() {
   const P = J.ph;
-  if (P.en < custoLaser()) { flutua('SEM ENERGIA', P.x, P.y, 66, '#46ecff', 40); Som.toca('nega'); return; }
-  P.en -= custoLaser(); muda(P, 'assobia'); Som.toca('assobio'); comecaTrava();
+  if (!podeEspecial(P)) return;
+  gastaEspecial(P); muda(P, 'assobia'); Som.toca('assobio'); comecaTrava();
   J.motos.push({ x: P.dir > 0 ? J.cam - 70 : J.cam + VW + 70, y: P.y - 1, dir: P.dir, chega: true, t: 0 });
 }
 function atropela(P, alc, d) {
@@ -12,7 +12,7 @@ function atropela(P, alc, d) {
     const chefe = e.chefe;
     if ((P.ultimo.get(e) || 0) > P.t || Math.abs(e.x - P.x) > alc + e.larg || Math.abs(e.y - P.y) > 15 + (e.prof || 0) || e.z > 62) continue;
     P.ultimo.set(e, P.t + (chefe ? 46 : 30)); bateu = true;
-    fere(e, { emp: 4.4, sobe: 3.6, cai: true, peso: 34, forte: true, energia: 0, dir: Math.sign(e.x - P.x) || P.dir, ...d, dano: d.dano * (chefe ? .7 : 1) }, e.x, e.z + 26);
+    fere(e, { emp: 4.4, sobe: 3.6, cai: true, peso: 34, forte: true, dir: Math.sign(e.x - P.x) || P.dir, ...d, dano: d.dano * (chefe ? .7 : 1) }, e.x, e.z + 26);
   }
   quebraEm(P.x, P.y, alc, 15); return bateu;
 }
@@ -59,7 +59,7 @@ function fimDaMoto(P) {
   if (Math.abs(dx) > 6 && Math.sign(dx) !== m.dir) { m.dir = Math.sign(dx); Som.toca('derrapa'); solta(6, m.x, m.y, 1, ['#8a7a98', '#c8b8d0'], 2); }
   if (!m.pavio) { m.x += lim(dx, -v, v); m.y += lim(dy, -3.4, 3.4); }
   if (e) {
-    if (Math.abs(dx) < 20 + e.larg && Math.abs(dy) < 10) { m.bateu.add(e); fere(e, { dano: 24, emp: 3, sobe: 4.5, cai: true, dir: m.dir, peso: 40, forte: true, energia: 0 }, e.x, e.z + 26); explosao(e.x, e.y + 1, e.z + 20, .8); }
+    if (Math.abs(dx) < 20 + e.larg && Math.abs(dy) < 10) { m.bateu.add(e); fere(e, { dano: 24, emp: 3, sobe: 4.5, cai: true, dir: m.dir, peso: 40, forte: true }, e.x, e.z + 26); explosao(e.x, e.y + 1, e.z + 20, .8); }
   } else if (m.pavio || P.t >= 260 || (Math.abs(dx) < 8 && Math.abs(dy) < 4)) {
     if (m.pavio++ % 6 === 0) Som.toca('tecla'); solta(1, m.x, m.y, 20, FOGO, 2);
     if (m.pavio > 26) explodeMoto(P, m);
@@ -69,7 +69,7 @@ function explodeMoto(P, m) {
   P.boom = P.t; m.fim = true; J.clarao = 16; treme(12, 8); Som.toca('grande'); Som.toca('explode'); explosao(m.x, m.y + 1, 18, 2.6);
   for (const [r, c] of [[10, '#fff'], [4, '#fe8310']]) J.aneis.push({ x: m.x, y: m.y, z: 0, r, v: 8, t: 26, c, chao: true });
   J.proj = J.proj.filter(p => !HOSTIL.includes(p.tipo));
-  for (const e of alvosNaTela()) { fere(e, { dano: e.chefe ? (P.pod.lente ? 75 : 55) : 120, emp: 4, sobe: 5.5, cai: true, dir: Math.sign(e.x - m.x) || 1, peso: 60, forte: true, energia: 0, semPausa: true }, e.x, e.z + 26); explosao(e.x, e.y + 1, 26, 1.2); }
+  for (const e of alvosNaTela()) { fere(e, { dano: e.chefe ? (P.pod.lente ? 75 : 55) : 120, emp: 4, sobe: 5.5, cai: true, dir: Math.sign(e.x - m.x) || 1, peso: 60, forte: true, semPausa: true }, e.x, e.z + 26); explosao(e.x, e.y + 1, 26, 1.2); }
   for (const q of J.quebra) if (naTela(q, 0)) quebraEm(q.x, q.y, 1, 2);
 }
 function atualizaMotos() {

@@ -119,11 +119,11 @@ function telaVerde() {      // passagem para dentro do codigo
 Som.TEMAS.codigo = { bpm: 152, baixo: [36, 0, 36, 48, 36, 0, 39, 0, 36, 0, 36, 48, 43, 0, 42, 41], muda: [0, 3, -2, 5], solo: [72, 0, 75, 0, 79, 0, 84, 0, 0, 82, 0, 79, 0, 75, 0, 0, 72, 0, 74, 0, 75, 0, 79, 0, 0, 0, 78, 0, 74, 0, 0, 0] };
 CHEGADA.leviata = 'O CÓDIGO ESTÁ TOMANDO FORMA'; PREMIOS.push([]);
 FASES.push({ nome: 'DENTRO DO CODE.EXE', sub: 'O NÚCLEO DO OVERLORD', cor: '#8cffa8', larg: 2700, chefe: 'leviata', musica: 'codigo', ondas: [
-  [60, [['wisp', 'wisp'], ['fera', 'wisp']]],
-  [480, [['serpente', 'fera'], ['glitch', 'wisp', 'glitch']]],
-  [920, [['golem', 'wisp'], ['fantasma', 'fera']], null, ['SETOR DO FIREWALL', 'ELES SÃO O CÓDIGO VIVO']],
-  [1380, [['fantasma', 'glitch'], ['serpente', 'serpente', 'fera']]],
-  [1850, [['golem', 'fantasma'], ['glitch', 'fera', 'fera'], ['golem', 'wisp', 'fantasma']], null, ['O NÚCLEO ESTÁ PERTO', 'NÃO DEIXE O CÓDIGO SE REFAZER']]],
+  [60, [['wisp', 'wisp'], ['fera', 'wisp'], ['fera', 'fera']]],
+  [480, [['serpente', 'fera'], ['glitch', 'wisp', 'glitch'], ['wisp', 'wisp', 'fera']]],
+  [920, [['golem', 'wisp'], ['fantasma', 'fera'], ['glitch', 'glitch', 'serpente']], null, ['SETOR DO FIREWALL', 'ELES SÃO O CÓDIGO VIVO']],
+  [1380, [['fantasma', 'glitch'], ['serpente', 'serpente', 'fera'], ['golem', 'wisp', 'wisp']]],
+  [1850, [['golem', 'fantasma'], ['glitch', 'fera', 'fera'], ['serpente', 'wisp', 'fantasma'], ['golem', 'glitch', 'fera']], null, ['O NÚCLEO ESTÁ PERTO', 'NÃO DEIXE O CÓDIGO SE REFAZER']]],
   quebra: [[230, 'caixa', 160, 'pilha'], [410, 'explosivo', 188, ''], [640, 'tambor', 158, 'coxinha'], [850, 'caixa', 198, 'pilha'], [1080, 'explosivo', 166, ''], [1110, 'explosivo', 174, ''], [1300, 'tambor', 198, 'acai'], [1560, 'caixa', 158, 'coxinha'], [1780, 'explosivo', 190, ''], [2010, 'caixa', 200, 'pilha'], [2200, 'tambor', 160, 'acai'], [2290, 'caixa', 196, 'acai']] });
 const COR_DADO = { caixa: ['#123a5a', '#2a7a9a', '#78e2ff'], tambor: ['#0e3a22', '#2a9a58', '#8cffa8'], explosivo: ['#4a1020', '#b02a3c', '#ff8a7a'] };
 function desenhaDado(q, x, y) {      // dentro do codigo, caixote e tambor sao blocos de dados

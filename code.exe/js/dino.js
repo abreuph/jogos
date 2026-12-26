@@ -23,7 +23,7 @@ function presoNaFoto(e) {
 function dancando(e) {
   if (!(e.danca > 0)) return; if (e.est !== 'dor' || e.hp <= 0) { e.danca = 0; return; }
   e.danca--; e.vx = 0; e.z = Math.max(e.f.voa || 0, Math.abs(Math.sin(e.danca * .26)) * 7); if (e.danca % 12 === 0) e.dir = -e.dir; if (e.danca % 22 === 0) emote('nota', e.x, e.y + 1, e.z + e.alt * .8, rnd(-.4, .4), .9);
-  if (!e.danca) { e.z = e.f.voa || 0; fere(e, { dano: danoMao(12), emp: 1.6, sobe: 4, cai: true, dir: e.dir, peso: 50, forte: true, energia: .5 }, e.x, 26); }
+  if (!e.danca) { e.z = e.f.voa || 0; fere(e, { dano: danoMao(12), emp: 1.6, sobe: 4, cai: true, dir: e.dir, peso: 50, forte: true }, e.x, 26); }
 }
 
 // ---------- golpes com regra propria
@@ -51,7 +51,7 @@ function pisaNoBotao(P) {      // cai em cima do INSCREVA-SE: o sino toca e todo
 function tiraFoto(P) {      // L: quem esta na frente fica preso na foto; bater quebra a foto e doi mais
   const n = P.pod.crocs ? 260 : 170, l = alvosNaTela().filter(e => (e.x - P.x) * P.dir > -12 && Math.abs(e.x - P.x) < (P.pod.crocs ? 230 : 160) + e.larg && Math.abs(e.y - P.y) < 38 + (e.prof || 0) && e.est !== 'preso');
   J.clarao = 14; Som.toca('flash'); P.volta = [...(P.volta || []), P.pod.crocs ? 300 : 380].sort((a, b) => a - b);
-  for (const e of l) { fere(e, { dano: danoMao(e.chefe ? 14 : 5), emp: 0, dir: P.dir, peso: 0, semPausa: true, segura: true, energia: .5 }, e.x, e.z + e.alt * .5); if (e.hp > 0) { e.foto = e.chefe ? n * .3 | 0 : n; e.danca = 0; if (e.est === 'dor') muda(e, 'anda'); } }
+  for (const e of l) { fere(e, { dano: danoMao(e.chefe ? 14 : 5), emp: 0, dir: P.dir, peso: 0, semPausa: true, segura: true }, e.x, e.z + e.alt * .5); if (e.hp > 0) { e.foto = e.chefe ? n * .3 | 0 : n; e.danca = 0; if (e.est === 'dor') muda(e, 'anda'); } }
   if (l.length) flutua(l.length > 1 ? 'FOTO DO GRUPO!' : 'SAIU NA FOTO!', P.x + P.dir * 40, P.y, 76, '#fff', 44);
 }
 function projDino(p, P) {
@@ -76,10 +76,10 @@ function projDino(p, P) {
     p.x += p.vx; p.vx *= .985; if (p.t % 4 === 0) solta(1, p.x - p.dir * 8, p.y, 1, ['#8a7a98', '#c8b8d0'], 1); for (const e of alvos()) if (!p.bateu.has(e) && toca(p, e, 14, 12, 30)) { p.bateu.add(e); fere(e, { dano: danoMao(12), emp: 3.2, sobe: 3.4, cai: true, dir: p.dir, peso: 28, forte: true }, e.x, 18); }
     quebraEm(p.x, p.y, 14, 12); if (p.t > 46) { p.fim = true; explosao(p.x, p.y, 10, .6); }
   } else if (p.tipo === 'raid') {
-    const n = p.t; if (n % 12 === 0) { treme(4); Som.toca(n % 24 ? 'agente' : 'tremor'); for (const e of alvos()) { const f = frenteDaRaid(p); if ((e.x - f) * p.dir < 20 + e.larg && (e.x - f) * p.dir > -170 && naTela(e, 40)) fere(e, { dano: 16, emp: 3, sobe: 3.4, cai: true, dir: p.dir, peso: 40, forte: true, energia: 0, semPausa: true }, e.x, 26); } for (const y of [160, 182, 204]) quebraEm(frenteDaRaid(p), y, 40, 14); } if (n > 150) p.fim = true;
+    const n = p.t; if (n % 12 === 0) { treme(4); Som.toca(n % 24 ? 'agente' : 'tremor'); for (const e of alvos()) { const f = frenteDaRaid(p); if ((e.x - f) * p.dir < 20 + e.larg && (e.x - f) * p.dir > -170 && naTela(e, 40)) fere(e, { dano: 16, emp: 3, sobe: 3.4, cai: true, dir: p.dir, peso: 40, forte: true, semPausa: true }, e.x, 26); } for (const y of [160, 182, 204]) quebraEm(frenteDaRaid(p), y, 40, 14); } if (n > 150) p.fim = true;
   } else if (p.tipo === 'mimo') {      // presente do chat cai na cabeca de um robo
     if (p.alvo && p.alvo.hp > 0) { p.x += (p.alvo.x - p.x) * .3; p.y = p.alvo.y + .6; } p.z -= 8; if (p.t % 2) solta(1, p.x, p.y, p.z + 10, COR_LIVE, 1); if (p.z > (p.alvo ? p.alvo.z + 20 : 4)) return; p.fim = true; const e = p.alvo;
-    explosao(p.x, p.y + 1, Math.max(6, p.z), 1.1); chuvaDeEmotes(4, p.x, p.y, 24); if (e && e.hp > 0) fere(e, { dano: e.chefe ? 8 : 999, emp: 2, sobe: 4.4, cai: true, dir: Math.sign(e.x - P.x) || 1, peso: e.chefe ? 4 : 60, forte: true, energia: 0, semPausa: true, segura: e.chefe }, e.x, e.z + 26);
+    explosao(p.x, p.y + 1, Math.max(6, p.z), 1.1); chuvaDeEmotes(4, p.x, p.y, 24); if (e && e.hp > 0) fere(e, { dano: e.chefe ? 8 : 999, emp: 2, sobe: 4.4, cai: true, dir: Math.sign(e.x - P.x) || 1, peso: e.chefe ? 4 : 60, forte: true, semPausa: true, segura: e.chefe }, e.x, e.z + 26);
   } else if (p.tipo === 'placa') { if (p.t > 74) p.fim = true; }
 }
 const frenteDaRaid = p => J.cam + VW / 2 + p.dir * (-VW / 2 - 20 + p.t * 5);
@@ -101,8 +101,8 @@ function desenhaProjDino(p, x, y) {
 const CHAT = [['ANA', 'CHEGUEI!'], ['LEO', 'BORA DINO'], ['BIA', 'KKKKKK'], ['DEV42', 'QUE GOLPE!'], ['MANAUS', 'SOCORRO!'], ['TICO', 'ESSE GORRO!'], ['JU', 'CLIPA ISSO'], ['NANDO', 'AMASSOU'], ['RAFA', 'DEPLOY NELE'], ['GIL', 'GG'], ['CAROL', 'MANDEI UM MIMO'], ['ZECA', 'SOBE O HYPE'], ['IARA', 'VAI, DINO!'], ['BETO', 'DE PRIMEIRA']];
 const LIVE = { liga: 26, mimos: 44, viral: 168, fim: 252 };
 function abreLive() {
-  const P = J.ph; if (P.en < custoLaser()) { flutua('SEM ENERGIA', P.x, P.y, 66, '#46ecff', 40); Som.toca('nega'); return; }
-  P.en -= custoLaser(); muda(P, 'live'); comecaTrava(); Som.toca('oculos');
+  const P = J.ph; if (!podeEspecial(P)) return;
+  gastaEspecial(P); muda(P, 'live'); comecaTrava(); Som.toca('oculos');
 }
 function estadoDino(P) {
   P.inv = 4; const t = P.t;
@@ -112,7 +112,7 @@ function estadoDino(P) {
   if (t === LIVE.viral) { Som.toca('poder'); J.proj.push({ tipo: 'placa', x: J.cam + VW / 2, y: RUA_MAX + 1, z: 0, t: 0, dir: 1 }); }
   if (t === LIVE.viral + BATE_PLACA) {
     J.clarao = 16; treme(12, 8); Som.toca('grande'); Som.toca('explode'); Som.toca('sino'); J.proj = J.proj.filter(p => !HOSTIL.includes(p.tipo));
-    for (const e of alvosNaTela()) { e.foto = 0; fere(e, { dano: e.chefe ? (P.pod.lente ? 95 : 65) : 999, emp: 3, sobe: 5, cai: true, dir: Math.sign(e.x - P.x) || 1, peso: 60, forte: true, energia: 0, semPausa: true }, e.x, e.z + 26); explosao(e.x, e.y + 1, 26, 1.4); }
+    for (const e of alvosNaTela()) { e.foto = 0; fere(e, { dano: e.chefe ? (P.pod.lente ? 95 : 65) : 999, emp: 3, sobe: 5, cai: true, dir: Math.sign(e.x - P.x) || 1, peso: 60, forte: true, semPausa: true }, e.x, e.z + 26); explosao(e.x, e.y + 1, 26, 1.4); }
     for (const q of J.quebra) if (naTela(q, 0)) quebraEm(q.x, q.y, 1, 2); chuvaDeEmotes(24, J.cam + VW / 2, 200, 60); J.aneis.push({ x: J.cam + VW / 2, y: 190, z: 0, r: 20, v: 9, t: 20, c: '#ffd65a', chao: true });
   }
   if (t > LIVE.fim) { muda(P, 'livre'); P.inv = 50; P.publico = 100; Entrada.limpa(); }

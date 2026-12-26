@@ -9,10 +9,10 @@ const CHEFES = {
   overlord: { nome: 'OVERLORD-PHANTOM', sub: 'O SENHOR DO CODE.EXE', hp: 1250, larg: 20, alt: 104, vel: 1, dist: 96, voa: 12, cor: '#d06aff', entra: 'desce', perto: ['raio', 'mergulho', 'laminas'], longe: ['laminas', 'orbe', 'raio', 'mergulho'], especial: 'julgamento', poder: 'JULGAMENTO FINAL', dica: 'FIQUE LONGE DAS COLUNAS DE LUZ', queda: 'MANAUS ESTÁ LIVRE!' },
 };
 function novoChefe(qual, x) {
-  const f = CHEFES[qual], e = { chefe: true, tipo: qual, qual, f: { nome: f.nome, pontos: 5000 }, x, y: 178, z: 0, vx: 0, vz: 0, dir: -1, hp: f.hp * vidaGrupo(true), hpMax: f.hp * vidaGrupo(true), larg: f.larg, alt: f.alt, prof: 8, est: 'entra', t: 0, anda: 0, carga: 0, etapa: 1, intocavel: true, espera: 60, ultimo: '', brilha: 0, alfa: 1 };
+  const f = CHEFES[qual], e = { chefe: true, tipo: qual, qual, f: { nome: f.nome, pontos: 5000 }, x, y: 178, z: 0, vx: 0, vz: 0, dir: -1, hp: f.hp * vidaGrupo(true) * difAtual().chefe, hpMax: f.hp * vidaGrupo(true) * difAtual().chefe, larg: f.larg, alt: f.alt, prof: 8, est: 'entra', t: 0, anda: 0, carga: 0, etapa: 1, intocavel: true, espera: 60, ultimo: '', brilha: 0, alfa: 1 };
   if (['cai', 'fio'].includes(f.entra)) e.z = 250; if (f.entra === 'desce') e.z = 200; if (['esteira', 'lamina'].includes(f.entra)) e.x = J.cam + VW + 90; return e;
 }
-const lento = e => ATAQUES[e.est] && e.ritmo ? e.ritmo : e.etapa === 1 ? 1 : e.etapa === 2 ? .86 : .72;      // etapas finais preparam mais rapido
+const lento = e => ATAQUES[e.est] && e.ritmo ? e.ritmo : (e.etapa === 1 ? 1 : e.etapa === 2 ? .86 : .72) * (1 + (difAtual().prep - 1) * .7);      // etapas finais preparam mais rapido
 const bocaC = (e, a) => (CHEFES[e.qual].boca || {})[a] || SPRITES[e.qual].boca[a];      // ponta da arma no desenho
 const noChefe = (e, dx, dz) => [e.x + e.dir * dx, e.z + dz];
 // acerta o heroi se ele estiver na frente, entre a e b
@@ -173,7 +173,7 @@ function entraChefe(e, f) {
   else if (f.entra === 'forma') { e.alfa = lim(e.t / 100, 0, 1); if (e.t === 1) { J.clarao = 10; Som.toca('hack'); } if (e.t % 9 === 0) Som.toca('tecla'); J.tremor = Math.max(J.tremor, 2); solta(2, e.x + rnd(-70, 70), e.y, rnd(0, 120), ['#8cffa8', '#3cdc6e', '#ffd65a'], 1.4, 3); if (e.t > 110) { e.alfa = 1; J.clarao = 12; treme(10); Som.toca('grande'); muda(e, 'chega'); } }
   else { e.z += (f.voa - e.z) * .022; junta(e, 0, 60, '#d06aff', 60); if (e.t === 1) J.clarao = 16; if (e.t > 150) muda(e, 'chega'); }
 }
-function descansa(e, n) { muda(e, 'anda'); e.espera = n * lento(e) + rnd(0, 26); }
+function descansa(e, n) { muda(e, 'anda'); e.espera = n * lento(e) * difAtual().folga + rnd(0, 26); }
 function fereChefe(e, d) {
   const f = CHEFES[e.qual], A = ATAQUES[e.est];
   if (e.hp <= 0) {
