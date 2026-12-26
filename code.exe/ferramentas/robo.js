@@ -292,3 +292,60 @@ function testaEscolha() {
   } finally { OPC.livres = livres; SALVOS = antes; J.pers = 'ph'; vaiTitulo(); }
   return ruins;
 }
+// Todo golpe, combo, especial e furia de cada heroi, em teclas. '>' = correndo, '^' = no pulo
+const SEQUENCIAS = ['S', 'SSSSS', 'SSC', 'SSL', 'CS', 'CC', 'CCC', 'CL', 'SCS', 'SCC', 'SCL', 'L', 'I', 'U', '>S', '>C', '^S', '^C', '^L'], BOTAO = { S: 'soco', C: 'chute', L: 'crocs', I: 'laser', U: 'especial' };
+function comecaSequencia(P, seq) {      // devolve o que apertar a cada passo
+  let i = 0, ultimo = ''; const teclas = seq.replace(/[>^]/, ''); P.dir = 1; if (seq[0] === '>') P.corre = Entrada.teclado.dir = Entrada.teclado.corre = true; if (seq[0] === '^') Entrada.aperta('pulo');
+  return t => {      // insiste no botao ate o golpe trocar: apertado cedo demais, ele se perde
+    if (t < (seq[0] === '^' ? 9 : 2) || i >= teclas.length) return; const agora = P.est === 'golpe' ? P.golpe : P.est === 'pulo' ? P.ar || '' : P.est === 'livre' ? '' : P.est;
+    if (agora && agora !== ultimo) { ultimo = agora; Entrada.teclado.dir = Entrada.teclado.corre = false; if (++i >= teclas.length) return; } else if (i && !agora) { i = teclas.length; return; }
+    if (t % 5 === 0) Entrada.aperta(BOTAO[teclas[i]]);
+  };
+}
+function montaGolpe(quem, fase) {
+  OPC.livres = true; J.mesa = null; J.pers = quem; J.fin = null; Menu.pilha = []; iniciaFase(fase); for (const a in Entrada.teclado) Entrada.teclado[a] = false; Entrada.limpa(); J.quebra = []; const P = J.ph; P.pod.reator = P.pod.soco = true; P.en = 100; P.crocs = 2; P.y = 180; P.x = J.cam + 150; return P;
+}
+// A jaula abre, ou o chefe cai, no meio de cada golpe: ninguem pode ficar preso, no ar ou sem controle. No console: testaInterrompe('ph')
+function testaInterrompe(quem, seqs = SEQUENCIAS) {
+  const ruins = [], livres = OPC.livres, confere = (nome, P) => { const q = P.est !== 'livre' ? 'ficou ' + P.est : P.z > 0 ? 'no ar' : travado() ? 'tela travada' : P.preso ? 'segurando robo' : J.escuro > .5 ? 'tela escura' : ''; if (q) ruins.push(nome + ': ' + q); };
+  try {
+    for (const seq of seqs) for (const quando of [6, 16, 32, 60, 100, 160]) {
+      const f = CATIVOS.findIndex(c => c !== quem) + 1; let P = montaGolpe(quem, f); J.onda = ONDA_PRESO; J.cam = ONDAS[ONDA_PRESO].cam; P.x = J.jaula.x - 40; P.y = J.jaula.y + 4; J.luta = { g: 99, t: 0, solta: true }; J.jaula.hp = 99; let toca = comecaSequencia(P, seq);
+      for (let t = 0; t < quando; t++) { toca(t); passo(); } if (J.resgate || J.jaula.est !== 'fechada') continue; abreJaula(J.jaula); let t = 0; for (; t < 2500 && J.resgate; t++) { passo(); if (t === 60 && (P.z > 0 || P.est !== 'livre')) ruins.push(seq + ' resgate em ' + quando + ': parado em ' + P.est + ' z ' + Math.round(P.z)); }
+      if (J.resgate) { ruins.push(seq + ' resgate em ' + quando + ': nao acaba'); continue; } for (t = 0; t < 40; t++) passo(); confere(seq + ' resgate em ' + quando, P);
+      P = montaGolpe(quem, 0); J.onda = ONDAS.length - 1; J.cam = CAM_MAX; P.x = CAM_MAX + 150; J.luta = { chefe: true, t: 200 }; const c = novoChefe('gigas', CAM_MAX + 200); c.intocavel = false; c.hp = c.hpMax = 9e5; J.inimigos = [c]; toca = comecaSequencia(P, seq);
+      for (t = 0; t < quando; t++) { P.inv = 9; toca(t); passo(); } c.hp = 1; c.intocavel = false; fere(c, { dano: 9, dir: 1, forte: true }, c.x, 40); for (t = 0; t < 1500 && J.cena === 'jogo'; t++) { P.inv = 9; passo(); if (t % 15 === 0) desenha(); }
+      if (J.cena !== 'vitoria') { ruins.push(seq + ' chefe em ' + quando + ': ' + J.cena + ' ' + P.est); continue; } const z = P.z; for (t = 0; t < 90; t++) { passo(); if (t % 15 === 0) desenha(); } if (P.est !== 'vitoria' || z !== 0 || travado()) ruins.push(seq + ' festa em ' + quando + ': ' + P.est + ' z ' + z);
+    }
+  } finally { OPC.livres = livres; for (const a in Entrada.teclado) Entrada.teclado[a] = false; J.inimigos = []; Menu.pilha = []; vaiTitulo(); } return ruins;
+}
+// No jogo em grupo, todo objeto que um heroi solta tem de continuar sendo dele, mesmo com um amigo mais perto. No console: testaDonos()
+function testaDonos() {
+  const ruins = new Set(), livres = OPC.livres; try {
+    OPC.livres = true; for (const quem of HEROIS) for (const seq of SEQUENCIAS) {
+      const outro = quem === 'breno' ? 'dino' : 'breno'; Menu.pilha = []; J.mesa = [{ d: 't1', pers: quem }, { d: 't2', pers: outro }]; iniciaFase(0); J.luta = { g: 99, t: 0 }; J.quebra = []; const [P, Q] = J.grupo; Object.assign(P, { x: 120, y: 180, en: 100, crocs: 2 }); P.pod.reator = true; const e = novoInimigo('estivador', 190, 180); e.hp = e.hpMax = 9e5; J.inimigos = [e];
+      como(P, () => comecaSequencia(P, seq)(-1)); const toca = como(P, () => comecaSequencia(P, seq));
+      for (let t = 0; t < 200; t++) { como(P, () => toca(t)); Object.assign(Q, { x: e.x - 6, y: 180, inv: 9 }); P.inv = Math.max(P.inv, 9); e.espera = 9999; passo(); for (const p of J.proj) if (!HOSTIL.includes(p.tipo) && alvoDoTiro(p) !== P && alvoDoTiro(p).pers !== quem) ruins.add(quem + ': ' + p.tipo); }
+    }
+  } finally { J.mesa = null; OPC.livres = livres; Menu.pilha = []; for (const d in DISP) { DISP[d].teclado = {}; DISP[d].limpa(); } vaiTitulo(); } return [...ruins];
+}
+const DESLIZA = ['CHAT DA LIVE', ...CHAT.flat()];      // paineis que entram pela borda de proposito
+const vigiaTexto = (real, passou) => (s, x, y, c, k = 1, ...r) => { const m = g.getTransform(), k0 = tela.width / VW, ini = (m.a * x + m.e) / k0, fim = ini + larg(String(s), k) * m.a / k0; if (ini < 0 && fim > 0 || ini < VW && fim > VW) { if (!DESLIZA.includes(s)) passou(s); } return real(s, x, y, c, k, ...r); };
+// Nenhum texto pode passar da borda da tela: menus, escolha, golpes, melhorias, avisos, resgates e lutas. No console: testaTextos(['ph'])
+function testaTextos(quais = HEROIS, seqs = SEQUENCIAS) {
+  const fora = new Set(), real = texto, livres = OPC.livres; let onde = ''; texto = vigiaTexto(real, s => fora.add(onde + ': ' + s));
+  try {
+    OPC.livres = true; onde = 'menus'; testaMenus(); for (const h of quais) {
+      onde = 'escolha ' + h; J.mesa = null; Menu.pilha = []; vaiSelecao(); J.pers = h; J.selT = 0; for (let i = 0; i < 40; i++) { passo(); desenha(); } onde = 'golpes ' + h; J.cena = 'comandos'; J.t = 0; for (let i = 0; i < 40; i++) { J.t++; desenha(); }
+      for (const tipo of ['soco', 'crocs', 'lente', 'reator']) { const P = montaGolpe(h, 0); J.luta = { g: 99, t: 0 }; onde = 'melhoria ' + h; J.itens = [{ ...novoItem(tipo, P.x, P.y, 0), poder: true, t: 20 }]; for (let i = 0; i < 60; i++) { passo(); desenha(); } }
+      for (const seq of seqs) for (const x of [20, 360]) { const P = montaGolpe(h, 0); J.luta = { g: 99, t: 0 }; P.x = x; onde = 'luta ' + h + ' ' + seq; const e = novoInimigo('estivador', x === 20 ? 60 : 330, 180); e.hp = 5000; e.espera = 9999; J.inimigos = [e]; const toca = comecaSequencia(P, seq); for (let t = 0; t < 150; t++) { P.inv = 9; toca(t); passo(); if (t % 10 === 0) desenha(); } }
+    }
+  } finally { texto = real; OPC.livres = livres; J.inimigos = []; Menu.pilha = []; vaiTitulo(); } return [...fora];
+}
+// A introducao e o final de um heroi, do comeco ao fim: acabam sozinhos e sem texto fora da tela. No console: testaHistoria('ph')
+function testaHistoria(quem, soFinal = false) {
+  const ruins = new Set(), real = texto, livres = OPC.livres; texto = vigiaTexto(real, s => ruins.add(J.cena + ': ' + s)); let t = 0; try {
+    OPC.livres = true; J.mesa = null; J.pers = quem; if (!soFinal) { comecaIntro(); for (; t < 60000 && J.cena === 'intro'; t++) { passo(); if (t % 12 === 0) desenha(); } if (J.cena === 'intro') ruins.add('a introducao nao acaba'); }
+    J.pers = quem; Menu.pilha = []; iniciaFase(FASES.length - 1); comecaFinal(); for (t = 0; t < 30000 && J.cena === 'final' && !Menu.topo(); t++) { if (t % 90 === 0) Entrada.aperta('soco'); passo(); if (t % 8 === 0) desenha(); } if (t === 30000) ruins.add('o final nao acaba');
+  } finally { texto = real; OPC.livres = livres; Menu.pilha = []; vaiTitulo(); } return [...ruins];
+}

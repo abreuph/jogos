@@ -509,13 +509,17 @@ document.head.append(Object.assign(document.createElement('script'), { src: 'fer
 | `testaMenus()` | Desenha todos os menus, com cada linha escolhida, sem erro |
 | `testaMouse()` | Só com o mouse, do menu até a luta, com cada herói; quem está preso não pode ser escolhido |
 | `testaEscolha()` | O mesmo só com o teclado, um toque por vez, com Enter, J e espaço |
+| `testaInterrompe('ph')` | A jaula abre, ou o chefão cai, no meio de cada golpe: ninguém fica preso nem no ar |
+| `testaDonos()` | Em grupo, cada objeto lançado continua sendo do herói que o lançou |
+| `testaTextos(['ph'])` | Nenhum texto passa da borda da tela, em menus e lutas |
+| `testaHistoria('ph')` | A introdução e o final vão até o fim, sem texto cortado |
 | `testaRestos()` | Confere o que sobra quando um golpe é interrompido no meio |
 | `await testaCarga()` | Falha uma imagem de propósito: o jogo tenta de novo |
 | `await testaOpcoes()` | Abre o jogo com opções salvas estragadas |
 | `testaPasseio(6000, 1)` | Passeia ao acaso por menus, seleção, luta, pausa e fim de jogo |
 | `fotoMonstros(0)` e `fotoChefe('gigas')` | Mostram as poses de ataque |
 
-`ferramentas/folha_intro.js` fotografa partes da introdução lado a lado. `ferramentas/quadros.js` faz o mesmo com golpes (`quadrosDe`) e com o resgate (`quadrosResgate`).
+`ferramentas/fila.js` roda vários testes em sequência, sem congelar a página: `fila([['golpes', () => testaGolpes('ph')]])`, e o resultado fica em `LOTE.r`. `ferramentas/folha_intro.js` fotografa partes da introdução lado a lado. `ferramentas/quadros.js` faz o mesmo com golpes (`quadrosDe`) e com o resgate (`quadrosResgate`).
 
 Os testes que jogam fases inteiras (`testaFase`, `testaGrupo`) também soltam os capturados de verdade. Para prender todos de novo: `localStorage.removeItem('code-exe-resgates')`.
 
