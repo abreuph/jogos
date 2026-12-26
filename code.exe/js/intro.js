@@ -258,7 +258,7 @@ const QUADROS = {
       g.save(); g.translate(Math.round(q), Math.round(yy)); g.scale(k, k); sprite(n, ata ? 'ataca' : 'walk', J.t / 9 + i, 0, 0, ata && a ? -d : d); g.restore(); });
     for (let i = 0; i < 6; i++) { const x = (J.t * (1 + i * .13) + i * 77) % 430 - 24, z = 26 + i * 37 % 60; ret(x, z, 7, 3, '#1c1024'); ret(x + 2, z + 1, 2, 1, J.t % 20 < 10 ? '#ff304a' : '#ffb0b0'); if (i % 3 === 0 && J.t % 50 < 10) for (let k = 0; k < 40; k += 3) ret(x + 3 - k * .4, z + 4 + k * 2.4, 2, 5, '#ff304a'); }
   },
-  lider() { const f = J.intro.fala, h = f && f.quem[f.i]; desenhaSala({ falando: h }); chao8(192, 206); sprite('valcinei', h === 'valcinei' ? 'aponta' : 'idle', J.t / 14, 192, 206 + fala('valcinei', h), -1); },
+  lider() { const f = J.intro.fala, h = f && f.quem[f.i]; desenhaSala({ falando: h }); chao8(192, 208, 17); g.save(); g.translate(192, 208 + fala('valcinei', h)); g.scale(4 / 3, 4 / 3); sprite('valcinei', h === 'valcinei' ? 'aponta' : 'idle', J.t / 14, 0, 0, -1); g.restore(); },      // o time sentado esta desenhado maior: em pe ao lado das mesas, ele acompanha
   cozinha() { const f = J.intro.fala; desenhaCozinha(f && f.quem[f.i]); },
   codigo() { const f = J.intro.fala; desenhaCodigoRuim(f && f.quem[f.i], f ? f.i : 0); },
   festa() { const f = J.intro.fala; desenhaSalao(f && f.quem[f.i]); },
