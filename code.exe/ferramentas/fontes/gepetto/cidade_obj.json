@@ -1,0 +1,167 @@
+{
+"banco": {
+"d": "an old wooden city bench"
+},
+"barco": {
+"d": "a white and green Amazon river passenger boat with two decks, the hull has the white text \"CMTE PH\"",
+"verde": 1
+},
+"barreira": {
+"d": "a concrete road barrier with yellow and black stripes"
+},
+"blocos": {
+"d": "floating glowing cyan digital cubes with circuit lines",
+"verde": 1
+},
+"caido": {
+"d": "a huge fallen mossy tree trunk",
+"verde": 1
+},
+"caixa2": {
+"d": "a green shipping container with the text \"RIO NEGRO\", an orange container fallen behind it and rubble",
+"verde": 1
+},
+"caixas": {
+"d": "a pile of shipping containers: green on top, yellow with the text \"CODE.EXE\", blue with the text \"MANAUS\" and red one on fire",
+"verde": 1
+},
+"casa1": {
+"d": "a pink old colonial building of Manaus with arched windows and iron balconies, partly ruined, rubble at the base"
+},
+"casa2": {
+"d": "a yellow old colonial building of Manaus with arched windows and iron balconies, partly ruined, some rooms burning, rubble at the base"
+},
+"casa3": {
+"d": "a blue old colonial building of Manaus with arched windows and iron balconies, partly ruined, rubble at the base"
+},
+"cristal": {
+"d": "a floating glowing cyan digital crystal polyhedron above a small cyan digital block",
+"verde": 1
+},
+"escada": {
+"d": "a digital staircase of glowing cyan blocks with circuit lines",
+"verde": 1
+},
+"fw1": {
+"d": "an energy firewall: an orange laser net between two purple metal posts"
+},
+"fw2": {
+"d": "an energy firewall: a pink laser net between two purple metal posts"
+},
+"grua": {
+"d": "a yellow harbor crane of steel beams lifting a small blue container"
+},
+"guardasol": {
+"d": "a red and white beach umbrella and a broken white chair"
+},
+"hotel": {
+"d": "a dark purple ruined beach hotel with some lit windows, a big hole and a neon sign with the text \"TROPICAL\", rubble at the base"
+},
+"hotel2": {
+"d": "a dark purple ruined apartment tower with some lit windows, a big hole and a neon sign with the text \"NEGRA\", rubble at the base"
+},
+"mastro": {
+"d": "the concrete tower of a cable stayed bridge with thin steel cables to both sides"
+},
+"mata": {
+"d": "a low bush of green ferns and jungle leaves",
+"verde": 1
+},
+"mureta": {
+"d": "a dark steel guard rail of a promenade, bent in one place, on a concrete base"
+},
+"palafita": {
+"d": "a wooden stilt house of the Amazon river, teal planks, clay tile roof, partly broken"
+},
+"palmeira": {
+"d": "a tall palm tree in a small concrete planter",
+"verde": 1
+},
+"poste": {
+"d": "an old iron street lamp with two lit lanterns"
+},
+"quiosque": {
+"d": "a beach food kiosk with teal roof, shelves with colorful bottles, wooden counter and a sign with the text \"TACACA\""
+},
+"servidor": {
+"d": "a tall cyan digital server tower with lines of green code",
+"verde": 1
+},
+"servidor2": {
+"d": "a cyan digital server tower with lines of green code and two small cubes",
+"verde": 1
+},
+"tronco": {
+"d": "the trunk of a giant Amazon tree with big buttress roots, hanging vines and orange mushrooms",
+"verde": 1
+},
+"r_farmacia": {
+"d": "a ruined dark teal street building with a pharmacy at the ground floor, striped awning, broken shop windows, some fire, a sign with the text \"FARMACIA\" and a bent lamp post",
+"verde": 1,
+"sx": 94,
+"w": 162
+},
+"r_boteco": {
+"d": "a ruined brown brick street building with a bar at the ground floor, awning, some fire and a sign with the text \"BOTECO\"",
+"sx": 256,
+"w": 130
+},
+"r_hotel": {
+"d": "a ruined dark blue street building, awning, broken shop windows, some fire and a sign with the text \"HOTEL\"",
+"verde": 1,
+"sx": 458,
+"w": 128
+},
+"r_mercado": {
+"d": "a ruined dark wine brick street building, awning, broken metal shutters, fire and a sign with the text \"MERCADO\"",
+"sx": 744,
+"w": 140
+},
+"r_lan": {
+"d": "a ruined dark blue street building, awning, fire, rubble and a sign with the text \"LAN HOUSE\" and a bent lamp post",
+"verde": 1,
+"sx": 884,
+"w": 170
+},
+"r_barbearia": {
+"d": "a ruined brown brick low building, red and white awning, rubble and a sign with the text \"BARBEARIA\"",
+"sx": 1056,
+"w": 124
+},
+"r_viaduto": {
+"d": "a broken concrete highway overpass with a yellow school bus hanging from the broken end, rubble below; the painted vertical graffiti says \"CARSIO\" and \"RESIST\". Nothing is written on the rubble or on the other pillars",
+"sx": 1222,
+"w": 596
+},
+"r_viaduto2": {
+"d": "a broken concrete highway overpass with a green road sign with the text \"CODE.EXE 900 M\"; the painted vertical graffiti says \"LUTE\" on the first pillar; on the last pillar only the two letters \"P\" and \"H\"",
+"verde": 1,
+"sx": 1806,
+"w": 400
+},
+"r_entulho": {
+"d": "piles of grey concrete rubble with a bent street lamp",
+"sx": 3096,
+"w": 150
+},
+"r_entulho2": {
+"d": "piles of grey concrete rubble with broken pillars",
+"sx": 3246,
+"w": 150
+},
+"r_telao": {
+"d": "a big broken street screen on two poles, black screen with the text \"CODE.EXE INICIADO\", \"CIDADE: APAGADA\" and \"HUMANOS: 5\", rubble below. The last line must show the number 5",
+"verde": 1,
+"sx": 3408,
+"w": 200
+},
+"carro0": {
+"d": "an abandoned red sedan car seen from the side, rusty and dented"
+},
+"carro1": {
+"d": "an abandoned blue sedan car seen from the side, rusty and dented"
+},
+"carro2": {
+"d": "an abandoned yellow sedan car seen from the side, rusty and dented"
+}
+}

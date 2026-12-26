@@ -165,7 +165,7 @@ def pilar(x, txt=None, cor=(255, 86, 128)):
     if txt:
         for k, ch in enumerate(txt): text(cv, x - 2, 72 + k * 9, ch, cor)
 laje(1222, 1660, 0, 16); laje(1806, 2404, 18, 0)
-for xx, t_, c_ in ((1290, None, 0), (1424, 'CASSIO', (90, 230, 240)), (1558, 'RESISTA'[:6], (255, 86, 128)), (1880, 'LUTE', (255, 206, 84)), (2020, None, 0), (2160, 'PH', (255, 80, 60)), (2300, 'GABI', (254, 150, 50))):
+for xx, t_, c_ in ((1290, None, 0), (1424, 'CARSIO', (90, 230, 240)), (1558, 'RESISTA'[:6], (255, 86, 128)), (1880, 'LUTE', (255, 206, 84)), (2020, None, 0), (2160, 'PH', (255, 80, 60)), (2300, 'GABI', (254, 150, 50))):
     pilar(xx, t_, c_)
 # onibus pendurado na ponta do viaduto
 def onibus(x, y, ang):

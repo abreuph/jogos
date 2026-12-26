@@ -1,7 +1,5 @@
 // O que aparece atras da luta em cada fase: ruinas do primeiro plano, carros e clima. [objeto, x, vira, desce]
 'use strict';
-// pedacos da cidade em ruinas da primeira versao, reaproveitados entre os cenarios de Manaus
-for (const [n, sx, w] of [['r_farmacia', 94, 162], ['r_boteco', 256, 130], ['r_hotel', 458, 128], ['r_mercado', 744, 140], ['r_lan', 884, 170], ['r_barbearia', 1056, 124], ['r_viaduto', 1222, 596], ['r_viaduto2', 1806, 400], ['r_entulho', 3096, 150], ['r_entulho2', 3246, 150], ['r_telao', 3408, 200]]) OBJETOS[n] = { im: 'predios', sx, w, h: 140, e: 1 };
 const drones = (cam, n, cor) => {      // robos voando la longe
   for (let i = 0; i < n; i++) { const v = .35 + i * .13, x = ((J.t * v + i * 173 - cam * .3) % (VW + 80) + VW + 80) % (VW + 80) - 40, y = 24 + i * 17 % 46 + Math.sin(J.t * .03 + i * 2) * 5; ret(x - 5, y, 11, 2, '#161020'); ret(x - 2, y - 2, 5, 5, '#161020'); ret(x - 8, y - 1, 4, 1, '#3a3048'); ret(x + 5, y - 1, 4, 1, '#3a3048'); if (J.t % 40 < 26 || i % 2) ret(x + 1, y, 2, 1, cor); }
 };
