@@ -35,7 +35,7 @@ function testaMonstros(quais = Object.keys(FICHA)) {
 function fotoChefe(qual, cols = 4) {
   const f = CHEFES[qual], l = [...new Set([...f.perto, ...f.longe, f.especial])], c = document.createElement('canvas'), w = VW, h = VH; c.width = w * cols; c.height = h * l.length; const q = c.getContext('2d'); q.imageSmoothingEnabled = false; const info = {};
   l.forEach((n, j) => {
-    J.pers = 'ph'; Menu.pilha = []; iniciaFase(Object.keys(CHEFES).indexOf(qual)); J.onda = 0; J.luta = { g: 99, t: 0 }; J.avisos = []; J.part = []; const e = novoChefe(qual, 300), P = J.ph; e.z = f.voa || 0; e.x = 270; e.intocavel = false; P.x = f.perto.includes(n) ? 190 : 110; P.y = 182; J.inimigos = [e]; e.est = n; e.t = 0; let dano = 0; const A = ATAQUES[n], poses = new Set(), ts = [A.p * .7, A.p + 5, A.p + A.dur * .3, A.p + A.dur * .6].map(Math.round);
+    J.pers = 'ph'; Menu.pilha = []; iniciaFase(Object.keys(CHEFES).indexOf(qual)); J.onda = 0; J.luta = { g: 99, t: 0 }; J.avisos = []; J.part = []; const e = novoChefe(qual, 300), P = J.ph; e.z = f.voa || 0; e.x = 270; e.intocavel = false; P.x = f.perto.includes(n) ? 190 : 110; P.y = 182; J.inimigos = [e]; e.est = n; e.t = 0; e.forca = 2; let dano = 0; const A = ATAQUES[n], poses = new Set(), ts = [A.p * .7, A.p + 5, A.p + A.dur * .3, A.p + A.dur * .6].map(Math.round);
     for (let t = 1; t < A.p + A.dur + (n === 'orbe' ? 300 : 60); t++) { P.hp = 100; for (const a in Entrada.teclado) Entrada.teclado[a] = false; passo(); J.congela = 0; dano += 100 - P.hp; if (e.est === n) poses.add(A.anim(e.t - Math.ceil(A.p * lento(e)))); const i = ts.indexOf(t); if (i >= 0) { desenha(); q.drawImage(document.querySelector('canvas'), i * w, j * h, w, h); q.fillStyle = '#fff'; q.font = '16px monospace'; q.fillText(n + ' ' + t, i * w + 6, j * h + h - 6); } }
     info[n] = Math.round(dano) + ' ' + [...poses].join(',');
   });
@@ -64,7 +64,7 @@ function testaCaosChefe(quem, fase, semente = 1) {
 }
 // Fotografa os 10 monstros da fase no preparo e no golpe, recortados em volta deles. No console: fotoMonstros(0)
 function fotoMonstros(fase) {
-  const l = Object.keys(FICHA).slice(fase * 10, fase * 10 + 10), w = 240, h = 130, c = document.createElement('canvas'); c.width = w * 6; c.height = h * 4; const q = c.getContext('2d'), info = {}; q.imageSmoothingEnabled = false; const tela = document.querySelector('canvas'), k = tela.width / VW; let casa = 0;
+  const l = Object.keys(FICHA).slice(fase < 6 ? fase * 10 : 56, fase < 6 ? fase * 10 + 10 : 62), w = 240, h = 130, c = document.createElement('canvas'); c.width = w * 6; c.height = h * 4; const q = c.getContext('2d'), info = {}; q.imageSmoothingEnabled = false; const tela = document.querySelector('canvas'), k = tela.width / VW; let casa = 0;
   for (const tipo of l) {
     J.pers = 'ph'; Menu.pilha = []; iniciaFase(fase); J.onda = 0; J.luta = { g: 99, t: 0 }; J.avisos = []; J.part = []; J.quebra = []; const P = J.ph, e = novoInimigo(tipo, 300, 182); P.x = 300 - Math.min(e.f.alc * .8, 130); P.y = 182; e.espera = 5; J.inimigos = [e]; let quando = 0, dano = 0;
     const foto = n => { desenha(); const x = lim((P.x + e.x) / 2 - w / 2, 0, VW - w); q.drawImage(tela, x * k, 86 * k, w * k, h * k, casa % 6 * w, (casa / 6 | 0) * h, w, h); q.fillStyle = '#ff0'; q.font = '10px monospace'; q.fillText(n, casa % 6 * w + 4, (casa / 6 | 0) * h + 10); casa++; };
@@ -258,7 +258,7 @@ function testaArma(quais = HEROIS) {
   return errou;
 }
 // A capa tem de mostrar os seis da turma (o Gabriel vai na moto). Devolve quem falta. No console: testaCapa()
-function testaCapa() { const vistos = new Set(), real = sprite; vaiTitulo(); try { sprite = (h, ...a) => { vistos.add(h); real(h, ...a); }; titulo(); } finally { sprite = real; } return TURMA.filter(h => !vistos.has(h === 'gabriel' ? 'moto' : h)); }
+function testaCapa() { const vistos = new Set(), real = sprite; vaiTitulo(); try { sprite = (h, ...a) => { vistos.add(h); real(h, ...a); }; for (let f = 0; f < 6; f++) { J.t = f * CAPA.dura + 60; titulo(); } } finally { sprite = real; vaiTitulo(); } return [...TURMA.filter(h => !vistos.has(h === 'gabriel' ? 'moto' : h)), ...Object.keys(CHEFES).filter(c => vistos.has(c)).map(c => 'chefe na capa: ' + c)]; }
 // Desenha todos os menus, com cada linha escolhida, na cena em que eles aparecem. Devolve os que dao erro. No console: testaMenus()
 function testaMenus() {
   const CENA = { pausa: 'pausa', fim: 'fim', vitoria: 'vitoria' }, ruins = [];
@@ -344,8 +344,59 @@ function testaTextos(quais = HEROIS, seqs = SEQUENCIAS) {
 }
 // A introducao e o final de um heroi, do comeco ao fim: acabam sozinhos e sem texto fora da tela. No console: testaHistoria('ph')
 function testaHistoria(quem, soFinal = false) {
-  const ruins = new Set(), real = texto, livres = OPC.livres; texto = vigiaTexto(real, s => ruins.add(J.cena + ': ' + s)); let t = 0; try {
+  const ruins = new Set(), real = texto, livres = OPC.livres; texto = vigiaTexto(real, s => ruins.add(J.cena + ': ' + s)); const falas = desenhaFala; desenhaFala = f => { f.l.forEach(s => { if (linhasDaFala(s).length > 2) ruins.add('fala nao cabe: ' + s); }); falas(f); }; let t = 0; try {
     OPC.livres = true; J.mesa = null; J.pers = quem; if (!soFinal) { comecaIntro(); for (; t < 60000 && J.cena === 'intro'; t++) { passo(); if (t % 12 === 0) desenha(); } if (J.cena === 'intro') ruins.add('a introducao nao acaba'); }
-    J.pers = quem; Menu.pilha = []; iniciaFase(FASES.length - 1); comecaFinal(); for (t = 0; t < 30000 && J.cena === 'final' && !Menu.topo(); t++) { if (t % 90 === 0) Entrada.aperta('soco'); passo(); if (t % 8 === 0) desenha(); } if (t === 30000) ruins.add('o final nao acaba');
-  } finally { texto = real; OPC.livres = livres; Menu.pilha = []; vaiTitulo(); } return [...ruins];
+    const vistos = [], roda = (nome, fim) => { for (t = 0; t < 30000 && !fim(); t++) { if (J.cena === 'final' && vistos[vistos.length - 1] !== J.fin.ato) vistos.push(J.fin.ato); if (t % 90 === 0) Entrada.aperta('soco'); passo(); if (t % 8 === 0) desenha(); } if (t === 30000) ruins.add(nome + ' nao acaba'); };
+    J.pers = quem; Menu.pilha = []; iniciaFase(FASE_EXTRA - 1); comecaFinal(); roda('o primeiro final', () => J.cena !== 'final'); if (J.cena !== 'jogo' || J.fase !== FASE_EXTRA) ruins.add('o primeiro final nao leva para a fase extra: ' + J.cena + ' ' + J.fase);
+    iniciaFase(FASE_EXTRA); comecaVerdadeiro(); roda('o final verdadeiro', () => J.cena !== 'final' || Menu.topo()); if (!Menu.topo() || Menu.topo().id !== 'zerou') ruins.add('sem menu no fim'); if (vistos.join() !== 'codigo,rio,sol,luz,cinzas,gala,manha') ruins.add('atos: ' + vistos.join());
+  } finally { texto = real; desenhaFala = falas; OPC.livres = livres; Menu.pilha = []; vaiTitulo(); } return [...ruins];
+}
+// Da virada ate o fim verdadeiro, sem apertar nada: o time, as vidas e o placar passam para a fase extra, a Aurora fala antes do chefao e ele morre de verdade. n: jogadores. No console: testaExtra(1), testaExtra(4)
+function testaExtra(n = 1, pula = false) {
+  const ruins = [], livres = OPC.livres; const falas = desenhaFala; desenhaFala = f => { f.l.forEach(s => { if (linhasDaFala(s).length > 2) ruins.push('fala nao cabe: ' + s); }); falas(f); }; 
+  const ok = (v, m) => { if (!v) ruins.push(m); }, roda = (nome, fim, max = 9000, cada) => { let t = 0; for (; t < max && !fim(); t++) { if (cada) cada(t); passo(); if (t % 9 === 0) desenha(); } if (t === max) ruins.push(nome + ': nao chega'); return t; };
+  try {
+    OPC.livres = true; Menu.pilha = []; J.pers = 'ph'; J.mesa = n > 1 ? ['t1', 't2', 'p0', 'p1'].slice(0, n).map((d, i) => ({ d, pers: HEROIS[i] })) : null; iniciaFase(FASE_EXTRA - 1); J.placar = 4321; time().forEach((P, i) => { P.vidas = 5 - i; }); comecaFinal();
+    roda('fase extra', () => J.cena !== 'final', 9000, t => { if (pula && t % 60 === 30) Entrada.aperta('pausa'); }); ok(J.cena === 'jogo' && J.fase === FASE_EXTRA, 'foi parar em ' + J.cena + ' ' + J.fase); ok(time().length === n, 'time com ' + time().length); ok(J.placar === 4321, 'placar ' + J.placar); ok(time().every((P, i) => P.vidas === Math.max(3, 5 - i)), 'vidas ' + time().map(P => P.vidas));
+    J.onda = ONDAS.length - 1; J.cam = CAM_MAX; time().forEach((P, i) => { P.x = CAM_MAX + 40 + i * 20; }); let poses = new Set(); roda('pedido da Aurora', () => J.caida.falou, 4000, t => { if (J.pedido) poses.add(J.caida.pose); if (pula && t === 90) Entrada.aperta('pausa'); }); ok(pula || (poses.has('caida') && poses.has('fraca')), 'poses ' + [...poses]); ok(!J.inimigos.length, 'chefao antes da conversa');
+    roda('chefao', () => J.inimigos.some(e => e.chefe && e.est === 'anda'), 1500); const e = J.inimigos.find(o => o.chefe); ok(e && e.qual === 'cranio', 'chefao errado'); e.hp = 1; fere(e, { dano: 50, dir: 1, forte: true }, e.x, 30); roda('morte', () => J.cena === 'final', 900, () => { for (const P of time()) P.hp = P.hpMax; });
+    roda('menu do fim', () => Menu.topo(), 12000, t => { if (pula && t % 60 === 30) Entrada.aperta('pausa'); }); ok(Menu.topo() && Menu.topo().id === 'zerou', 'sem menu');
+  } catch (e) { ruins.push(e.stack.slice(0, 400)); } finally { desenhaFala = falas; OPC.livres = livres; J.mesa = null; Menu.pilha = []; vaiTitulo(); } return [...new Set(ruins)];
+}
+// Na fase extra, a Aurora chama, ou a cabeca cai, no meio de cada golpe: ninguem fica preso, no ar ou sem a arma. No console: testaInterrompeExtra('gabriel')
+function testaInterrompeExtra(quem, seqs = SEQUENCIAS) {
+  const ruins = [], livres = OPC.livres, solto = () => { for (const a in Entrada.teclado) Entrada.teclado[a] = false; };
+  const confere = (nome, P) => { const q = P.est !== 'livre' ? 'ficou ' + P.est : P.z > 0 ? 'no ar' : travado() ? 'tela travada' : P.preso ? 'segurando robo' : J.escuro > .5 ? 'tela escura' : P.crocs < P.arma ? 'sem a arma ' + P.crocs + '/' + P.arma : ''; if (q) ruins.push(nome + ': ' + q); };
+  try {
+    for (const seq of seqs) for (const quando of [6, 16, 32, 60, 100, 160]) {
+      let P = montaGolpe(quem, FASE_EXTRA), t; P.crocs = P.arma; J.onda = ONDAS.length - 1; J.cam = CAM_MAX - 1; P.x = J.cam + 150; let toca = comecaSequencia(P, seq); for (t = 0; t < quando; t++) { toca(t); J.cam = CAM_MAX - 2; passo(); } J.cam = CAM_MAX;
+      for (t = 0; t < 4000 && !J.caida.falou; t++) { passo(); if (t % 20 === 0) desenha(); } if (!J.caida.falou) { ruins.push(seq + ' Aurora em ' + quando + ': nao fala, ' + P.est); continue; } solto(); J.onda = 0; J.luta = { g: 99, t: 0 }; for (t = 0; t < 700; t++) { P.inv = 9; passo(); } confere(seq + ' Aurora em ' + quando, P);
+      P = montaGolpe(quem, FASE_EXTRA); J.caida.falou = true; J.onda = ONDAS.length - 1; J.cam = CAM_MAX; P.x = CAM_MAX + 150; J.luta = { chefe: true, t: 200 }; const c = novoChefe('cranio', CAM_MAX + 200); c.z = 14; c.est = 'anda'; c.intocavel = false; c.hp = c.hpMax = 9e5; J.inimigos = [c]; toca = comecaSequencia(P, seq);
+      for (t = 0; t < quando; t++) { P.inv = 9; toca(t); passo(); } c.hp = 1; c.intocavel = false; fere(c, { dano: 9, dir: 1, forte: true }, c.x, 40); for (t = 0; t < 1500 && J.cena === 'jogo'; t++) { P.inv = 9; passo(); if (t % 20 === 0) desenha(); }
+      if (J.cena !== 'final') { ruins.push(seq + ' cabeca em ' + quando + ': ' + J.cena + ' ' + P.est); continue; } solto(); for (t = 0; t < 3000 && J.fin.ato === 'cinzas'; t++) { passo(); if (t % 20 === 0) desenha(); if (J.fin.t > 60 && (P.z > 0 || P.est !== 'livre' || travado())) { ruins.push(seq + ' cinzas em ' + quando + ': ' + P.est + ' z ' + P.z); break; } } if (t === 3000) ruins.push(seq + ' cinzas em ' + quando + ': nao acaba');
+    }
+  } finally { OPC.livres = livres; solto(); J.inimigos = []; Menu.pilha = []; vaiTitulo(); } return [...new Set(ruins)];
+}
+// Casos soltos da fase extra. Devolve so o que falhou. No console: testaCasosExtra()
+function testaCasosExtra() {
+  const ruins = [], livres = OPC.livres, tema = Som.musica, ok = (v, m) => { if (!v) ruins.push(m); }, anda = n => { for (let i = 0; i < n; i++) passo(); }, nova = () => { Menu.pilha = []; J.mesa = null; J.resgate = null; J.pers = 'ph'; iniciaFase(FASE_EXTRA); };
+  const aperta = (b, n = 2) => { Entrada.aperta(b); anda(n); };
+  try {
+    OPC.livres = true;
+    // ESC no menu do fim nao recomeca a musica
+    nova(); comecaVerdadeiro(); ato('manha'); J.fin.t = VERDADE_T; anda(80); ok(Menu.topo() && Menu.topo().id === 'zerou', 'sem menu do fim'); let vezes = 0; Som.musica = n => { vezes++; return tema.call(Som, n); }; aperta('pausa', 5); Som.musica = tema; ok(!vezes, 'ESC no menu do fim recomeca a musica'); ok(J.cena === 'final' && Menu.topo(), 'ESC no menu do fim estraga a tela');
+    // onde a tela diz ENTER: SEGUIR, ENTER tem de seguir
+    const real = texto, convida = () => { const l = []; texto = (...a) => { l.push(String(a[0])); return real(...a); }; try { for (J.t = 81; J.t < 90; J.t++) desenha(); } finally { texto = real; } return l.some(s => s.includes('ENTER: SEGUIR')); };
+    for (const [a, de, n] of [['luz', 80, 3], ['luz', 300, 3], ['cinzas', 20, 2]]) { nova(); if (a === 'luz') { J.fase = FASE_EXTRA - 1; J.cena = 'final'; J.t = 100; J.fin = { luz: 0 }; ato('luz'); } else { comecaVerdadeiro(); pulaFesta(FESTA_T); anda(3); J.t = 100; } J.fin.t = de; if (!convida()) continue; for (let i = 0; i < n; i++) aperta('start', 3); ok(J.fin.fala || J.fin.ato !== a, a + ' em ' + de + ': ENTER nao segue (parou em ' + J.fin.t + ')'); }
+    // monstro que sobe para o teto nunca fica intocavel para sempre
+    for (const h of HEROIS) for (const q of [14, 20, 30, 36]) { Menu.pilha = []; J.pers = h; iniciaFase(FASE_EXTRA); J.onda = 0; J.luta = { g: 99, t: 0 }; J.quebra = []; const P = J.ph, e = novoInimigo('lustre', 150, 180); P.x = 130; P.y = 180; P.en = 100; e.hp = e.hpMax = 9e5; e.est = 'ataca'; e.t = 0; J.inimigos = [e]; for (let t = 0; t < 900; t++) { if (t === q) Entrada.aperta('laser'); P.inv = 9; e.espera = 9999; e.vez = t < 60; passo(); } ok(!e.intocavel, `lustre intocavel depois do especial de ${h} em ${q}: ${e.est}`); ok(e.z < 30, `lustre no teto depois do especial de ${h} em ${q}: ${e.est} z ${e.z | 0}`); }
+    // o primeiro jogador sem vidas: o time continua ate o fim
+    Menu.pilha = []; J.mesa = [{ d: 't1', pers: 'ph' }, { d: 't2', pers: 'breno' }]; iniciaFase(FASE_EXTRA); J.onda = ONDAS.length - 1; J.cam = CAM_MAX; J.grupo.forEach((P, i) => { P.x = CAM_MAX + 100 + i * 40; }); const [A, B] = J.grupo; A.vidas = 0; caiDoGrupo(A); let t = 0; for (; t < 4000 && !J.caida.falou; t++) passo(); ok(J.caida.falou, 'com o primeiro caido a Aurora nao fala');
+    for (t = 0; t < 900 && !J.inimigos.some(e => e.chefe && e.est === 'anda'); t++) passo(); const c = J.inimigos.find(e => e.chefe); c.hp = 1; fere(c, { dano: 50, dir: 1, forte: true }, c.x, 30); for (t = 0; t < 900 && J.cena === 'jogo'; t++) { B.hp = B.hpMax; passo(); } ok(J.cena === 'final', 'com o primeiro caido nao chega ao fim'); for (t = 0; t < 12000 && !Menu.topo(); t++) { passo(); if (t % 20 === 0) desenha(); } ok(Menu.topo(), 'com o primeiro caido o final nao acaba');
+    nova(); J.onda = ONDAS.length - 1; J.cam = CAM_MAX; J.ph.x = CAM_MAX + 350; anda(12); ok(J.pedido && !J.pedido.fala && !convida(), 'a Aurora ainda nao falou e a tela ja diz ENTER: SEGUIR'); for (t = 0; t < 400 && !J.pedido.fala; t++) passo(); ok(convida(), 'na fala da Aurora falta o ENTER: SEGUIR');
+    // o capacete e o pendrive que estao no ar voltam para o dono quando a jaula abre
+    for (const [h, seq, tiro] of [['gabriel', 'SSL', 'boliche'], ['cassio', 'L', 'pendrive']]) { const P = montaGolpe(h, 1); J.onda = ONDA_PRESO; J.cam = ONDAS[ONDA_PRESO].cam; P.x = J.jaula.x - 60; P.y = J.jaula.y + 4; J.luta = { g: 99, t: 0, solta: true }; J.jaula.hp = 99; P.crocs = P.arma; const toca = comecaSequencia(P, seq); for (t = 0; t < 200 && !J.proj.some(p => p.tipo === tiro); t++) { toca(t); passo(); } ok(P.crocs < P.arma, tiro + ' nao saiu'); abreJaula(J.jaula); for (t = 0; t < 2500 && J.resgate; t++) passo(); ok(P.crocs === P.arma, 'o resgate some com o ' + tiro); }
+    // alguem entra na partida no meio da conversa
+    nova(); J.onda = ONDAS.length - 1; J.cam = CAM_MAX; J.ph.x = CAM_MAX + 120; for (t = 0; t < 900 && !(J.pedido && J.pedido.fala); t++) passo(); VISTO.pediu = true; anda(3); ok(J.entrando.length, 'ninguem entra durante a conversa'); DISP.t2.aperta('soco'); for (t = 0; t < 5000 && !J.caida.falou; t++) { passo(); if (t % 20 === 0) desenha(); } ok(J.caida.falou, 'com alguem entrando, a conversa nao acaba'); anda(120); ok(time().length === 2, 'quem entrou na conversa nao esta no time: ' + time().length); ok(time().every(P => ['livre', 'levanta', 'dor', 'golpe'].includes(P.est) && P.z === 0), 'quem entrou ficou ' + time().map(P => P.est + P.z));
+  } catch (e) { ruins.push(e.stack.slice(0, 500)); } finally { Som.musica = tema; OPC.livres = livres; J.mesa = null; Menu.pilha = []; vaiTitulo(); } return ruins;
 }
