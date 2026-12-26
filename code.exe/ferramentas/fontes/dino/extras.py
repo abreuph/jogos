@@ -1,0 +1,22 @@
+"""Costas (final), mesa (introducao) e objetos da live do Dino.  python extras.py 1 [nome ...]"""
+import sys
+from gerar_ia import *
+from gerar_poses import q, FIM, MIC
+EST = 'coarse retro pixel art, big square pixels, thick black pixel outline, flat shading with two or three tones per color. Plain magenta background, no shadow, no text, no person, only one object, completely visible with margin.'
+P = dict(
+ costas='The same man of image 1, now seen completely FROM BEHIND: we see only the back of his black beanie, his long dark brown curly hair falling to the shoulders, and the back of his black t-shirt and black pants; the face is not visible and the back of the beanie is plain. He stands still, relaxed, arms down, looking away at the horizon. Same body proportions and size. Same coarse pixel art style. Full body from beanie to shoes visible, plain magenta background, no shadow, no text, only one person.',
+ mesa='The same man of image 1, same face, beanie with red eyes and white grin, long curly hair, beard and black clothes. Now he is sitting on a black office chair at a small dark wooden desk, side view facing the RIGHT side of the image, both hands typing on a keyboard in front of a black computer monitor on the desk, concentrated. A small black streaming microphone on a stand is on the desk. The monitor screen faces the man, so we see it from the side. Same coarse pixel art style. The whole man, the whole chair and the whole desk completely visible, plain magenta background, no floor, no shadow, no text, only one person.',
+ danca2='Redraw the character of image 1 in a new pose. He is dancing: knees bent, hips pushed to the right, his near arm bent in front of his belly and his far arm bent up beside his head, exactly two arms and two hands, happy smile, both feet on the ground.' + FIM,
+ solta='Redraw the character of image 1 in a new pose. He stands with legs apart and a proud smile. One arm is stretched straight forward to the right with an open empty hand, palm facing down. The other arm hangs relaxed at his left side, complete with forearm and hand.' + FIM,
+ grito=f'Redraw the character of image 1 in a new pose. He is screaming with a wide open mouth into one small {MIC} that he holds in his far fist close to his mouth, leaning forward to the right, his other arm stretched back to the left with an open hand, legs apart in a lunge.' + FIM,
+ live='Redraw the character of image 1 in a new pose. He is filming himself: his far arm is stretched to the right holding a black smartphone, his near arm is raised high on the left side making a peace sign with two fingers. Exactly two arms and two hands. Big happy smile, standing with legs apart.' + FIM,
+ tripe='Redraw the character of image 1 in a new pose. He is swinging a black folded camera tripod horizontally like a baseball bat, both hands holding one end of the tripod, the long tripod pointing straight to the right, body twisted, legs apart in a lunge, angry face. Exactly two arms.' + FIM,
+ cadeira='Redraw the character of image 1 in a new pose. He is riding a red and black gaming chair, a normal office gaming chair with a high back, a central metal column and a five-star base with five tiny wheels, rolling fast to the right: he sits leaning back, both legs stretched forward to the right with the shoe soles in front, both arms raised in excitement, shouting happily. He is the same size as in image 1. The whole chair is visible.' + FIM)
+O = dict(o_cadeira='An empty red and black racing style gaming office chair with a high back, a central metal column and a five-star base with small wheels, three-quarter view facing right, ', o_placa='A golden play button award: a big shiny golden rounded rectangle plaque with one big raised triangle play symbol in the center pointing right, front view, ', o_jointao='A big cartoon hand making a thumbs up, bright blue sleeve cuff at the bottom, white glove hand, thumb pointing up, front view, ',
+ o_caixa='A closed cardboard delivery box with brown tape, three-quarter view, ', o_presente='A purple gift box with a big golden ribbon bow on top, front view, ', o_mic='A black handheld microphone with a round silver mesh head, lying diagonal, ')
+if __name__ == '__main__':
+    s = [int(x) for x in sys.argv[1].split(',')]
+    for n in sys.argv[2:] or [*P, *O]:
+        if n in P: gera('p_' + n, P[n], [q], seeds=s, tam=(1088, 1088))
+        else: gera(n, O[n] + EST, [], seeds=s, tam=(512, 512))
+        print(n, flush=True)
