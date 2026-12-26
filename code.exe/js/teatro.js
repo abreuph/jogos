@@ -152,7 +152,7 @@ function feixesDoTeatro(k, t) {      // leque de luz que sai pela abertura
   const [cx, cy] = PORTA_T; g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 9; i++) { const a = -1.57 + (i - 4) * .27 + Math.sin(t * .02 + i) * .05, w = .05 + i % 3 * .025, l = 300 * k; g.globalAlpha = (.16 + .08 * Math.sin(t * .11 + i * 2)) * k; g.fillStyle = i % 2 ? '#e8b0ff' : '#fff'; g.beginPath(); g.moveTo(cx, cy + 20); g.lineTo(cx + Math.cos(a - w) * l, cy + Math.sin(a - w) * l); g.lineTo(cx + Math.cos(a + w) * l, cy + Math.sin(a + w) * l); g.fill(); }
   for (const [r, a, c] of [[86, .1, '#c060ff'], [60, .16, '#e8b0ff'], [38, .26, '#fff'], [20, .6, '#fff']]) { g.globalAlpha = a * k; elipse(cx, cy, Math.round(r * k + Math.sin(t * .2) * 2), Math.round(r * .8 * k), c); } g.restore(); g.globalAlpha = 1;
 }
-function desenhaLuz(f) {
+function desenhaLuzDoTeatro(f) {
   const t = f.t, L = LUZ_T;
   if (t < L.teatro) {
     desenhaSol(PLACAR_T - 1); const k = lim((t - 20) / 140, 0, 1); g.globalAlpha = .5 * k; ret(0, 0, VW, VH, '#3a0a5a'); g.globalAlpha = 1; g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 8; i++) { g.globalAlpha = .1 * k; ret(0, VH - 30 * k * (i + 1), VW, 30 * k * (i + 1), i % 2 ? '#fff' : '#d090ff'); } g.restore(); g.globalAlpha = 1;

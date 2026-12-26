@@ -400,3 +400,9 @@ function testaCasosExtra() {
     nova(); J.onda = ONDAS.length - 1; J.cam = CAM_MAX; J.ph.x = CAM_MAX + 120; for (t = 0; t < 900 && !(J.pedido && J.pedido.fala); t++) passo(); VISTO.pediu = true; anda(3); ok(J.entrando.length, 'ninguem entra durante a conversa'); DISP.t2.aperta('soco'); for (t = 0; t < 5000 && !J.caida.falou; t++) { passo(); if (t % 20 === 0) desenha(); } ok(J.caida.falou, 'com alguem entrando, a conversa nao acaba'); anda(120); ok(time().length === 2, 'quem entrou na conversa nao esta no time: ' + time().length); ok(time().every(P => ['livre', 'levanta', 'dor', 'golpe'].includes(P.est) && P.z === 0), 'quem entrou ficou ' + time().map(P => P.est + P.z));
   } catch (e) { ruins.push(e.stack.slice(0, 500)); } finally { Som.musica = tema; OPC.livres = livres; J.mesa = null; Menu.pilha = []; vaiTitulo(); } return ruins;
 }
+// A luz da introducao tem de aparecer na tela: conta os pontos claros no meio dela, com e sem a luz. No console: testaLuz()
+function testaLuz() {
+  const f = {}, conta = () => { const k = tela.width / VW, d = g.getImageData(Math.round(177 * k), Math.round(47 * k), Math.round(30 * k), Math.round(30 * k)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 235 && d[i + 1] > 190) n++; return n / (d.length / 4); };
+  J.t = 0; g.save(); desenhaRuina({ luz: 0 }); const sem = conta(); desenhaRuina({ luz: 1 }); const com1 = conta(); g.restore(); if (com1 < sem + .3) f['a luz nao aparece'] = [sem, com1];
+  return Object.keys(f).length ? f : 'ok';
+}
