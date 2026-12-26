@@ -61,6 +61,16 @@ const Som = {
       poder() { const t = s.ctx.currentTime; [392, 523, 659, 784, 1047].forEach((f, i) => s.tom('square', f, f, .22, .12, t + i * .09)); },
       alarme() { const t = s.ctx.currentTime; for (let i = 0; i < 4; i++) s.tom('sawtooth', 440, 330, .34, .13, t + i * .4); },
       vai() { const t = s.ctx.currentTime; s.tom('square', 880, 880, .08, .1, t); s.tom('square', 1175, 1175, .14, .1, t + .1); },
+      like() { const t = s.ctx.currentTime; s.tom('sine', 880, 900, .08, .16, t); s.tom('sine', 1320, 1340, .16, .16, t + .07); },
+      notifica() { s.tom('sine', 1100 + Math.random() * 500, 1500, .06, .09); },
+      agua() { s.chiado(.34, .42, 700, 'bandpass', 0, 2400); s.chiado(.22, .3, 3200, 'lowpass', s.ctx.currentTime + .06, 500); s.tom('sine', 260, 90, .16, .2); },
+      apito() { const t = s.ctx.currentTime; for (const k of [0, .13]) { s.tom('square', 2350, 2300, .09, .05, t + k); s.tom('sine', 2480, 2420, .09, .09, t + k); } },
+      corrente() { const t = s.ctx.currentTime; for (let i = 0; i < 3; i++) s.chiado(.02, .12, 5200, 'highpass', t + i * .03); },
+      ventania() { s.chiado(.8, .4, 500, 'bandpass', 0, 1500); s.chiado(.6, .2, 1800, 'bandpass', 0, 600); },
+      sino() { const t = s.ctx.currentTime; for (const [f, k] of [[1568, 0], [2093, .1], [1568, .2]]) { s.tom('triangle', f, f * .99, .3, .14, t + k); s.tom('sine', f * 2.4, f * 2.3, .2, .05, t + k); } },
+      flash() { s.chiado(.05, .4, 6000, 'highpass'); s.tom('square', 2200, 300, .05, .12); s.tom('sine', 2600, 4200, .5, .04, s.ctx.currentTime + .08); },
+      grito() { s.tom('sawtooth', 320, 520, .22, .18); s.tom('square', 480, 300, .26, .1); s.chiado(.24, .3, 1500, 'bandpass', 0, 2600); },
+      batida() { s.tom('triangle', 130, 46, .14, .4); s.chiado(.05, .14, 7000, 'highpass', s.ctx.currentTime + .11); },
       nega() { s.tom('square', 150, 120, .12, .12); },
       vitoria() { const t = s.ctx.currentTime; [392, 392, 392, 523, 659, 587, 659, 784].forEach((f, i) => { s.tom('square', f, f, .24, .12, t + i * .16); s.tom('triangle', f / 2, f / 2, .24, .16, t + i * .16); }); },
     })[n]?.();
@@ -91,11 +101,12 @@ const Som = {
     while (this.prox < agora + .12) {
       const p = this.passo, i = p % 16, comp = p / 16 | 0, tr = m.muda[(comp >> 1) % 4], t = this.prox, hz = n => 440 * 2 ** ((n - 69) / 12);
       if (m.baixo[i]) this.tom('sawtooth', hz(m.baixo[i] + tr), hz(m.baixo[i] + tr), dur * 1.5, .1, t);
-      if (i % 8 === 0 || (i === 10 && comp % 2)) this.tom('triangle', 130, 36, .14, .34, t);
-      if (i % 8 === 4) { this.chiado(.12, .16, 1700, 'highpass', t); this.tom('triangle', 220, 120, .07, .12, t); }
+      if (m.bumbo ? m.bumbo.includes(i) : i % 8 === 0 || (i === 10 && comp % 2)) this.tom('triangle', 130, 36, .14, .34, t);
+      if (m.sino && m.sino.includes(i)) { this.tom('square', 1180, 1120, .05, .05, t); this.tom('triangle', 1770, 1700, .08, .08, t); }      // batida de lata do brega funk
+      if (m.caixa ? m.caixa.includes(i) : i % 8 === 4) { this.chiado(.12, .16, 1700, 'highpass', t); this.tom('triangle', 220, 120, .07, .12, t); }
       if (i % 2 === 0) this.chiado(.03, .05, 7000, 'highpass', t);
       const sl = m.solo[p % 32];
-      if (sl && comp % 8 >= 2) this.tom('square', hz(sl + tr), hz(sl + tr), dur * 2.2, .045, t);
+      if (sl && (m.direto || comp % 8 >= 2)) this.tom('square', hz(sl + tr), hz(sl + tr), dur * 2.2, .045, t);
       if (i % 4 === 2 && comp % 8 >= 4) [0, 7, 12].forEach(k => this.tom('square', hz(m.baixo[0] + 12 + tr + k), hz(m.baixo[0] + 12 + tr + k), dur, .022, t));
       this.passo++; this.prox += dur;
     }

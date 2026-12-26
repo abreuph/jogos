@@ -9,14 +9,14 @@ const CHEFES = {
   overlord: { nome: 'OVERLORD-PHANTOM', sub: 'O SENHOR DO CODE.EXE', hp: 1250, larg: 20, alt: 104, vel: 1, dist: 96, voa: 12, cor: '#d06aff', entra: 'desce', perto: ['raio', 'mergulho', 'laminas'], longe: ['laminas', 'orbe', 'raio', 'mergulho'], especial: 'julgamento', poder: 'JULGAMENTO FINAL', dica: 'FIQUE LONGE DAS COLUNAS DE LUZ', queda: 'MANAUS ESTÁ LIVRE!' },
 };
 function novoChefe(qual, x) {
-  const f = CHEFES[qual], e = { chefe: true, tipo: qual, qual, f: { nome: f.nome, pontos: 5000 }, x, y: 178, z: 0, vx: 0, vz: 0, dir: -1, hp: f.hp, hpMax: f.hp, larg: f.larg, alt: f.alt, prof: 8, est: 'entra', t: 0, anda: 0, carga: 0, etapa: 1, intocavel: true, espera: 60, ultimo: '', brilha: 0, alfa: 1 };
+  const f = CHEFES[qual], e = { chefe: true, tipo: qual, qual, f: { nome: f.nome, pontos: 5000 }, x, y: 178, z: 0, vx: 0, vz: 0, dir: -1, hp: f.hp * vidaGrupo(true), hpMax: f.hp * vidaGrupo(true), larg: f.larg, alt: f.alt, prof: 8, est: 'entra', t: 0, anda: 0, carga: 0, etapa: 1, intocavel: true, espera: 60, ultimo: '', brilha: 0, alfa: 1 };
   if (['cai', 'fio'].includes(f.entra)) e.z = 250; if (f.entra === 'desce') e.z = 200; if (['esteira', 'lamina'].includes(f.entra)) e.x = J.cam + VW + 90; return e;
 }
 const lento = e => ATAQUES[e.est] && e.ritmo ? e.ritmo : e.etapa === 1 ? 1 : e.etapa === 2 ? .86 : .72;      // etapas finais preparam mais rapido
 const bocaC = (e, a) => (CHEFES[e.qual].boca || {})[a] || SPRITES[e.qual].boca[a];      // ponta da arma no desenho
 const noChefe = (e, dx, dz) => [e.x + e.dir * dx, e.z + dz];
 // acerta o heroi se ele estiver na frente, entre a e b
-function atinge(e, dano, a, b, dy = 15, alto = 66) { const P = J.ph, d = (P.x - e.x) * e.dir; return d > a && d < b && Math.abs(P.y - e.y) < dy && P.z < e.z + alto && machuca(dano, e.dir, true); }
+function atinge(e, dano, a, b, dy = 15, alto = 66) { return emPe().filter(P => { const d = (P.x - e.x) * e.dir; return d > a && d < b && Math.abs(P.y - e.y) < dy && P.z < e.z + alto && com(P, () => machuca(dano, e.dir, true)); }).length > 0; }
 function choque(x, y, v = 2.7, dano = 12) { J.proj.push({ tipo: 'choque', x, y, z: 0, r: 6, v, max: 330, dano, t: 0 }); treme(10); Som.toca('grande'); solta(16, x, y, 0, POEIRA, 3, 3); }
 function coluna(x, y, cor, aviso = 40, dano = 14, r = 15) { J.proj.push({ tipo: 'coluna', x: lim(x, J.cam + 8, J.cam + VW - 8), y: lim(y, RUA_MIN, RUA_MAX), z: 0, cor, aviso, dano, r, t: 0 }); }
 function missil(x, y, grande, z = 210) { J.proj.push({ tipo: 'missil', x: lim(x, J.cam + 12, J.cam + VW - 12), y: lim(y, RUA_MIN, RUA_MAX), z, z0: z, vz: grande ? .4 : 1, t: 0, grande }); }
@@ -177,7 +177,7 @@ function descansa(e, n) { muda(e, 'anda'); e.espera = n * lento(e) + rnd(0, 26);
 function fereChefe(e, d) {
   const f = CHEFES[e.qual], A = ATAQUES[e.est];
   if (e.hp <= 0) {
-    e.hp = 0; muda(e, e.qual === 'overlord' ? 'ajoelha' : 'destruido'); Object.assign(e, { intocavel: true, linha: false, feixe: null, cortes: null, alvo: null, bola: 0, sombraAlvo: false, alfa: 1 }); J.placar += 5000; J.abatidos++; J.proj = J.proj.filter(p => p.tipo === 'croc' || p.tipo === 'ciranda');
+    e.hp = 0; muda(e, e.qual === 'overlord' ? 'ajoelha' : 'destruido'); Object.assign(e, { intocavel: true, linha: false, feixe: null, cortes: null, alvo: null, bola: 0, sombraAlvo: false, alfa: 1 }); J.placar += 5000; J.abatidos++; J.proj = J.proj.filter(p => p.tipo === 'ciranda');
     for (const o of J.inimigos) if (o !== e && o.hp > 0) { o.hp = 0; muda(o, 'voando'); o.vz = 3; o.z = Math.max(1, o.z); }
     Som.musica(null); return;
   }

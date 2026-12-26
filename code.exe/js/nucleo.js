@@ -23,7 +23,7 @@ const lim = (v, a, b) => v < a ? a : v > b ? b : v;
 
 // ---------- imagens
 const IMG = {}, BRANCO = {};
-const CENARIO = ['predios', 'carro0', 'carro1', 'carro2', ...IMAGENS_FASES];
+const CENARIO = ['carro0', 'carro1', 'carro2', ...IMAGENS_FASES];
 function carregar() {
   return Promise.all([...Object.keys(SPRITES), ...CENARIO].map(n => new Promise((ok, erro) => {
     const im = new Image();
@@ -51,6 +51,11 @@ function quadro(folha, q, x, y, branco, w, h) {
   g.drawImage(branco ? silhueta(folha) : IMG[folha], q % s.cols * s.w * e, Math.floor(q / s.cols) * s.h * e, w * e, h * e, x, y, w, h);
   g.imageSmoothingEnabled = false;
 }
+// cenario com o dobro de pontos (2 por ponto do jogo): as medidas aqui sao sempre as do jogo
+function cenario(nome, sx, sy, w, h, x, y, lw = w, lh = h) {
+  const e = 2; g.imageSmoothingEnabled = ESC % e > 0; g.drawImage(IMG[nome], Math.round(sx * e), Math.round(sy * e), Math.round(w * e), Math.round(h * e), x, y, lw, lh); g.imageSmoothingEnabled = false;
+}
+const telaInteira = (nome, x = 0, y = 0) => cenario(nome, 0, 0, VW, VH, x, y);
 function sprite(folha, anim, i, x, y, dir = 1, op = {}) {
   const s = SPRITES[folha], l = s.anims[anim], q = l[Math.floor(i) % l.length];
   g.save();
@@ -94,6 +99,13 @@ const TECLAS = {
   KeyJ: 'soco', KeyZ: 'soco', KeyK: 'chute', KeyX: 'chute', KeyL: 'crocs', KeyC: 'crocs', KeyI: 'laser', KeyV: 'laser',
   KeyU: 'especial', KeyB: 'especial', Space: 'pulo', KeyH: 'pulo', KeyN: 'pulo', ShiftLeft: 'corre', ShiftRight: 'corre', Enter: 'start', NumpadEnter: 'start', KeyP: 'pausa', Escape: 'pausa', KeyM: 'mudo' };
 const PAD = { 0: 'pulo', 1: 'chute', 2: 'soco', 3: 'crocs', 4: 'especial', 5: 'laser', 7: 'corre', 9: 'start', 12: 'cima', 13: 'baixo', 14: 'esq', 15: 'dir' };
+const controles = () => navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+function botoes(p) {      // o que esta apertado neste controle
+  const l = {}; if (!p) return l;
+  for (const i in PAD) if (p.buttons[i] && p.buttons[i].pressed) l[PAD[i]] = true;
+  if (p.axes[0] < -.4) l.esq = true; if (p.axes[0] > .4) l.dir = true; if (p.axes[1] < -.4) l.cima = true; if (p.axes[1] > .4) l.baixo = true;
+  return l;
+}
 const Entrada = {
   teclado: {}, pad: {}, buf: {}, toque: {}, duplo: 0, usouPad: false,
   tem(a) { return !!(this.teclado[a] || this.pad[a]); },
@@ -104,15 +116,9 @@ const Entrada = {
   },
   quer(a) { if (this.buf[a] > 0) { this.buf[a] = 0; return true; } return false; },
   quadro() {
-    const p = navigator.getGamepads && [...navigator.getGamepads()].find(Boolean);
-    if (p) {
-      const novo = {};
-      for (const i in PAD) if (p.buttons[i] && p.buttons[i].pressed) novo[PAD[i]] = true;
-      if (p.axes[0] < -.4) novo.esq = true; if (p.axes[0] > .4) novo.dir = true;
-      if (p.axes[1] < -.4) novo.cima = true; if (p.axes[1] > .4) novo.baixo = true;
-      for (const a in novo) if (!this.pad[a]) { this.aperta(a); this.usouPad = true; }
-      this.pad = novo;
-    } else this.pad = {};
+    const novo = Object.assign({}, ...controles().map(botoes));      // qualquer controle mexe nos menus e no jogo de um so
+    for (const a in novo) if (!this.pad[a]) { this.aperta(a); this.usouPad = true; }
+    this.pad = novo;
   },
   gasta() { for (const a in this.buf) if (this.buf[a] > 0) this.buf[a]--; for (const a in this.toque) if (this.toque[a] > 0) this.toque[a]--; },
   limpa() { this.buf = {}; this.duplo = 0; },

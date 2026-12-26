@@ -73,8 +73,8 @@ function explodeMoto(P, m) {
   for (const q of J.quebra) if (naTela(q, 0)) quebraEm(q.x, q.y, 1, 2);
 }
 function atualizaMotos() {
-  for (const m of J.motos) { m.t++; if (m.louca) { if (J.ph.est !== 'motofim') m.fim = true; continue; } if (!m.chega) { m.vx += m.dir * .25; m.x += m.vx; } if ((!m.chega && Math.abs(m.x - J.cam - VW / 2) > VW) || m.t > 300) m.fim = true; }
-  if (J.ph.est !== 'assobia') J.motos = J.motos.filter(m => !m.chega);
+  for (const m of J.motos) { m.t++; if (m.louca) { if (donoDe('gabriel').est !== 'motofim') m.fim = true; continue; } if (!m.chega) { m.vx += m.dir * .25; m.x += m.vx; } if ((!m.chega && Math.abs(m.x - J.cam - VW / 2) > VW) || m.t > 300) m.fim = true; }
+  if (donoDe('gabriel').est !== 'assobia') J.motos = J.motos.filter(m => !m.chega);
   J.motos = J.motos.filter(m => !m.fim);
 }
 function desenhaMotoSo(m) { elipse(m.x - J.cam, m.y, 30, 3, 'rgba(12,8,20,.5)'); sprite('moto', 'vazia', m.t / 3, m.x - J.cam + (m.pavio ? m.pavio % 4 < 2 ? 1 : -1 : 0), m.y, m.dir, { branco: m.pavio % 6 > 2 }); }

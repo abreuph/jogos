@@ -32,6 +32,7 @@ function atualizaEfeitos() {
 function desenhaParticula(p) {
   const x = p.x - J.cam, y = p.y - p.z;
   if (p.eco) return sprite(p.eco[0], p.eco[1], p.eco[2], x, y, p.dir, { alfa: Math.min(.6, p.t / 24) });
+  if (p.emote) return sprite('live', p.emote, J.t / 5, x, y, 1, { alfa: Math.min(1, p.t / 12) });
   if (p.txt) return texto(p.txt, lim(x - larg(p.txt) / 2, 4, VW - 4 - larg(p.txt)), Math.max(54, y), p.c);
   if (p.estrela) { const r = p.estrela * p.t / 7; for (let i = -r; i <= r; i++) { const w = Math.max(1, (r - Math.abs(i)) / 3.5); ret(x + i, y - w / 2, 1, w, '#fff'); ret(x - w / 2, y + i, w, 1, '#ffe89a'); } return; }
   if (p.bola) { const k = p.t / p.t0, r = Math.max(1, Math.round(p.bola * (.4 + k * .7))); elipse(x, y, r, r, k > .7 ? '#fff2b0' : k > .45 ? '#ffb03c' : k > .25 ? '#d8502c' : '#4a2a44'); return; }
@@ -44,13 +45,14 @@ function desenhaAnel(a) {
 
 // ---------- projeteis
 function atualizaProj() {
-  const P = J.ph;
   for (const p of J.proj) {
-    p.t++;
-    if (['croc', 'sola', 'gol', 'ciranda'].includes(p.tipo)) { projPH(p, P);
+    if (emGrupo()) J.ph = alvoDoTiro(p); const P = J.ph; p.t++;
+    if (['sola', 'gol', 'ciranda'].includes(p.tipo)) { projPH(p, P);
     } else if (p.tipo === 'boliche') { rolaCapacete(p, P);
     } else if (['pendrive', 'bug', 'parede', 'clone', 'energia'].includes(p.tipo)) { projCassio(p, P);
     } else if (['sentinela', 'mega'].includes(p.tipo)) { projBreno(p, P);
+    } else if (PROJ_DINO.includes(p.tipo)) { projDino(p, P);
+    } else if (PROJ_GUSTAVO.includes(p.tipo)) { projGustavo(p, P);
     } else if (PROJ_CHEFE.includes(p.tipo)) { projChefe(p, P);
     } else if (PROJ_MONSTRO.includes(p.tipo)) { projMonstro(p, P);
     } else if (p.tipo === 'bala') {
@@ -70,18 +72,19 @@ function atualizaProj() {
       if (p.z <= 0) { p.fim = true; explosao(p.x, p.y, 4, p.grande ? 1.7 : 1); const k = p.grande ? 1.5 : 1; if (Math.abs(P.x - p.x) < 24 * k && Math.abs(P.y - p.y) < 13 * k && P.z < 26) machuca(p.grande ? 16 : 13, P.x < p.x ? -1 : 1, true); }
     } else if (p.tipo === 'choque') {                       // onda no chao: pule!
       p.r += p.v; if (p.t % 2) for (const s of [-1, 1]) solta(1, p.x + s * p.r, p.y, 0, ['#c8b8d0', '#8a7a98', '#ffb03c'], 1.6, 3);
-      const d = Math.hypot(P.x - p.x, (P.y - p.y) * 2.2);
-      if (!p.bateu && Math.abs(d - p.r) < 9 && P.z < 9 && machuca(p.dano, P.x < p.x ? -1 : 1, true)) p.bateu = true;
+      p.pegou = p.pegou || new Set(); for (const Q of emPe()) if (!p.pegou.has(Q) && Math.abs(Math.hypot(Q.x - p.x, (Q.y - p.y) * 2.2) - p.r) < 9 && Q.z < 9 && com(Q, () => machuca(p.dano, Q.x < p.x ? -1 : 1, true))) p.pegou.add(Q);
       if (p.r > p.max) p.fim = true;
     }
   }
-  J.proj = J.proj.filter(p => !p.fim);
+  J.proj = J.proj.filter(p => !p.fim); if (emGrupo()) J.ph = lider();
 }
 function desenhaProj(p) {
   const x = p.x - J.cam, y = p.y - p.z;
   if (['pendrive', 'bug', 'parede', 'clone', 'energia'].includes(p.tipo)) desenhaProjCassio(p, x, y);
-  else if (['croc', 'sola', 'gol', 'ciranda'].includes(p.tipo)) desenhaProjPH(p, x, y);
+  else if (['sola', 'gol', 'ciranda'].includes(p.tipo)) desenhaProjPH(p, x, y);
   else if (['sentinela', 'mega'].includes(p.tipo)) desenhaProjBreno(p, x, y);
+  else if (PROJ_DINO.includes(p.tipo)) desenhaProjDino(p, x, y);
+  else if (PROJ_GUSTAVO.includes(p.tipo)) desenhaProjGustavo(p, x, y);
   else if (PROJ_CHEFE.includes(p.tipo)) desenhaProjChefe(p, x, y);
   else if (PROJ_MONSTRO.includes(p.tipo)) desenhaProjMonstro(p, x, y);
   else if (p.tipo === 'boliche') { sprite('obj', 'capacete', p.giro, x, y + 19, p.vx < 0 ? -1 : 1); if (Math.abs(p.vx) < .3 && J.t % 30 < 18) { ret(x - 3, y - 20, 7, 1, '#ffd65a'); ret(x - 2, y - 19, 5, 1, '#ffd65a'); ret(x - 1, y - 18, 3, 1, '#ffd65a'); ret(x, y - 17, 1, 1, '#ffd65a'); } }

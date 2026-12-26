@@ -51,14 +51,13 @@ const CACO = { caixa: ['#a0683a', '#683e24', '#d0965a'], tambor: ['#3474a8', '#6
 function novoItem(tipo, x, y, z = 6) { return { tipo, x: lim(x, J.cam + 16, J.cam + VW - 16), y: lim(y, RUA_MIN + 2, RUA_MAX), z, vz: z > 20 ? 0 : 3, t: 0 }; }
 /* n: fase; segue: vem da fase anterior e guarda vidas, melhorias e placar */
 function iniciaFase(n = J.fase || 0, segue = null) {
-  escolheFase(n); const P = novoHeroi(J.pers, 60);
-  for (const p of PREMIOS.slice(0, n).flat()) P.pod[p] = true;
-  if (segue) Object.assign(P, { vidas: Math.max(3, segue.vidas), en: 100 });
+  escolheFase(n); const l = (J.mesa || [{ pers: J.pers }]).map((m, i) => Object.assign(novoHeroi(m.pers, 60 + i * 26), J.mesa ? { ctl: DISP[m.d], y: [180, 196, 166, 204][i] } : {})), P = l[0]; J.grupo = J.mesa ? l : null;
+  l.forEach((q, i) => { for (const p of PREMIOS.slice(0, n).flat()) q.pod[p] = true; if (segue) Object.assign(q, { vidas: Math.max(3, segue.vidas[i] || 0), en: 100 }); });
   Object.assign(J, { cena: 'jogo', t: 0, cam: 0, inimigos: [], proj: [], part: [], aneis: [], itens: [], avisos: [], placar: segue ? segue.placar : 0, combo: 0, comboT: 0, comboMax: segue ? segue.comboMax : 0, abatidos: segue ? segue.abatidos : 0, tempo: segue ? segue.tempo : 0, onda: 0, luta: null, vai: 0, alvo: null, clarao: 0, verde: 0, escuro: 0, travaA: 0, tremor: 0, congela: 0, continues: segue ? segue.continues : 0, ph: P, motos: [], aliados: [] });
   J.quebra = F.quebra.map(([x, tipo, y, item]) => ({ x, y, tipo, item, z: 0, hp: tipo === 'tambor' ? 2 : 1, t: 0 }));
-  avisa('FASE ' + (n + 1) + ': ' + F.nome, F.sub, F.cor, 150); Som.musica(F.musica); Entrada.limpa(); if (!segue) J.part.push({ txt: 'ESPAÇO: PULAR', x: 80, y: 190, z: 78, vx: 0, vy: 0, vz: 0, g: 0, c: '#ffd65a', t: 330 });
+  avisa('FASE ' + (n + 1) + ': ' + F.nome, F.sub, F.cor, 150); Som.musica(F.musica); Entrada.limpa(); if (!segue && !J.mesa) J.part.push({ txt: 'ESPAÇO: PULAR', x: 80, y: 190, z: 78, vx: 0, vy: 0, vz: 0, g: 0, c: '#ffd65a', t: 330 });
 }
-function proximaFase() { iniciaFase(J.fase + 1, { vidas: J.ph.vidas, placar: J.placar, comboMax: J.comboMax, abatidos: J.abatidos, tempo: J.tempo, continues: J.continues }); }
+function proximaFase() { iniciaFase(J.fase + 1, { vidas: time().map(P => P.vidas), placar: J.placar, comboMax: J.comboMax, abatidos: J.abatidos, tempo: J.tempo, continues: J.continues }); }
 function quebraEm(x, y, dx, dy) {
   let ok = false;
   for (const q of J.quebra) if (!q.q && !(q.t > 0) && Math.abs(q.x - x) < dx + 11 && Math.abs(q.y - y) < dy) {
@@ -68,13 +67,13 @@ function quebraEm(x, y, dx, dy) {
   return ok;
 }
 function detona(q) {
-  explosao(q.x, q.y, 16, 1.7); J.aneis.push({ x: q.x, y: q.y, z: 0, r: 8, v: 5, t: 13, c: '#ff6e4a', chao: true }); const P = J.ph;
+  explosao(q.x, q.y, 16, 1.7); J.aneis.push({ x: q.x, y: q.y, z: 0, r: 8, v: 5, t: 13, c: '#ff6e4a', chao: true }); 
   for (const e of alvos()) if (Math.abs(e.x - q.x) < 62 + e.larg && Math.abs(e.y - q.y) < 30 + (e.prof || 0)) fere(e, { dano: 32, emp: 4, sobe: 4.4, cai: true, dir: Math.sign(e.x - q.x) || 1, peso: 50, forte: true, energia: 0 }, e.x, 24);
-  if (Math.abs(P.x - q.x) < 30 && Math.abs(P.y - q.y) < 15 && P.z < 30) machuca(8, Math.sign(P.x - q.x) || 1, true);
+  for (const P of emPe()) if (Math.abs(P.x - q.x) < 30 && Math.abs(P.y - q.y) < 15 && P.z < 30) com(P, () => machuca(8, Math.sign(P.x - q.x) || 1, true));
   quebraEm(q.x, q.y, 50, 26);
 }
-function entra(grupo) { grupo.forEach((tipo, i) => { const s = i % 2 ? -1 : 1;
-  if (tipo.endsWith('^')) { const e = novoInimigo(tipo.slice(0, -1), lim(J.ph.x + (i - (grupo.length - 1) / 2) * 74 + rnd(-14, 14), J.cam + 30, J.cam + VW - 30), rnd(RUA_MIN + 8, RUA_MAX - 8)); e.est = 'queda'; e.z = 210 + i * 46; J.inimigos.push(e); return; }
+function entra(grupo) { grupo = engrossa(grupo); grupo.forEach((tipo, i) => { const s = i % 2 ? -1 : 1;
+  if (tipo.endsWith('^')) { const e = novoInimigo(tipo.slice(0, -1), lim(sorteia(emPe()).x + (i - (grupo.length - 1) / 2) * 74 + rnd(-14, 14), J.cam + 30, J.cam + VW - 30), rnd(RUA_MIN + 8, RUA_MAX - 8)); e.est = 'queda'; e.z = 210 + i * 46; J.inimigos.push(e); return; }
   J.inimigos.push(novoInimigo(tipo, s > 0 ? J.cam + VW + 24 + i * 16 : J.cam - 24 - i * 16, rnd(RUA_MIN + 6, RUA_MAX - 6))); }); }
 
 const CHEGADA = { gigas: 'ALGO ENORME ESTÁ CAINDO DO CÉU', juggernaut: 'A PONTE ESTÁ TREMENDO', samurai: 'UMA LÂMINA BRILHA NO ESCURO', aracne: 'TEM ALGUMA COISA NAS ÁRVORES', overlord: 'O CÉU SE ABRIU SOBRE O RIO' };
@@ -86,26 +85,27 @@ function atualizaFase() {
     else if (!J.inimigos.length) {
       if (L.g < o.grupos.length) { if (++L.t > 24) { entra(o.grupos[L.g++]); L.t = 0; } }
       else if (o.premio && !P.pod[o.premio]) { if (!L.premio) { L.premio = true; J.itens.push({ ...novoItem(o.premio, J.cam + 230, 180, 150), poder: true }); Som.toca('item'); } }
-      else { J.luta = null; J.onda++; J.vai = 200; Som.toca('vai'); }
+      else { J.luta = null; J.onda++; voltamOsCaidos(); J.vai = 200; Som.toca('vai'); }
     } else if (L.g < o.grupos.length && J.inimigos.length <= 1) { if (++L.t > 50) { entra(o.grupos[L.g++]); L.t = 0; } }
   } else {
     if (J.vai > 0) J.vai--;
     if (o && J.cam >= o.cam - .5) { J.luta = o.chefe ? { chefe: true, t: 0 } : { g: 0, t: 20 }; J.vai = 0; if (o.nome) avisa(...o.nome, '#8cf082', 120); }
-    const trava = o ? o.cam : CAM_MAX, alvo = lim(P.x - 165, J.cam, trava);
-    J.cam += lim((alvo - J.cam) * .12, 0, 3.4); if (trava - J.cam < 1 && alvo === trava) J.cam = trava;
+    const trava = o ? o.cam : CAM_MAX, alvo = lim(emPe().reduce((s, q) => s + q.x, 0) / emPe().length - 165, J.cam, trava);
+    J.cam += lim((alvo - J.cam) * .12, 0, 3.4); if (trava - J.cam < 1 && alvo === trava) J.cam = trava; if (emGrupo()) for (const q of emPe()) q.x = Math.max(q.x, J.cam + 14);      // quem ficou para tras e trazido pela borda da tela
   }
   atualizaMotos(); atualizaAliados();
   for (const q of J.quebra) if (q.t > 0) q.t--;
   for (const i of J.itens) {
     i.t++; if (i.z > 0 || i.vz > 0) { i.vz -= i.poder ? .06 : .2; i.z = Math.max(0, i.z + i.vz); if (i.z === 0) i.vz = 0; }
-    const dx = P.x - i.x, dy = P.y - i.y; if (i.poder && i.z < 2 && Math.hypot(dx, dy) < 60) { i.x += Math.sign(dx) * 1.6; i.y += Math.sign(dy) * .8; }
+    if (emGrupo()) J.ph = perto(emPe(), i); const P = J.ph, dx = P.x - i.x, dy = P.y - i.y; if (i.poder && i.z < 2 && Math.hypot(dx, dy) < 60) { i.x += Math.sign(dx) * 1.6; i.y += Math.sign(dy) * .8; }
     if (i.z < 20 && i.t > 14 && Math.abs(dx) < 15 && Math.abs(dy) < 11 && P.z < 24 && P.hp > 0) pega(i);
   }
-  J.itens = J.itens.filter(i => !i.fim);
+  J.itens = J.itens.filter(i => !i.fim); if (emGrupo()) J.ph = lider();
 }
 function pega(i) {
   const P = J.ph; i.fim = true;
-  if (i.poder) { P.pod[i.tipo] = true; P.en = 100; P.hp = Math.min(P.hpMax, P.hp + 25); avisa(...ficha().poder[i.tipo]); Som.toca('poder'); treme(3); J.aneis.push({ x: P.x, y: P.y, z: 26, r: 6, v: 4, t: 18, c: '#ffd65a' }); solta(24, P.x, P.y, 26, ['#ffd65a', '#fff'], 3); J.placar += 1000; return; }
+  if (i.poder) { for (const q of time()) { q.pod[i.tipo] = true; q.en = 100; q.hp = Math.min(q.hpMax, q.hp + 25); }      // a melhoria vale para o time todo
+     avisa(...ficha().poder[i.tipo]); Som.toca('poder'); treme(3); J.aneis.push({ x: P.x, y: P.y, z: 26, r: 6, v: 4, t: 18, c: '#ffd65a' }); solta(24, P.x, P.y, 26, ['#ffd65a', '#fff'], 3); J.placar += 1000; return; }
   Som.toca('item'); J.placar += 100;
   if (i.tipo === 'pilha') { P.en = Math.min(100, P.en + 45); flutua('+ENERGIA', P.x, P.y, 62, '#46ecff'); }
   else { const c = i.tipo === 'acai' ? 60 : 28; P.hp = Math.min(P.hpMax, P.hp + c); flutua(i.tipo === 'acai' ? 'AÇAÍ! +60' : 'COXINHA! +28', P.x, P.y, 62, '#8cf082'); }
@@ -114,19 +114,19 @@ function pega(i) {
 // fundo de Manaus ao longe (anda mais devagar), piso e ruinas do primeiro plano
 function desenhaCenario(cam) {
   const n = J.fase || 0, C = CENAS[n], [wf, w] = TAM_FASES['f' + (n + 1)]; cam = Math.round(cam);
-  const h = Math.round(cam / CAM_MAX * (wf - VW));
-  g.drawImage(IMG['f' + (n + 1) + '_fundo'], h, 0, VW, 146, 0, 0, VW, 146);
-  const im = IMG['f' + (n + 1) + '_piso']; for (let x = -(cam % w); x < VW; x += w) g.drawImage(im, 0, 0, w, 80, x, CHAO, w, 80);
+  const h = Math.round(cam / CAM_MAX * (wf - VW) * 2) / 2;
+  cenario('f' + (n + 1) + '_fundo', h, 0, VW, 146, 0, 0);
+  for (let x = -(cam % w); x < VW; x += w) cenario('f' + (n + 1) + '_piso', 0, 0, w, 80, x, CHAO);
   for (const [nome, x, vira, dy = 0] of C.cena) {
     const o = OBJETOS[nome], s = x - cam; if (s > VW + o.w || s + o.w < -20) continue;
-    g.save(); g.translate(s + (vira ? o.w : 0), CHAO + 6 + dy - o.h); if (vira) g.scale(-1, 1); g.drawImage(IMG[o.im || 'o_' + nome], (o.sx || 0) * o.e, 0, o.w * o.e, o.h * o.e, 0, 0, o.w, o.h); g.restore();
+    g.save(); g.translate(s + (vira ? o.w : 0), CHAO + 6 + dy - o.h); if (vira) g.scale(-1, 1); cenario('o_' + nome, 0, 0, o.w, o.h, 0, 0); g.restore();
   }
   if (C.anima) C.anima(cam);
 }
 function desenhaCarros(cam) {
   for (const [x, n, d, fogo] of CENAS[J.fase || 0].carros || []) {
     const s = x - cam; if (s < -70 || s > VW + 70) continue;
-    elipse(s, 146, 50, 3, 'rgba(16,10,24,.55)'); g.save(); g.translate(s, 147); g.scale(d, 1); g.drawImage(IMG['carro' + n], -56, -46); g.restore();
+    elipse(s, 146, 50, 3, 'rgba(16,10,24,.55)'); g.save(); g.translate(s, 147); g.scale(d, 1); cenario('carro' + n, 0, 0, 110, 52, -56, -46); g.restore();
     if (fogo) for (let i = 0; i < 9; i++) { const k = (J.t * .02 + i / 9) % 1, fx = s - d * 26 + Math.sin(i * 7 + J.t * .06) * 7 * (1 - k); const r = Math.max(1, Math.round((1 - k) * 6)); elipse(fx, 122 - k * 34, r, r, k < .25 ? '#fff2b0' : k < .5 ? '#ffb03c' : k < .72 ? '#e0562c' : 'rgba(60,40,70,.6)'); }
   }
 }

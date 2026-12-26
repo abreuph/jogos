@@ -63,6 +63,7 @@ function estadoEmbaixa(P) {
   if (P.t > VOLEIO + 16) { muda(P, 'livre'); P.inv = 14; }
 }
 function quadroPH(P) {
+  if (P.est === 'aura') return quadroAura(P);
   if (P.est === 'golpe' && P.golpe === 'chute' && P.quadroL > 0 && P.quadroL < 5 && P.tChute > 5) return ['chute', 0];      // recolhe a perna entre um chute e outro
   if (P.est === 'embaixa') return P.t >= VOLEIO - 2 ? ['embaixa', 2] : ['embaixa', JOELHADA.some(t => P.t > t - 5 && P.t < t + 7) ? 1 : 0];
   if (P.est === 'pulo' && P.ar === 'bicicleta') return ['bicicleta', P.t < 7 ? 0 : 1];
@@ -71,8 +72,7 @@ function quadroPH(P) {
 
 // ---------- bola de futebol em chamas e Crocs que giram em volta
 function projPH(p, P) {
-  if (p.tipo === 'croc') bumerangue(p, P);
-  else if (p.tipo === 'sola') {
+  if (p.tipo === 'sola') {
     const turbo = P.pod.crocs, m = alvos().filter(e => (e.x - p.x) * p.dir > -4 && Math.abs(e.y - p.y) < 30 && Math.abs(e.x - p.x) < 150).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
     p.x += p.dir * 6.8; p.y = lim(p.y + (m ? lim(m.y - p.y, -.9, .9) : p.vy), RUA_MIN, RUA_MAX); if (m) p.z += lim(m.z + Math.min(34, m.alt * .55) - p.z, -1.2, 1.2); else if (p.t > 18) p.z -= (p.t - 18) * .16;
     J.part.push({ x: p.x - p.dir * 7, y: p.y - .1, z: p.z + rnd(-3, 3), vx: 0, vy: 0, vz: 0, g: 0, c: turbo || p.ultimo ? sorteia(FOGO) : sorteia(['#fff', '#c8b8d0']), t: 9, tam: 2 });
@@ -109,34 +109,8 @@ function projPH(p, P) {
     if (p.t >= p.dura || P.hp <= 0) { p.fim = true; solta(4, p.x, p.y, p.z, ['#fff', '#c8b8d0'], 1.6); }
   }
 }
-/* bumerangue: vai na frente, faz a curva la longe e volta varrendo a rua, puxando para quem ainda nao apanhou */
-function bumerangue(p, P) {
-  const turbo = P.pod.crocs, k = turbo ? 1.2 : 1, vira = lim((p.t - 20) / 28, 0, 1);
-  if (!p.volta && (vira >= .5 || Math.abs(p.x + p.dir * 8 - J.cam - VW / 2) > VW / 2 - 4)) { p.volta = true; p.tv = p.t; p.bateu = new Set(); Som.toca('vento'); }
-  const passou = p.volta && (p.x - P.x) * p.dir < 60 || p.t > 110, resta = alvosNaTela().filter(e => !p.bateu.has(e) && e.z < 60);
-  if (passou) {      // volta para a mao
-    const dx = P.x - p.x, dy = P.y - p.y, d = Math.hypot(dx, dy) || 1, v = Math.min(d, 6.4 * k + Math.max(0, p.t - 110) * .1); p.x += dx / d * v; p.y += dy / d * v; if (d < 12) { p.fim = true; P.crocs = Math.min(P.arma, P.crocs + 1); Som.toca('pega'); return; }
-  } else {
-    p.vx = p.dir * 6.6 * k * (p.volta ? -Math.min(1, (p.t - p.tv) / 9) : Math.cos(vira * Math.PI)); p.x += p.vx;
-    const sent = Math.sign(p.vx) || p.dir, m = resta.filter(e => (e.x - p.x) * sent > -6).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))[0];
-    const vy = m ? lim((m.y - p.y) / Math.max(4, Math.abs(m.x - p.x) / 6), -3.2, 3.2) : p.volta || p.t > 12 ? p.lado * (p.volta ? -1.2 : 1.8) : 0; p.vy = (p.vy || 0) + (vy - (p.vy || 0)) * .45; p.y = lim(p.y + p.vy, RUA_MIN, RUA_MAX);
-  }
-  p.z += lim(30 - p.z, -1.4, 1.4); if (p.t % 11 === 0) Som.toca('vento');
-  const [tx, tz] = pontaCroc(p); for (let i = 0; i < 2; i++) J.part.push({ x: p.x + tx + rnd(-1, 1), y: p.y - .1, z: p.z + tz + rnd(-1, 1), vx: 0, vy: 0, vz: 0, g: 0, c: turbo ? sorteia(FOGO) : sorteia(ENERGIA), t: rnd(8, 15), tam: turbo ? 3 : 2 });
-  for (const e of alvos()) if (!p.bateu.has(e) && toca(p, e, 15, 12, 24)) {
-    p.bateu.add(e); fere(e, { dano: turbo ? 18 : 11, emp: 2, dir: Math.sign(p.vx) || p.dir, atordoa: 28, peso: turbo ? 30 : 16, cai: turbo, nome: 'crocs' }, p.x, p.z);
-    J.aneis.push({ x: p.x + tx, y: p.y, z: p.z + tz, r: 4, v: 3, t: 9, c: '#ffe89a' }); solta(7, p.x + tx, p.y, p.z + tz, ENERGIA, 2.4, 3);
-  }
-  quebraEm(p.x, p.y, 14, 12);
-}
-function pontaCroc(p) { const a = (p.t / 2 | 0) * Math.PI / 4; return [Math.cos(a) * 8 * p.dir, -Math.sin(a) * 8]; }
 function desenhaProjPH(p, x, y) {
-  if (p.tipo === 'croc') {
-    const [tx, tz] = pontaCroc(p), r = 4 + (p.t % 4 < 2 ? 1 : 0), c = (p.t / 2 | 0) * Math.PI / 4;
-    for (let i = 1; i < 12; i++) { const a = c - i * .22; g.globalAlpha = .9 - i * .07; ret(x + Math.cos(a) * 10 * p.dir - 1, y + Math.sin(a) * 10 - 1, i < 5 ? 3 : 2, i < 5 ? 3 : 2, i < 3 ? '#fff' : i < 7 ? '#ffb03c' : '#ff421e'); }      // rastro da ponta girando
-    g.globalAlpha = .4; elipse(x + tx, y - tz, r + 2, r + 2, '#ff421e'); g.globalAlpha = 1;
-    sprite('obj', 'croc', p.t / 2, x, y + 20, p.dir); elipse(x + tx, y - tz, r - 1, r - 1, '#ffb03c'); elipse(x + tx, y - tz, 1, 1, '#fff');
-  } else if (p.tipo === 'sola') {      // a Crocs girando, com rastro
+if (p.tipo === 'sola') {      // a Crocs girando, com rastro
     for (let i = 3; i > 0; i--) { g.globalAlpha = .34 - i * .08; sprite('obj', 'croc', p.t / 2 - i, x - p.dir * i * 7, y + 20, p.dir); }
     g.globalAlpha = 1; if (p.ultimo) { g.globalAlpha = .4; elipse(x, y, 11, 9, '#ff8a3c'); g.globalAlpha = 1; } sprite('obj', 'croc', p.t / 2, x, y + 20, p.dir);
   } else if (p.tipo === 'gol') {

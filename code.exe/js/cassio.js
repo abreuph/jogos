@@ -90,7 +90,8 @@ function hackeia(e, dir, P) {
   Object.assign(e, { aliado: true, vida, vidaMax: vida, vez: false, vx: 0, vz: 0, z: e.f.voa || 0, carga: 0, raio: 0, bola: null, espera: 10 }); muda(e, 'anda'); J.aliados.push(e); gastaPendrive(vida + 60);
   J.combo++; J.comboT = 100; J.placar += 300; flutua('HACKEADO!', e.x, e.y, e.alt + 14, '#78ff96', 60); J.aneis.push({ x: e.x, y: e.y, z: 26, r: 6, v: 3, t: 14, c: '#78ff96' });
 }
-function atualizaAliados() {
+function atualizaAliados() { com(donoDe('cassio'), andaAliados); }
+function andaAliados() {
   for (const e of J.aliados) {
     e.t++; e.vida--; if (e.brilha > 0) e.brilha--; const f = e.f;
     if (e.vida <= 0) { destroi(e); const k = J.ph.pod.crocs ? 58 : 40; explosao(e.x, e.y, 20, J.ph.pod.crocs ? 1.6 : 1.1); for (const o of alvos()) if (Math.abs(o.x - e.x) < k + o.larg && Math.abs(o.y - e.y) < 26 + (o.prof || 0)) fere(o, { dano: J.ph.pod.crocs ? 34 : 22, emp: 3, sobe: 4, cai: true, dir: Math.sign(o.x - e.x) || 1, peso: 50, forte: true, energia: .5 }, o.x, 24); continue; }
@@ -126,7 +127,7 @@ function programa() {
   if (P.en < custoLaser()) { flutua('SEM ENERGIA', P.x, P.y, 66, '#46ecff', 40); Som.toca('nega'); return; }
   P.en -= custoLaser(); muda(P, 'programa'); P.lista = null; Som.toca('oculos');
 }
-const digitaT = () => 84, CODIGO = ['// CASSIO.JS', 'FOR (ROBO OF CIDADE)', '  ROBO.EXPLODIR(999);'], CODIGO_N = CODIGO.join('').length;
+const digitaT = () => 84, CODIGO = ['// CARSIO.JS', 'FOR (ROBO OF CIDADE)', '  ROBO.EXPLODIR(999);'], CODIGO_N = CODIGO.join('').length;
 function estadoCassio(P) {
   P.inv = 4;
   if (P.est === 'clona') {

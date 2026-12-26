@@ -60,7 +60,7 @@ const FICHA = {
 for (const f of Object.values(FICHA)) f.atira = !!f.longe;
 function novoInimigo(tipo, x, y) {
   const f = FICHA[tipo];
-  return { tipo, f, x, y, z: f.voa || 0, vx: 0, vz: 0, dir: -1, hp: f.hp, hpMax: f.hp, larg: f.larg, alt: f.alt, est: 'anda', t: 0, anda: rnd(0, 8), espera: rnd(30, 90), lado: Math.random() < .5 ? -1 : 1, dist: rnd(60, 110), alvoY: rnd(-24, 24), carga: 0, pulos: 0 };
+  return { tipo, f, x, y, z: f.voa || 0, vx: 0, vz: 0, dir: -1, hp: f.hp * vidaGrupo(false), hpMax: f.hp * vidaGrupo(false), larg: f.larg, alt: f.alt, est: 'anda', t: 0, anda: rnd(0, 8), espera: rnd(30, 90), lado: Math.random() < .5 ? -1 : 1, dist: rnd(60, 110), alvoY: rnd(-24, 24), carga: 0, pulos: 0 };
 }
 const ATACANTES = 2;
 function atualizaInimigo(e) {
@@ -73,7 +73,7 @@ function atualizaInimigo(e) {
     case 'anda': {
       e.dir = dx > 0 ? 1 : -1; e.espera--;
       const ocupados = J.inimigos.filter(o => o !== e && (o.vez || o.est === 'prepara' || o.est === 'ataca')).length;
-      if (!e.vez && e.espera <= 0 && vivo && ocupados < ATACANTES) e.vez = true;
+      if (!e.vez && e.espera <= 0 && vivo && ocupados < ATACANTES + extras()) e.vez = true;
       if (!vivo) e.vez = false;
       let ax, ay;
       if (f.longe) { ax = P.x - Math.sign(dx || 1) * (e.vez ? f.longe : f.longe + e.dist * .4); ay = e.vez ? P.y : P.y + e.alvoY; if (e.t % 150 === 0) e.alvoY = rnd(-30, 30); }
@@ -115,7 +115,7 @@ function fere(e, d, x, z) {
   if (e.f.escudo && !d.forte && !d.cai && !d.segura && d.dir === -e.dir && ['anda', 'prepara'].includes(e.est) && (e.guarda = (e.guarda || 0) + 1) <= e.f.escudo) {      // o escudo segura golpe leve pela frente
     e.brilha = 3; J.alvo = e; J.alvoT = 150; Som.toca('metal'); solta(8, x, e.y, z, ['#fff', '#8ae8ff'], 2.4); e.x -= e.dir * 1.5; if (e.guarda === e.f.escudo) { flutua('GUARDA ABERTA!', e.x, e.y, e.alt + 12, '#ffd65a', 50); e.guardaT = 200; } else flutua('DEFENDEU', e.x, e.y, e.alt + 8, '#8ae8ff', 26); return;
   }
-  const dano = Math.round(d.dano * (e.bug > 0 ? e.chefe ? 1.15 : 1.3 : 1)); e.hp -= dano;      // robo com o bug achado pelo Gabriel apanha mais
+  const dano = Math.round(d.dano * (e.bug > 0 ? e.chefe ? 1.15 : 1.3 : 1) * (e.foto > 0 && !e.chefe ? 1.5 : 1)); e.hp -= dano;      // robo com o bug achado pelo Gabriel apanha mais
   e.brilha = 5; J.alvo = e; J.alvoT = 150;
   J.combo++; J.comboT = 100; J.comboMax = Math.max(J.comboMax, J.combo); J.placar += dano * 5;
   J.ph.en = Math.min(100, J.ph.en + (d.energia ?? 1.8));
@@ -125,7 +125,7 @@ function fere(e, d, x, z) {
   if (d.segura && e.hp > 0) return;
   e.carga += d.peso || 10;
   if (e.hp > 0 && e.f.poise && e.carga < e.f.poise && e.est !== 'voando') return;      // Bruto aguenta golpes leves
-  e.carga = 0; e.vez = false; e.raio = 0; if (J.ph.preso === e) J.ph.preso = null;
+  e.carga = 0; e.vez = false; e.raio = 0; for (const p of time()) if (p.preso === e) p.preso = null;
   if (d.cai || e.hp <= 0 || e.est === 'voando') {
     if (e.est === 'voando') e.pulos++;
     muda(e, 'voando'); e.vz = Math.max(.8, (d.sobe || 2.4) - e.pulos * .5) * (e.f.poise > 25 ? .75 : 1); e.vx = d.dir * (d.emp || 1) * .7; e.dir = -d.dir; e.z = Math.max(e.z, 1);

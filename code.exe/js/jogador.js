@@ -1,4 +1,4 @@
-// Os quatro herois: movimento, golpes, combos, arremessos e especiais.
+// Os seis herois: movimento, golpes, combos, arremessos e especiais.
 'use strict';
 /* t: duracao de cada quadro | bate: quadros que acertam | alc: alcance | S/C/L: proximo golpe por botao */
 const GOLPES = {
@@ -43,6 +43,29 @@ const GOLPES = {
   b_aponta:  { anim: 'comando', t: [3, 9, 6],  bate: [], alc: 0, dano: 0, S: 'b_punho' },
   b_trem:    { anim: 'ombrada', t: [28],       bate: [0], alc: 54, dano: 14, emp: 4.4, sobe: 2.8, cai: true, peso: 34, corre: 3.6, carrega: 'trem', forte: true },
   b_toboga:  { anim: 'toboga',  t: [5, 5, 5, 5, 5, 5, 5], bate: [0, 1, 2, 3, 4, 5, 6], alc: 34, dano: 7, emp: 2.4, sobe: 3.8, cai: true, peso: 26, corre: 4.4, carrega: 'toboga', multi: true, forte: true },
+  // ---- Dino: streamer. grito: onda de som | joinha: like gigante | larga: mic drop | danca: contagia quem esta perto | cadeira: no fim ela segue sozinha
+  d_mic:     { anim: 'mic',    t: [5, 6, 5],   bate: [1], alc: 37, dano: 8, emp: .7, atordoa: 24, peso: 10, av: .6, S: 'd_selfie', C: 'd_grito' },
+  d_selfie:  { anim: 'selfie', t: [4, 7, 6],   bate: [1], alc: 58, dano: 8, emp: .8, atordoa: 28, peso: 11, av: .4, S: 'd_tripe', C: 'd_like', L: 'd_danca' },
+  d_tripe:   { anim: 'giro',   t: [4, 9, 6],   bate: [1], alc: 40, dano: 11, emp: .5, atordoa: 36, peso: 14, av: 1, roda: true, S: 'd_drop', C: 'd_like', L: 'd_danca' },
+  d_drop:    { anim: 'solta',  t: [6, 20, 12], bate: [], corta: 9, larga: true },
+  d_grito:   { anim: 'grito',  t: [5, 13, 6],  bate: [], grito: 1, corta: 1, S: 'd_selfie', C: 'd_grito2' },
+  d_grito2:  { anim: 'grito',  t: [6, 20, 9],  bate: [], grito: 2, corta: 9 },
+  d_like:    { anim: 'like',   t: [5, 16, 7],  bate: [], joinha: true, corta: 9 },
+  d_danca:   { anim: 'danca',  t: [10, 10, 10, 10, 10, 10], bate: [], danca: true, corta: 9 },
+  d_cadeira: { anim: 'cadeira', t: [30],       bate: [0], alc: 30, dano: 14, emp: 3.4, sobe: 3, cai: true, peso: 32, corre: 4, cadeira: true, solta1: 0, forte: true },
+  d_giro:    { anim: 'giro',   t: [4, 5, 5, 5, 5, 6], bate: [1, 2, 3, 4], alc: 40, dano: 6, emp: 1.4, atordoa: 26, peso: 16, corre: 2.2, roda: true, multi: true, forte: true },
+  // ---- Gustavo: triatleta. nada: bracadas que avancam | onda: solta uma onda de agua | largada: agacha e dispara | pneu: solta a roda da bike
+  t_soco:    { anim: 'soco',    t: [3, 5, 4],     bate: [1], alc: 36, dano: 7, emp: .6, atordoa: 24, peso: 9, av: .8, S: 't_crawl', C: 't_joelho' },
+  t_crawl:   { anim: 'crawl',   t: [5, 6, 5],     bate: [1], alc: 39, dano: 9, emp: .7, atordoa: 28, peso: 12, av: 1.2, alt: 66, S: 't_nado', C: 't_tiro', L: 't_roda' },
+  t_nado:    { anim: 'bracada', t: [4, 4, 4, 4, 4, 4, 5], bate: [1, 3, 5], alc: 40, dano: 6, emp: .7, atordoa: 28, peso: 8, serie: true, nada: true, corta: 4, alt: 66, S: 't_borbo', C: 't_tiro', L: 't_roda' },
+  t_borbo:   { anim: 'borbo',   t: [9, 8, 13],    bate: [1], alc: 40, dano: 15, emp: 1.6, sobe: 4.4, cai: true, peso: 42, av: .6, alt: 66, forte: true, onda: true },
+  t_joelho:  { anim: 'joelho',  t: [4, 7, 5],     bate: [1], alc: 29, dano: 10, emp: .5, atordoa: 30, peso: 15, av: 2, S: 't_crawl', C: 't_chute' },
+  t_chute:   { anim: 'chute',   t: [4, 8, 5],     bate: [1], alc: 45, dano: 11, emp: .7, atordoa: 32, peso: 14, av: .8, S: 't_nado', C: 't_serra' },
+  t_serra:   { anim: 'serra',   t: [4, 5, 4, 5, 4, 5, 4, 9], bate: [1, 3, 5, 7], alc: 45, dano: 6, emp: .5, atordoa: 26, peso: 12, multi: true, forte: true },
+  t_tiro:    { anim: 'tiro',    t: [13, 17, 8],   bate: [1], alc: 26, dano: 17, emp: 3.4, sobe: 3.4, cai: true, peso: 38, forte: true, largada: true, corta: 9 },
+  t_roda:    { anim: 'garrafa', t: [5, 9, 8],     bate: [], alc: 0, dano: 0, pneu: true, corta: 9 },
+  t_bike:    { anim: 'bike',    t: [34],          bate: [0], alc: 35, dano: 15, emp: 3.8, sobe: 3.2, cai: true, peso: 34, corre: 4.7, bike: true, forte: true },
+  t_merg:    { anim: 'mergulho', t: [22],         bate: [0], alc: 36, dano: 13, emp: 2.6, sobe: 3, cai: true, peso: 28, corre: 4.6, mergulha: true, forte: true },
   c_skate:   { anim: 'skate',  t: [30],                   bate: [0], alc: 25, dano: 13, emp: 2.6, sobe: 3.6, cai: true, peso: 28, corre: 4.1, forte: true },
 };
 const NOMES_PH = { 'SSSS': 'DRAGÃO RUBRO-NEGRO', 'SCS': 'ELEVADOR', 'SCC': 'FURACÃO', 'SCL': 'CROCADA NA CARA', 'CS': 'LANÇADOR', 'CL': 'CROCADA NA CARA' };
@@ -50,20 +73,22 @@ const NOMES_PH = { 'SSSS': 'DRAGÃO RUBRO-NEGRO', 'SCS': 'ELEVADOR', 'SCC': 'FUR
 const NOMES_G = { 'SSSS': 'TESTE REPROVADO', 'SSC': 'GRAVATA', 'SSL': 'BOLICHE' };
 const NOMES_C = { 'SSSS': 'TELA AZUL', 'SSC': 'SUPERBOLA', 'SSSC': 'SUPERBOLA', 'SSL': 'FIREWALL', 'SSSL': 'FIREWALL' };
 const NOMES_B = { 'SSSS': 'DEPLOY!', 'SSC': 'ELEVA-AGENTE', 'SC': 'ELEVA-AGENTE', 'SSSC': 'ELEVA-AGENTE' };
+const NOMES_D = { 'SSSS': 'MIC DROP', 'SSC': 'SUPER LIKE', 'SSSC': 'SUPER LIKE', 'SSL': 'DANCINHA VIRAL', 'SSSL': 'DANCINHA VIRAL' };
+const NOMES_T = { 'SSSS': 'TSUNAMI', 'SSC': 'TIRO DE LARGADA', 'SSSC': 'TIRO DE LARGADA', 'CCC': 'SUBIDA DA SERRA' };
 const PERS = {
   ph: { nome: 'PH', vel: [1.45, 2.7], hp: 100, arma: 2, ini: { S: 'jab', C: 'chute', R: 'ombrada' }, nomes: NOMES_PH, icone: {}, rosto: 'rosto',
-    cor: '#ff5a3c', custo: [45, 34], sprArma: 'croc', resumo: ['BOXE, FUTEBOL E CROCS:', 'FAZ GOLAÇO E SOLTA', 'LASER PELO OLHO'], barras: [3, 5, 4],
-    semArma: 'CADÊ MINHAS CROCS?', furia: 'FÚRIA RUBRO-NEGRA!',
-    cmd: [['J / K', 'SOCO / CHUTES DE CROCS QUE EXPLODEM'], ['L', 'BUMERANGUE DE CROCS'], ['I', 'LASER EM TODOS E LASER GIGANTE'], ['U', 'FÚRIA (COM O REATOR)']],
+    cor: '#ff5a3c', custo: [45, 34], sprArma: 'oculos', resumo: ['BOXE, FUTEBOL E CROCS:', 'FAZ GOLAÇO E FARMA', 'AURA'], barras: [3, 5, 4],
+    semArma: 'O OLHO ESTÁ ESFRIANDO', furia: 'FÚRIA RUBRO-NEGRA!',
+    cmd: [['J / K', 'SOCO / CHUTES DE CROCS QUE EXPLODEM'], ['L', 'LASER PELO OLHO'], ['I', 'FARMAR AURA ATÉ EXPLODIR TUDO'], ['U', 'FÚRIA (COM O REATOR)']],
     combos: [['J J J J', 'RAJADA E DRAGÃO DE FOGO'], ['J J K', 'GOLAÇO (A BOLA FAZ TABELA)'], ['J J L', 'CIRANDA DE CROCS'], ['J K J / J K K', 'ELEVADOR / FURACÃO'], ['K K', 'EMBAIXADINHA COM O ROBÔ'], ['K L', 'CROCADA NA CARA'], ['CORRER + J / K', 'OMBRADA / VOADORA'], ['PULO + J / K', 'MERGULHO / BICICLETA']],
-    poder: { soco: ['SOQUEIRA DE TITÂNIO', 'MÃOS +40% · O GANCHO SOLTA ONDA DE CHOQUE'], crocs: ['CROCS TURBO', 'EM CHAMAS: MAIS DANO E DERRUBA O INIMIGO'], lente: ['LENTE DE RUBI', 'LASER DUPLO, MAIS FORTE E MAIS BARATO'], reator: ['REATOR DE ANDROIDE', 'APERTE U: FÚRIA RUBRO-NEGRA!'] } },
+    poder: { soco: ['SOQUEIRA DE TITÂNIO', 'MÃOS +40% · O GANCHO SOLTA ONDA DE CHOQUE'], crocs: ['CROCS TURBO', 'EM CHAMAS: AS CROCS EXPLODEM MAIS FORTE'], lente: ['LENTE DE RUBI', 'LASER DUPLO E AURA MAIS FORTE E MAIS BARATA'], reator: ['REATOR DE ANDROIDE', 'APERTE U: FÚRIA RUBRO-NEGRA!'] } },
   gabriel: { nome: 'GABRIEL', vel: [1.25, 2.45], hp: 125, arma: 1, ini: { S: 'g_soco1', C: 'g_agarra', R: 'g_carrinho' }, nomes: NOMES_G, icone: { crocs: 'carbono', lente: 'nitro' }, rosto: 'rosto_g',
     cor: '#fe8310', custo: [60, 45], sprArma: 'capacete', resumo: ['TESTADOR QA: ACHA O BUG NO', 'SOCO, CAPACETE EM CHAMAS', 'E MOTO'], barras: [5, 3, 4],
     semArma: 'CADÊ MEU CAPACETE?', furia: 'BORRACHÃO!',
     cmd: [['J / K', 'SOCO QUE ACHA O BUG / AGARRAR'], ['L', 'CABEÇADA-FOGUETE'], ['I', 'MOTO: TRAVA E EXPLODE NO FIM'], ['NA MOTO: J / K', 'EMPINAR / CAVALO DE PAU'], ['U', 'BORRACHÃO (COM O REATOR)']],
     combos: [['J J J J', 'CAPACETE EM CHAMAS: EXPLODE O BUG'], ['J J K / J J L', 'GRAVATA / BOLICHE'], ['AGARROU: J J J', 'TRÊS TESTADAS'], ['AGARROU: K', 'BALÃO PARA TRÁS'], ['AGARROU: FRENTE+K', 'ARREMESSAR O ROBÔ'], ['AGARROU: L', 'PILÃO GIRATÓRIO'], ['CORRER + J / K', 'CARRINHO / GRAVATA'], ['PULO + J / K', 'HÉLICE / PEIXINHO']],
     poder: { soco: ['LUVA DE AÇO', 'GOLPES +40% · A MARRETADA RACHA O CHÃO'], crocs: ['CAPACETE DE CARBONO', 'FOGUETE MAIS LONGO E BOLICHE EM CHAMAS'], lente: ['NITRO', 'MOTO MAIS RÁPIDA, DURA MAIS E DEIXA FOGO'], reator: ['REATOR DE ANDROIDE', 'APERTE U: BORRACHÃO!'] } },
-  cassio: { nome: 'CÁSSIO', vel: [1.4, 2.7], hp: 90, arma: 2, ini: { S: 'c_tapa', C: 'c_bola', R: 'c_skate' }, nomes: NOMES_C, icone: { soco: 'capa', crocs: 'virus', lente: 'chip' }, rosto: 'rosto',
+  cassio: { nome: 'CARSIO', vel: [1.4, 2.7], hp: 90, arma: 2, ini: { S: 'c_tapa', C: 'c_bola', R: 'c_skate' }, nomes: NOMES_C, icone: { soco: 'capa', crocs: 'virus', lente: 'chip' }, rosto: 'rosto',
     cor: '#3cdc6e', custo: [80, 60], sprArma: 'pendrive', resumo: ['HACKER: SOLTA ENERGIA', 'DO MAC, HACKEIA ROBÔS', 'E EXPLODE A TELA'], barras: [3, 4, 5],
     semArma: 'PENDRIVE CARREGANDO', furia: 'CTRL+C CTRL+V!',
     cmd: [['J / K', 'BATER COM O MAC / BOLA DE ENERGIA'], ['L', 'PENDRIVE: HACKEIA O ROBÔ'], ['I', 'PROGRAMAR: EXPLODE A TELA'], ['U', 'CTRL+C CTRL+V (COM O REATOR)']],
@@ -75,9 +100,21 @@ const PERS = {
     cmd: [['J / K', 'BARRIGADA / AGENTE QUE DÁ CHOQUE'], ['L', 'AGENTE SENTINELA: ATIRA'], ['I', 'ENXAME: TRAVA E ELIMINA TODOS'], ['U', 'AGENTE GIGANTE (COM O REATOR)']],
     combos: [['J J J J', 'BARRIGA, FOGUETE E DEPLOY'], ['J J K', 'AGENTES JOGAM PARA CIMA'], ['J J L', 'ABRAÇO COLETIVO'], ['CORRER + J', 'TREM DE AGENTES'], ['CORRER + K', 'TOBOGÃ DE BARRIGA'], ['PULO + J', 'CHUVA DE AGENTES'], ['PULO + K', 'BARRIGADA DO ALTO']],
     poder: { soco: ['MODELO TURBO', 'BARRIGADA E AGENTES +40%'], crocs: ['SENTINELA TURBO', 'ATIRA MAIS RÁPIDO E DURA MAIS'], lente: ['CONTEXTO GIGANTE', 'ENXAME MAIOR, MAIS FORTE E MAIS BARATO'], reator: ['REATOR DE ANDROIDE', 'APERTE U: AGENTE GIGANTE!'] } },
+  dino: { nome: 'DINO', vel: [1.4, 2.65], hp: 105, arma: 2, ini: { S: 'd_mic', C: 'd_grito', R: 'd_cadeira' }, nomes: NOMES_D, icone: { soco: 'micouro', crocs: 'flashpro', lente: 'fibra' }, rosto: 'rosto',
+    cor: '#a970ff', custo: [80, 60], sprArma: 'celular', resumo: ['STREAMER: MAIS PÚBLICO, MAIS', 'FORÇA. ABRE A LIVE E', 'VIRALIZA'], barras: [3, 4, 4],
+    semArma: 'BATERIA CARREGANDO', furia: 'RAID! VAI, CHAT!',
+    cmd: [['J / K', 'MICROFONADA / GRITO NO MICROFONE'], ['L', 'FLASH: PRENDE O ROBÔ NA FOTO'], ['I', 'AO VIVO: O CHAT ACABA COM TODOS'], ['U', 'RAID DE EMOTES (COM O REATOR)']],
+    combos: [['J J J J', 'MIC DROP'], ['J J K', 'SUPER LIKE'], ['J J L', 'DANCINHA VIRAL (ELES DANÇAM)'], ['K K', 'GRITO FORTE (DERRUBA TIROS)'], ['CORRER + J', 'CORRIDA DE CADEIRA'], ['CORRER + K', 'GIRO DO PAU DE SELFIE'], ['PULO + J', 'UNBOXING'], ['PULO + K', 'PISÃO NO INSCREVA-SE']],
+    poder: { soco: ['MICROFONE DE OURO', 'GOLPES +40% · O MIC DROP SOLTA UMA ONDA'], crocs: ['FLASH PROFISSIONAL', 'PEGA MAIS LONGE E A FOTO DURA MAIS'], lente: ['FIBRA ÓTICA', 'LIVE MAIS FORTE E MAIS BARATA'], reator: ['REATOR DE ANDROIDE', 'APERTE U: RAID DE EMOTES!'] } },
+  gustavo: { nome: 'GUSTAVO', vel: [1.5, 2.85], hp: 100, arma: 2, ini: { S: 't_soco', C: 't_joelho', R: 't_bike' }, nomes: NOMES_T, icone: { soco: 'palmar', crocs: 'isotonico', lente: 'tenis' }, rosto: 'rosto',
+    cor: '#38b0ff', custo: [80, 60], sprArma: 'garrafinha', resumo: ['TRIATLETA: NADA, PEDALA,', 'CORRE E VIRA UM', 'CICLONE'], barras: [3, 5, 4],
+    semArma: 'ENCHENDO A GARRAFINHA', furia: 'CONTRA-RELÓGIO!',
+    cmd: [['J / K', 'BRAÇADAS DE NADO / JOELHO E CHUTES'], ['L', 'GARRAFINHA: A POÇA FAZ ESCORREGAR'], ['I', 'CICLONE: CORRE ATÉ VIRAR VENTO'], ['U', 'CONTRA-RELÓGIO (COM O REATOR)']],
+    combos: [['J J J J', 'BRAÇADAS E TSUNAMI'], ['J J K', 'TIRO DE LARGADA'], ['J J L', 'RODA DA BIKE (VAI E VOLTA)'], ['K K K', 'SUBIDA DA SERRA'], ['CORRER + J', 'ATROPELAR DE BIKE'], ['CORRER + K', 'MERGULHO DE LARGADA'], ['PULO + J', 'NADAR NO AR'], ['PULO + K', 'SALTO BOMBA']],
+    poder: { soco: ['PALMAR DE NATAÇÃO', 'GOLPES +40% · A ONDA FICA MAIOR'], crocs: ['ISOTÔNICO TURBO', 'POÇA MAIOR E A GARRAFA ENCHE MAIS RÁPIDO'], lente: ['TÊNIS DE CARBONO', 'CICLONE MAIS FORTE E MAIS BARATO'], reator: ['REATOR DE ANDROIDE', 'APERTE U: CONTRA-RELÓGIO!'] } },
 };
 // o que cada heroi faz nos botoes de especial (I) e de arma (L)
-const ACOES = { ph: { laser: () => atiraLaser(), crocs: () => jogaCrocs() }, gabriel: { laser: () => chamaMoto(), crocs: () => foguete() }, cassio: { laser: () => programa(), crocs: () => jogaCrocs() }, breno: { laser: () => enxame(), crocs: () => jogaCrocs() } };
+const ACOES = { ph: { laser: () => farmaAura(), crocs: () => jogaCrocs() }, gabriel: { laser: () => chamaMoto(), crocs: () => foguete() }, cassio: { laser: () => programa(), crocs: () => jogaCrocs() }, breno: { laser: () => enxame(), crocs: () => jogaCrocs() }, dino: { laser: () => abreLive(), crocs: () => jogaCrocs() }, gustavo: { laser: () => abreCiclone(), crocs: () => jogaCrocs() } };
 const ficha = () => PERS[J.ph.pers];
 function novoHeroi(pers, x) {
   const f = PERS[pers];
@@ -86,7 +123,7 @@ function novoHeroi(pers, x) {
 const muda = (o, e) => { o.est = e; o.t = 0; };
 function toca(a, b, dx, dy, dz) { return Math.abs(a.x - b.x) < dx + (b.larg || 8) && Math.abs(a.y - b.y) < dy + (b.prof || 0) && (a.z || 0) < (b.z || 0) + (b.alt || 50) && (a.z || 0) + dz > (b.z || 0); }
 const alvos = () => J.inimigos.filter(e => e.hp > 0 && !e.intocavel);
-const danoMao = d => J.ph.pod.soco ? d * 1.4 : d;
+const danoMao = d => (J.ph.pod.soco ? d * 1.4 : d) * forcaLive(J.ph);
 
 function comeca(n, tecla) {
   const P = J.ph; muda(P, 'golpe'); P.golpe = n; P.soltou = false; P.bateu = new Map(); P.prox = null; P.seq = tecla.length > 1 ? tecla : P.seq + tecla;
@@ -117,8 +154,8 @@ function pula(P, lr, corre) {
 function atualizaPH() {
   const P = J.ph; P.t++; if (P.inv > 0) P.inv--; if (P.dores > 0) P.dores -= .012;
   if (P.est !== 'programa' && !travado()) P.en = Math.min(100, P.en + .045);
-  if (P.pers === 'cassio') atualizaCassio(P); else if (P.pers === 'breno') atualizaBreno(P); else if (P.pers === 'gabriel') atualizaBugs();
-  const V = ficha().vel, INI = ficha().ini;
+  if (P.pers === 'cassio') atualizaCassio(P); else if (P.pers === 'breno') atualizaBreno(P); else if (P.pers === 'dino') atualizaDino(P); else if (P.pers === 'gustavo') atualizaGustavo(P); else if (P.pers === 'ph') atualizaPHolho(P); else if (P.pers === 'gabriel') atualizaBugs();
+  const V = ficha().vel.map(v => v * pernas(P)), INI = ficha().ini;
   const lr = Entrada.tem('dir') - Entrada.tem('esq'), ud = Entrada.tem('baixo') - Entrada.tem('cima');
   switch (P.est) {
     case 'livre': {
@@ -127,7 +164,7 @@ function atualizaPH() {
       const corre = lr && (P.corre || Entrada.tem('corre'));
       if (lr) P.dir = lr;
       P.vx = lr * (corre ? V[1] : V[0]); P.x += P.vx; P.y += ud * (corre ? 1.2 : 1);
-      P.mov = corre ? 'run' : lr || ud ? 'walk' : 'idle'; P.anda += ['cassio', 'breno'].includes(P.pers) && (lr || ud) ? (corre ? .3 : .26) : corre ? .24 : .17; if (P.mov === 'idle') P.anda += -.07;
+      P.mov = corre ? 'run' : lr || ud ? 'walk' : 'idle'; P.anda += ['cassio', 'breno', 'dino', 'gustavo'].includes(P.pers) && (lr || ud) ? (corre ? .3 : .26) : corre ? .24 : .17; if (P.mov === 'idle') P.anda += -.07;
       if (P.t > 20) P.seq = '';
       if (Entrada.quer('pulo')) pula(P, lr, corre);
       else if (Entrada.quer('laser')) ACOES[P.pers].laser();
@@ -139,6 +176,8 @@ function atualizaPH() {
         if (corre && P.pers === 'gabriel') comeca('g_gravata', 'GRA');
         else if (corre && P.pers === 'cassio') comeca('c_bolao', 'C');
         else if (P.pers === 'breno') corre ? comeca('b_toboga', 'TOB') : mandaGrudar();
+        else if (corre && P.pers === 'dino') comeca('d_giro', 'GIR');
+        else if (corre && P.pers === 'gustavo') comeca('t_merg', 'MER');
         else if (corre) { muda(P, 'pulo'); P.vz = 3.1; P.vx = P.dir * 3.6; P.ar = 'voadora'; P.solou = 0; P.bateu = new Map(); Som.toca('vento'); } else comeca(INI.C, 'C');
       }
       break;
@@ -148,7 +187,7 @@ function atualizaPH() {
       if (G.corre) { P.x += P.dir * G.corre; if (P.t % 3 === 0) solta(2, P.x - P.dir * 8, P.y, 1, ['#8a7a98', '#6a5c78'], 1); }
       else if (G.av && q <= G.bate[0]) P.x += P.dir * G.av;
       if (G.anda) { P.x += lr * G.anda; P.y += ud * G.anda * .7; if (P.t % 8 === 1) Som.toca('vento'); }
-      P.quadroG = q; if (P.pers === 'ph') golpePH(P, G, q); else if (P.pers === 'cassio') golpeCassio(P, G, q); else if (P.pers === 'breno') golpeBreno(P, G, q);
+      P.quadroG = q; if (P.pers === 'ph') golpePH(P, G, q); else if (P.pers === 'cassio') golpeCassio(P, G, q); else if (P.pers === 'breno') golpeBreno(P, G, q); else if (P.pers === 'dino') golpeDino(P, G, q); else if (P.pers === 'gustavo') golpeGustavo(P, G, q);
       if (G.bate.includes(q)) {
         const ult = G.multi && q === G.bate[G.bate.length - 1];
         acerta(P, ult ? { ...G, dano: G.dano * 1.6, cai: true, sobe: 3.2, emp: 4 } : G, G.roda || G.multi || G.serie ? q : 0); if (P.est !== 'golpe') return;
@@ -166,7 +205,7 @@ function atualizaPH() {
       break;
     }
     case 'pulo': {
-      P.vz -= P.ar === 'mergulho' ? .1 : P.ar === 'helice' ? .13 : P.ar === 'cooler' ? .1 : GRAV; if (P.ar === 'cooler') P.vz = Math.max(P.vz, -1.1); if (P.ar === 'helice') P.vz = Math.max(P.vz, -1.7); P.z += P.vz; P.x += P.vx;
+      P.vz -= P.ar === 'mergulho' ? .1 : P.ar === 'helice' ? .13 : P.ar === 'cooler' || P.ar === 'nado' ? .1 : GRAV; if (P.ar === 'cooler') P.vz = Math.max(P.vz, -1.1); if (P.ar === 'helice') P.vz = Math.max(P.vz, -1.7); P.z += P.vz; P.x += P.vx;
       if (!P.ar) {
         P.vx = lim(P.vx + lr * .08, -2.9, 2.9); P.y += ud * .5; if (lr) P.dir = lr;
         if (P.pers === 'gabriel') {
@@ -174,11 +213,14 @@ function atualizaPH() {
           else if (Entrada.quer('chute')) { P.ar = 'peixinho'; P.vz = 1.6; P.vx = P.dir * 2.6; Som.toca('vento'); }
         } else if (P.pers === 'cassio' && (Entrada.buf.soco > 0 || Entrada.buf.chute > 0)) arCassio(P, lr, ud);
         else if (P.pers === 'breno') arBreno(P);
+        else if (P.pers === 'dino') arDino(P);
+        else if (P.pers === 'gustavo') arGustavo(P);
         else if (Entrada.quer('chute')) bicicleta(P);
         else if (Entrada.quer('soco')) { P.ar = 'mergulho'; P.vz = -4.6; P.vx = P.dir * 2; Som.toca('vento'); }
         else if (P.crocs > 0 && Entrada.quer('crocs')) lancaArma();
       } else if (P.ar === 'helice') { P.x += lr * .5; P.y += ud * .8; heliceNoAr(P);
       } else if (P.ar === 'cooler') arCassio(P, lr, ud);
+      else if (P.ar === 'nado') nadaNoAr(P, lr, ud);
       else if (P.ar === 'bicicleta') arPH(P);
       else if (P.ar === 'voadora') {
         if (P.solou || P.bateu.size > 0 || P.vz < 0) { if (P.solou < 9 && P.solou % 3 === 0) chutaCroc(P, 26, P.z + 24, P.solou / 3, P.solou === 6); P.solou++; }
@@ -188,7 +230,7 @@ function atualizaPH() {
       if (P.z <= 0) {
         P.z = 0;
         if (P.ar === 'peixinho') { caiPeixinho(P); return; }
-        if (P.ar === 'pancada') caiPancada(P);
+        if (P.ar === 'pancada') caiPancada(P); if (P.ar === 'pisa') pisaNoBotao(P); if (P.ar === 'bomba') caiBomba(P); if (P.ar === 'nado') espirra(8, P.x, P.y, 1);
         if (P.ar === 'mergulho') {
           treme(5, 3); Som.toca('tremor'); J.aneis.push({ x: P.x, y: P.y, z: 0, r: 6, v: 3.4, t: 12, c: '#ffd65a', chao: true }); solta(14, P.x, P.y, 0, ['#8a7a98', '#c8b8d0'], 2.6);
           for (const e of alvos()) if (Math.abs(e.x - P.x) < 40 + e.larg && Math.abs(e.y - P.y) < 20 && e.z < 40) fere(e, { dano: danoMao(12), emp: 2, sobe: 3.6, cai: true, dir: Math.sign(e.x - P.x) || P.dir, peso: 30, forte: true }, e.x, 12);
@@ -203,8 +245,10 @@ function atualizaPH() {
     case 'agarra': case 'balao': case 'pilao': case 'foguete': case 'joga': case 'agacha': estadoGabriel(P, lr); break;
     case 'programa': case 'clona': estadoCassio(P); break;
     case 'enxame': case 'funde': estadoBreno(P); break;
+    case 'live': case 'raid': estadoDino(P); break;
+    case 'ciclone': case 'pelotao': estadoGustavo(P); break;
     case 'crocs': if (P.t === 11) lancaArma(); if (P.t > 22) muda(P, 'livre'); break;
-    case 'laser': raioPH(P); break;
+    case 'aura': estadoAura(P); break;
     case 'embaixa': estadoEmbaixa(P); break;
     case 'furia': {
       P.inv = 6;
@@ -229,20 +273,20 @@ function jogaCrocs() {
 }
 function lancaArma() {
   const P = J.ph; P.crocs--;
-  if (P.pers === 'breno') return lancaSentinela(P);
+  if (P.pers === 'breno') return lancaSentinela(P); if (P.pers === 'dino') return tiraFoto(P); if (P.pers === 'gustavo') return jogaGarrafa(P);
   if (P.pers === 'cassio') { J.proj.push({ tipo: 'pendrive', x: P.x + P.dir * 20, y: P.y, z: P.z + 34, dir: P.dir, t: 0 }); Som.toca('crocs'); return; }
   if (P.pers === 'gabriel') { J.proj.push({ tipo: 'boliche', x: P.x + P.dir * 24, y: P.y, z: 6, vx: P.dir * (P.pod.crocs ? 6.6 : 5.4), giro: 0, pinos: 0, t: 0, bateu: new Set() }); Som.toca('rola'); return; }
-  J.proj.push({ tipo: 'croc', x: P.x + P.dir * 16, y: P.y, z: P.z + 34, dir: P.dir, lado: (P.ladoCroc = -(P.ladoCroc || -1)), t: 0, bateu: new Set() }); Som.toca('crocs');
+  laserSimples(P);
 }
 const custoLaser = () => ficha().custo[J.ph.pod.lente ? 1 : 0];
 function furia() {
   const P = J.ph;
   if (!P.pod.reator) { flutua('FALTA O REATOR', P.x, P.y, 66, '#c8b8d0', 40); Som.toca('nega'); return; }
   if (P.en < 45) { flutua('SEM ENERGIA', P.x, P.y, 66, '#46ecff', 40); Som.toca('nega'); return; }
-  P.en -= 45; muda(P, P.pers === 'cassio' ? 'clona' : P.pers === 'breno' ? 'funde' : 'furia'); flutua(ficha().furia, P.x, P.y, 72, '#ff5a3c', 60);
+  P.en -= 45; muda(P, P.pers === 'cassio' ? 'clona' : P.pers === 'breno' ? 'funde' : P.pers === 'dino' ? 'raid' : P.pers === 'gustavo' ? 'pelotao' : 'furia'); flutua(ficha().furia, P.x, P.y, 72, '#ff5a3c', 60);
 }
 function machuca(dano, dir, derruba) {
-  const P = J.ph; if (P.inv > 0 || P.hp <= 0 || J.cena !== 'jogo' || ['puxado', 'voando', 'caido', 'levanta', 'furia', 'moto', 'assobia', 'balao', 'pilao', 'foguete', 'programa', 'clona', 'laser', 'motofim', 'enxame', 'funde', 'embaixa'].includes(P.est)) return false;
+  const P = J.ph; if (P.inv > 0 || P.hp <= 0 || J.cena !== 'jogo' || ['puxado', 'voando', 'caido', 'levanta', 'furia', 'moto', 'assobia', 'balao', 'pilao', 'foguete', 'programa', 'clona', 'aura', 'motofim', 'enxame', 'funde', 'embaixa', 'live', 'raid', 'ciclone', 'pelotao'].includes(P.est)) return false;
   soltaPreso(P); P.hp -= dano; P.dores++; Som.toca('dor'); treme(4, 4); solta(7, P.x, P.y, P.z + 36, ['#fff', '#ff5a5a', '#ffb03c'], 2.4); J.combo = 0; P.seq = '';
   if (derruba || P.hp <= 0 || P.z > 0 || P.dores > 3) { P.dores = 0; muda(P, 'voando'); P.vz = 3.4; P.vx = dir * 2; P.dir = -dir; } else { muda(P, 'dor'); P.vx = dir * 1.6; }
   if (P.hp < 0) P.hp = 0;
@@ -250,27 +294,27 @@ function machuca(dano, dir, derruba) {
 }
 function perdeVida() {
   const P = J.ph; P.vidas--;
-  if (P.vidas <= 0) { J.cena = 'fim'; J.t = 0; Som.musica(null); return; }
-  P.hp = P.hpMax; P.en = Math.max(P.en, 60); P.crocs = P.arma; J.proj = J.proj.filter(p => p.tipo !== 'croc' && p.tipo !== 'ciranda' && p.tipo !== 'boliche' && p.tipo !== 'pendrive'); P.volta = []; muda(P, 'levanta'); P.inv = 150;
+  if (P.vidas <= 0) { if (emGrupo() && caiDoGrupo(P)) return; J.cena = 'fim'; J.t = 0; Som.musica(null); return; }
+  P.hp = P.hpMax; P.en = Math.max(P.en, 60); P.crocs = P.arma; J.proj = J.proj.filter(p => p.tipo !== 'ciranda' && p.tipo !== 'boliche' && p.tipo !== 'pendrive'); P.volta = []; muda(P, 'levanta'); P.inv = 150;
   J.aneis.push({ x: P.x, y: P.y, z: 10, r: 8, v: 5, t: 20, c: '#ff421e' }); treme(5); Som.toca('poder');
   for (const e of alvos()) if (Math.abs(e.x - P.x) < 110) fere(e, { dano: 6, emp: 4, sobe: 3, cai: true, dir: Math.sign(e.x - P.x) || 1, peso: 20 }, e.x, 20);
 }
 
 function desenhaPH() {
-  const P = J.ph; if (P.est === 'puxado') return desenhaPuxado(P); if (P.est === 'moto' || (P.est === 'furia' && P.pers === 'gabriel')) return desenhaNaMoto(P);
-  const x = P.x - J.cam, y = P.y - P.z; let a = P.mov || 'idle', q = P.anda;
-  if (P.inv > 0 && !['furia', 'assobia', 'balao', 'pilao', 'foguete', 'programa', 'clona', 'laser', 'motofim', 'enxame', 'funde', 'embaixa'].includes(P.est) && P.inv % 6 < 3) return;
+  const P = J.ph; if (P.est === 'fora') return; if (P.est === 'puxado') return desenhaPuxado(P); if (P.est === 'moto' || (P.est === 'furia' && P.pers === 'gabriel')) return desenhaNaMoto(P);
+  const x = P.x - J.cam, y = P.y - P.z; if (P.est === 'vitoria' && P.festa) return desenhaFesta(P, x, y); let a = P.mov || 'idle', q = P.anda;
+  if (P.inv > 0 && !['furia', 'assobia', 'balao', 'pilao', 'foguete', 'programa', 'clona', 'aura', 'motofim', 'enxame', 'funde', 'embaixa', 'live', 'raid', 'ciclone', 'pelotao'].includes(P.est) && P.inv % 6 < 3) return;
   switch (P.est) {
     case 'golpe': a = GOLPES[P.golpe].anim; q = P.q || 0; break;
     case 'pulo': a = P.ar || 'pulo'; q = P.ar ? 0 : P.vz > 0 ? 0 : 1; break;
-    case 'crocs': q = P.t < 5 ? 0 : P.t < 11 ? 1 : P.t < 17 ? 2 : 3; a = 'crocs'; break;
-    case 'laser': a = 'laser'; q = P.t < 10 ? 0 : P.t < 20 ? 1 : finalPH(P) >= 6 && finalPH(P) < GIGA.fim - 8 ? 3 : 2; break;
+    case 'crocs': q = P.t < 5 ? 0 : P.t < 11 ? 1 : P.t < 17 ? 2 : 3; a = 'crocs'; if (P.pers === 'ph') { a = 'laser'; q = P.t < 5 ? 0 : P.t < 9 ? 1 : 2; } break;
     case 'furia': a = 'giratorio'; q = 1 + (P.t / 4 | 0) % 2; break;
     case 'dor': case 'voando': case 'caido': case 'levanta': case 'vitoria': case 'assobia': a = P.est; q = P.est === 'vitoria' ? P.t / 14 : P.est === 'assobia' ? P.t / 9 : 0; break;
   }
-  const quadroG = P.pers === 'gabriel' ? quadroGabriel(P) : P.pers === 'cassio' ? quadroCassio(P) : P.pers === 'breno' ? quadroBreno(P) : quadroPH(P); let dir = P.dir;
+  const quadroG = P.pers === 'gabriel' ? quadroGabriel(P) : P.pers === 'cassio' ? quadroCassio(P) : P.pers === 'breno' ? quadroBreno(P) : P.pers === 'dino' ? quadroDino(P) : P.pers === 'gustavo' ? quadroGustavo(P) : quadroPH(P); let dir = P.dir;
   if (quadroG) { [a, q] = quadroG; dir = quadroG[2] || dir; }
   if (P.pers === 'gabriel' && P.crocs < 1) a += '_s';
   if (P.pod.reator && P.en >= 45 && J.t % 7 === 0) J.part.push({ x: P.x + rnd(-8, 8), y: P.y - 1, z: rnd(0, 40), vx: 0, vy: 0, vz: .7, g: 0, c: '#ff421e', t: 14, tam: 1 });
+  if (P.est === 'aura') auraAtras(P, x, y, a, q);
   sprite(P.pers, a, q, x, y, dir);
 }

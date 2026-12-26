@@ -13,18 +13,18 @@ const Menu = {
   volta() { if (this.pilha.length > 1) this.pilha.pop(); else if (J.cena === 'pausa') continua(); Entrada.limpa(); Som.toca('vento'); },
   topo() { return this.pilha[this.pilha.length - 1]; },
 };
-function limpaPartida() { J.ph = null; Som.musica(null); Object.assign(J, { inimigos: [], aliados: [], motos: [], proj: [], part: [], aneis: [], itens: [], quebra: [], avisos: [], congela: 0, verde: 0, tremor: 0, clarao: 0, luta: null }); }
-function vaiTitulo() { limpaPartida(); J.cena = 'titulo'; J.t = 0; Menu.raiz('titulo'); }
-function vaiSelecao() { limpaPartida(); J.cena = 'selecao'; J.t = J.selT = 0; Menu.pilha = []; Entrada.limpa(); }
+function limpaPartida() { J.ph = J.grupo = null; Som.musica(null); Object.assign(J, { inimigos: [], aliados: [], motos: [], proj: [], part: [], aneis: [], itens: [], quebra: [], avisos: [], congela: 0, verde: 0, tremor: 0, clarao: 0, luta: null }); }
+function vaiTitulo() { limpaPartida(); J.mesa = null; J.cena = 'titulo'; J.t = 0; Menu.raiz('titulo'); }
+function vaiSelecao() { if (J.mesa) return vaiSala(); limpaPartida(); J.cena = 'selecao'; J.t = J.selT = 0; Menu.pilha = []; Entrada.limpa(); }
 function pausa() { J.cena = 'pausa'; Menu.raiz('pausa'); Som.toca('pega'); }
-function continua() { J.cena = 'jogo'; Menu.pilha = []; Entrada.limpa(); }
+function continua() { limpaGrupo(); J.cena = 'jogo'; Menu.pilha = []; Entrada.limpa(); }
 function continuaDaqui() {
-  const P = J.ph; J.cena = 'jogo'; J.continues++; J.placar = 0; Object.assign(P, { vidas: 3, hp: P.hpMax, en: 100, crocs: P.arma, inv: 180 }); J.proj = []; muda(P, 'levanta'); Som.musica(J.luta && J.luta.chefe ? (J.fase >= 4 ? 'final' : 'chefe') : F.musica); Menu.pilha = []; Entrada.limpa();
+  J.cena = 'jogo'; J.continues++; J.placar = 0; J.proj = []; for (const q of time()) { Object.assign(q, { vidas: 3, hp: q.hpMax, en: 100, crocs: q.arma, inv: 180, z: 0 }); muda(q, 'levanta'); } Som.musica(J.luta && J.luta.chefe ? (J.fase >= 4 ? 'final' : 'chefe') : F.musica); Menu.pilha = []; Entrada.limpa();
 }
 const pergunta = (texto, sim) => () => Menu.abre('confirma', { texto, sim });
 const nivel = k => ({ valor: () => OPC[k], muda: d => { OPC[k] = lim(OPC[k] + d, 0, 5); guardaOpcoes(); } });
 const MENUS = {
-  titulo: { itens: [['INICIAR JOGO', () => { J.inicio = 0; Som.toca('vai'); vaiSelecao(); }], ['ESCOLHER FASE', () => Menu.abre('fases')], ['OPÇÕES', () => Menu.abre('opcoes')], ['GOLPES DOS HERÓIS', () => Menu.abre('golpes')], ['VER A HISTÓRIA', () => comecaIntro()]] },
+  titulo: { itens: [['INICIAR JOGO', () => { J.inicio = 0; Som.toca('vai'); vaiSelecao(); }], ['JOGAR EM GRUPO (2 A 4)', () => { J.inicio = 0; vaiSala(); }], ['ESCOLHER FASE', () => Menu.abre('fases')], ['OPÇÕES', () => Menu.abre('opcoes')], ['GOLPES DOS HERÓIS', () => Menu.abre('golpes')], ['VER A HISTÓRIA', () => comecaIntro()]] },
   fases: { nome: 'ESCOLHER FASE', itens: [...FASES.map((f, i) => [(i + 1) + '. ' + f.nome, () => { J.inicio = i; Som.toca('vai'); vaiSelecao(); }]), ['VOLTAR', () => Menu.volta()]] },
   opcoes: { nome: 'OPÇÕES', itens: [['MÚSICA', nivel('musica')], ['EFEITOS', nivel('efeitos')],
     ['TREMOR DA TELA', { valor: () => OPC.tremor ? 'SIM' : 'NÃO', muda: () => { OPC.tremor = !OPC.tremor; guardaOpcoes(); } }],
@@ -67,7 +67,7 @@ function linhas(m, y, passo = 13, w = 190) {
 function desenhaMenu() {
   Menu.area = null; const m = Menu.topo(); if (!m) return;
   if (m.id === 'golpes') { ret(0, 0, VW, VH, 'rgba(16,8,30,.6)'); return comandos(J.cena === 'titulo' ? 'SETAS: OUTRO HERÓI · ESC: VOLTAR' : 'ESC: VOLTAR'); }
-  if (m.id === 'titulo') { painel(92, 89, 200, 54); return linhas(m, 92, 10); }
+  if (m.id === 'titulo') { painel(92, 88, 200, 62); return linhas(m, 91, 10); }
   if (m.id === 'fim') return linhas(m, 128);
   if (m.id === 'vitoria' || m.id === 'zerou') { painel(92, 140, 200, 45); return linhas(m, 146); }
   const M = MENUS[m.id], n = M.itens.length, h = 38 + n * 13 + (m.texto ? 14 : 0), y = Math.round((VH - h) / 2);

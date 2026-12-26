@@ -95,7 +95,7 @@ function ajoelha(e, P) {
   }
 }
 const PEITO = [8, 53];
-function entraNoOverlord() { proximaFase(); const P = J.ph; muda(P, 'pulo'); Object.assign(P, { x: 110, z: 190, vz: 0, vx: 0, ar: null, bateu: new Map(), inv: 120 }); J.verde = 1; Som.toca('poder'); }
+function entraNoOverlord() { proximaFase(); time().forEach((P, i) => { muda(P, 'pulo'); Object.assign(P, { x: 110 + i * 34, z: 190 + i * 26, vz: 0, vx: 0, ar: null, bateu: new Map(), inv: 120 }); }); J.verde = 1; Som.toca('poder'); }
 function desenhaPuxado(P) {
   const x = P.x - J.cam, y = P.y - P.z - 26, k = Math.max(.12, P.tam ?? 1), e = J.inimigos.find(o => o.est === 'ajoelha');
   if (e) {      // o feixe verde que agarra o heroi: cinco fios torcidos e a mao de luz em volta dele
