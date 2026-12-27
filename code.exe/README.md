@@ -4,6 +4,8 @@ Beat 'em up 2D em pixel art, no estilo Final Fight, que se passa em Manaus no an
 
 São **10 heróis** (6 desde o começo e 4 para resgatar), **6 fases e uma fase extra**, **7 chefões**, **62 monstros**, **4 níveis de dificuldade**, uma introdução e dois finais. Roda direto no navegador, sem instalar nada.
 
+**[Jogar agora](https://abreuph.github.io/jogos/code.exe/)**
+
 ![Menu do jogo](docs/prints/menu.png)
 
 ## Sumário
@@ -28,9 +30,10 @@ São **10 heróis** (6 desde o começo e 4 para resgatar), **6 fases e uma fase 
 
 ## Como jogar
 
-1. Baixe ou clone este repositório.
-2. Abra `code.exe/index.html` no navegador (Chrome ou Edge).
-3. Aperte Enter ou clique. Isso também libera o som, que os navegadores bloqueiam até a primeira tecla.
+1. Abra **[abreuph.github.io/jogos/code.exe/](https://abreuph.github.io/jogos/code.exe/)** no Chrome ou no Edge.
+2. Aperte Enter ou clique. Isso também libera o som, que os navegadores bloqueiam até a primeira tecla.
+
+Para jogar sem internet, baixe ou clone este repositório e abra `code.exe/index.html` no navegador. O progresso fica guardado em cada endereço: o da internet e o do computador são separados.
 
 Apesar do nome, `code.exe` é uma pasta, e não um programa: não há nada para instalar ou executar.
 
@@ -112,7 +115,7 @@ De 2 a 4 jogadores, no mesmo computador ou [cada um no seu](#jogar-pela-internet
 - O jogo roda só no computador de quem abriu a sala. Os amigos recebem a imagem e o som e mandam os botões, direto de navegador para navegador (WebRTC). No canto da tela de cada convidado aparece o atraso.
 - Quem abriu a sala precisa deixar o jogo à vista: se minimizar ou trocar de aba, a partida pausa para todos. Só essa pessoa pausa e mexe nos menus.
 - Um serviço público e gratuito, o PeerJS, apresenta os computadores. Ele recebe o código sorteado da sala e os dados de conexão, que incluem o endereço de rede; os participantes também veem o endereço uns dos outros. Entre na sala só com quem você conhece.
-- O link aponta para o endereço em que o jogo foi aberto. Aberto do próprio computador (`localhost` ou o arquivo), ele não funciona para os outros. Na mesma rede, use `python ferramentas/servidor.py --rede` e abra o endereço que ele mostrar.
+- O link aponta para o endereço em que o jogo foi aberto. Para jogar com quem está em outra casa, abra a sala pelo [endereço da internet](https://abreuph.github.io/jogos/code.exe/): aberto do próprio computador (`localhost` ou o arquivo), o link não funciona para os outros. Na mesma rede, use `python ferramentas/servidor.py --rede` e abra o endereço que ele mostrar.
 - Algumas redes, como as de empresa e de celular, bloqueiam a conexão direta.
 
 ### Entrar no meio da partida
@@ -177,7 +180,7 @@ Em **Opções > Controles**, no menu inicial ou na pausa, cada jogador tem a sua
 - Quem joga sozinho no teclado usa as teclas do jogador 1, e as setas também andam.
 - Os menus usam sempre as teclas de fábrica, para ninguém ficar preso.
 
-Volumes, tremor e controles ficam salvos no próprio navegador (`localStorage`). O jogo não envia dados para lugar nenhum e não depende de internet.
+Volumes, tremor e controles ficam salvos no próprio navegador (`localStorage`). Fora da sala online, o jogo não envia dados para lugar nenhum e funciona sem internet.
 
 Para mudar os níveis de dificuldade, edite `DIFICULDADES`, em `js/dificuldade.js`; para o tempo de recarga, `RECARGA`, em `js/jogador.js`. Para mexer em cada um separadamente, edite as fichas: `PERS` e `GOLPES` (heróis, em `js/jogador.js`), `FICHA` (monstros, em `js/inimigos.js`) e `CHEFES` (chefões, em `js/chefoes.js` e `js/digital.js`).
 

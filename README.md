@@ -9,7 +9,7 @@ Jogos do Pedro Henrique (PH). Cada pasta é um jogo completo, com o seu próprio
 
 ![CODE.EXE](code.exe/docs/prints/menu.png)
 
-Para jogar o CODE.EXE, baixe o repositório e abra `code.exe/index.html` no navegador.
+**[Jogar o CODE.EXE agora](https://abreuph.github.io/jogos/code.exe/)**, direto no navegador. Para jogar sem internet, baixe o repositório e abra `code.exe/index.html`.
 
 ![UIRÁ](uirá/docs/prints/menu.png)
 
