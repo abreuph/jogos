@@ -36,7 +36,7 @@ const GOLPE = {
   gira(e, P, t) { if (t < 34) { e.x += Math.sign(P.x - e.x) * 2; e.y += Math.sign(P.y - e.y) * .5; if (t % 5 === 0) { e.dir = -e.dir; Som.toca('vento'); solta(3, e.x, e.y, 30, [e.f.cor, '#fff'], 3, 2); } if (!e.acertou && Math.abs(P.x - e.x) < 44 && Math.abs(P.y - e.y) < 12 && P.z < 34) e.acertou = machuca(e.f.dano, Math.sign(P.x - e.x) || 1, true); } },
 };
 function rastro(e, a) { J.part.push({ eco: [e.tipo, a, e.t / 3], dir: e.dir, x: e.x, y: e.y - .2, z: e.z, vx: 0, vy: 0, vz: 0, g: 0, t: 9 }); }
-function clarao(e) { const [x, z] = boca(e); J.part.push({ estrela: 6, x, y: e.y + 1, z, vx: 0, vy: 0, vz: 0, g: 0, c: '#fff', t: 5, tam: 1 }); }
+function clarao(e) { const [x, z] = boca(e); J.part.push({ estrela: 6, x, y: e.y + 1, z, vx: 0, vy: 0, vz: 0, g: 0, c: '#fff', t: 6, t0: 8, tam: 1 }); }
 
 const PROJ_MONSTRO = ['tirinho', 'bico', 'mina', 'bolha', 'flecha', 'cuspe', 'poca', 'teia', 'sonico']; HOSTIL.push(...PROJ_MONSTRO);      // os especiais param e apagam estes tiros tambem
 function projMonstro(p, P) {
@@ -55,13 +55,13 @@ function projMonstro(p, P) {
 function desenhaProjMonstro(p, x, y) {
   if (p.tipo === 'vortice') return desenhaVortice(p, x, y); if (PROJ_TEATRO.includes(p.tipo)) return desenhaProjTeatro(p, x, y);
   const s = Math.sign(p.vx) || 1;
-  if (p.tipo === 'tirinho') { elipse(x, y, 5, 4, '#140c16'); elipse(x, y, 4, 3, p.cor); elipse(x + s, y, 2, 1, '#fff'); }
+  if (p.tipo === 'tirinho') energia(x, y, 5, p.cor || '#46ecff', s);
   else if (p.tipo === 'bico') { ret(x - (s > 0 ? 9 : 0), y - 1, 9, 3, '#d86a1c'); ret(x - (s > 0 ? 6 : 0), y, 6, 1, '#fff2b0'); }
-  else if (p.tipo === 'mina') { elipse(x, y - 2, 7, 3, '#140c16'); elipse(x, y - 3, 6, 2, '#ffc81e'); ret(x - 2, y - 7, 4, 3, '#383a4a'); if (p.t % (p.t > 200 ? 8 : 24) < 5) elipse(x, y - 7, 2, 2, '#ff304a'); }
-  else if (p.tipo === 'bolha') { const r = 6 + (p.t % 8 < 4 ? 1 : 0); g.globalAlpha = .35; elipse(x, y, r + 3, r + 3, p.cor); g.globalAlpha = 1; elipse(x, y, r, r, p.cor); elipse(x - 1, y - 1, 3, 3, '#fff'); }
+  else if (p.tipo === 'mina') fx('fx_mina', 'pisca', p.t % (p.t > 200 ? 8 : 24) < 5 ? 1 : 0, x, y + 1, { k: .8 });
+  else if (p.tipo === 'bolha') { g.globalAlpha = .25; elipse(x, y, 11, 11, p.cor); g.globalAlpha = 1; colorido('fx_bolha', 'voa', 0, x, y, p.cor, { k: .8 + Math.sin(p.t * .3) * .06 }); }
   else if (p.tipo === 'flecha') { ret(x - 9, y - 1, 18, 3, p.cor); ret(x - 8, y, 16, 1, '#fff'); for (let i = 0; i < 4; i++) ret(x + s * (9 - i), y - i, 1, i * 2 + 1, '#fff'); }
-  else if (p.tipo === 'cuspe') { elipse(x, y, 5, 4, '#140c16'); elipse(x, y, 4, 3, p.cor); ret(x - 2, y - 2, 2, 1, '#fff'); }
-  else if (p.tipo === 'poca') { const k = Math.min(1, p.t / 8, (130 - p.t) / 20); if (k > 0) { elipse(x, y, Math.round(15 * k), Math.round(4 * k), '#140c16'); elipse(x, y, Math.round(14 * k), Math.round(3 * k), p.cor); ret(x - 6, y - 1, 4, 1, '#fff'); } }
-  else if (p.tipo === 'teia') { for (let i = 0; i < 8; i++) { const a = i * .785 + p.t * .1; for (let k = 2; k < 10; k += 2) ret(x + Math.cos(a) * k, y + Math.sin(a) * k, 1, 1, '#fff'); } desenhaAnel({ x: p.x, y: p.y, z: p.z, r: 5, c: '#d8e4f0' }); desenhaAnel({ x: p.x, y: p.y, z: p.z, r: 9, c: '#fff' }); }
-  else for (let i = -12; i <= 12; i++) { const b = 6 * (1 - (i / 12) ** 2); ret(x + s * b, y + i, 3, 1, i % 4 ? p.cor : '#fff'); }
+  else if (p.tipo === 'cuspe') colorido('fx_cuspe', 'voa', p.t / 4, x, y, p.cor, { dir: s, gira: Math.atan2(-p.vz || 0, Math.abs(p.vx) || 1) * s });
+  else if (p.tipo === 'poca') { const k = Math.min(1, p.t / 8, (130 - p.t) / 20); if (k > 0) colorido('fx_poca', 'ferve', p.t / 9, x, y + 2, p.cor, { k }); }
+  else if (p.tipo === 'teia') fx('fx_teia', 'gira', p.t / 3, x, y, { k: .85 });
+  else colorido('fx_onda', 'voa', p.t / 4, x + s * 3, y, p.cor || '#ffc83c', { k: .62, dir: s });
 }

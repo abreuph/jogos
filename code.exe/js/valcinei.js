@@ -49,7 +49,7 @@ function projValcinei(p, P) {
   } else if (p.tipo === 'v_bumbo') {      // o som do bumbo anda pela rua
     p.x += p.dir * 4.6; if (p.t % 9 === 1) Som.toca('surdo'); for (const e of alvos()) if (!p.bateu.has(e) && toca(p, e, 15, 17, 56)) { p.bateu.add(e); fere(e, { dano: danoMao(14), emp: 3, sobe: 3.6, cai: true, dir: p.dir, peso: 36, forte: true, semPausa: true }, e.x, 26); } quebraEm(p.x, p.y, 14, 15); if (p.t > (P.pod.soco ? 46 : 32)) p.fim = true;
   } else if (p.tipo === 'v_fumaca') {      // quem fica na fumaca nao enxerga para bater
-    if (p.t > p.dura) { p.fim = true; return; } if (p.t % 3 === 0) J.part.push({ x: p.x + rnd(-30, 30), y: p.y + rnd(-9, 9), z: rnd(2, 26), vx: rnd(-.2, .2), vy: 0, vz: rnd(.2, .6), g: 0, c: sorteia(['#4a4458', '#d8d0e0', '#8a8498', '#ff5a6a']), t: 34, tam: 4 });
+    if (p.t > p.dura) { p.fim = true; return; } if (p.t % 4 === 0) J.part.push({ nuvem: rnd(.45, .8), vira: Math.random() < .5 ? -1 : 1, x: p.x + rnd(-30, 30), y: p.y + rnd(-9, 9), z: rnd(8, 26), vx: rnd(-.2, .2), vy: 0, vz: rnd(.2, .6), g: 0, c: sorteia(['#6a6478', '#f0e8f8', '#a8a2b8', '#ff7a88']), t: 40, t0: 40 });
     for (const e of alvos()) if (perto2(e, p.x, p.y, 34, 17)) { if (e.est === 'anda' && !e.chefe) { e.vez = false; e.espera = Math.max(e.espera, 30); } if (p.t % 34 === 6) fere(e, { dano: danoMao(5), emp: .1, dir: e.x < p.x ? -1 : 1, atordoa: 24, peso: 14, semPausa: true }, e.x, 30); }
   }
 }

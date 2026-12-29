@@ -172,7 +172,7 @@ const SOBE = { ph: 150, gabriel: 170, dino: 190, cassio: 210, breno: 230, gustav
 function desenhaRuina({ escura = 0, luz = 0, ly = 62, verde = 0 }) {
   telaInteira('f8_ruina', 0, -30); if (J.t % 100 < 60) { const x = 260 - J.t % 100 * 2.4; ret(x, 40, 7, 3, '#1c1024'); ret(x + 2, 41, 2, 1, '#ff304a'); }
   telaInteira('f8_destruida');
-  for (const [x, y] of [[340, 134], [36, 150]]) { const r = 15 + Math.random() * 3; g.globalAlpha = .1; elipse(x, y - 4, r * 1.8 | 0, r * 1.4 | 0, '#ff8a3c'); g.globalAlpha = 1; for (let i = 0; i < 5; i++) ret(x + rnd(-6, 6), y - rnd(2, 15), 1, 2, sorteia(['#ffd65a', '#ff6e4a'])); }      // o fogo mexe
+  for (const [x, y] of [[340, 134], [36, 150]]) { const r = 15 + Math.random() * 3; g.globalAlpha = .1; elipse(x, y - 4, r * 1.8 | 0, r * 1.4 | 0, '#ff8a3c'); g.globalAlpha = 1; fogueira(x, y + 1, .4, x); for (let i = 0; i < 2; i++) ret(x + rnd(-6, 6), y - rnd(12, 24), 1, 1, sorteia(['#ffd65a', '#ff6e4a'])); }      // o fogo mexe
   if (J.t % 47 < 4) for (let i = 0; i < 6; i++) ret(372 + rnd(-6, 6), 112 + rnd(-8, 10), 2, 1, sorteia(['#fff', '#78e2ff']));      // faisca do fio solto
   if (escura) ret(0, 0, VW, VH, `rgba(8,6,26,${escura})`); if (luz) desenhaLuz(192, ly, luz, verde);
 }

@@ -58,9 +58,9 @@ function projMarcelo(p, P) {
     for (const e of alvos()) if (!p.bateu.has(e) && toca(p, e, 12, 13, 24)) { p.bateu.add(e); queima(e, true); fere(e, { dano: 26, emp: 3, sobe: 3.4, cai: true, dir: Math.sign(p.vx) || 1, peso: 44, forte: true, semPausa: true }, e.x, p.z); solta(8, e.x, e.y + 1, p.z, ['#fff', ...COR_CARA], 3, 3); } quebraEm(p.x, p.y, 12, 12); if (p.t > 80) p.fim = true;
   } else if (p.tipo === 'm_panelao') { if (P.est !== 'banquete') p.sai = (p.sai || 0) + 1; if (p.sai > 20) p.fim = true; }
 }
-function labareda(x, y, r, h, n = 7) { for (let i = 0; i < n; i++) { const u = i / (n - 1) * 2 - 1, k = (1 - Math.abs(u) * .6) * h * (.7 + .3 * Math.sin(J.t * .5 + i * 2.3)); for (let j = 0; j < 4; j++) { const w = (4 - j) * r / n * .62, z = k * (1 - j * .22); ret(x + u * r - w, y - z, w * 2, z, ['#c8281a', '#ff6e3a', '#ffb03c', '#fff2b0'][j]); } } }
+function labareda(x, y, r, h) { const n = Math.max(1, Math.round(r / Math.max(7, h * .7))), k = h / 17; for (let i = n - 1; i >= 0; i--) fogueira(x + (n > 1 ? (i / (n - 1) * 2 - 1) * (r - 14 * k) : 0), y, k * (i % 2 ? .85 : 1), i * 3, n > 1); }
 function desenhaProjMarcelo(p, x, y) {
-  if (p.tipo === 'm_fogo') { const k = p.t / p.dura, r = (3 + k * 7) * p.tam; elipse(x, y, r | 0, r * .8 | 0, k > .75 ? 'rgba(90,40,50,.6)' : k > .45 ? '#e0462a' : '#ff8a3c'); if (k < .75) elipse(x - p.dir * 2, y + 1, r * .55 | 0, r * .5 | 0, k < .4 ? '#fff2b0' : '#ffb03c'); }
+  if (p.tipo === 'm_fogo') { const k = p.t / p.dura; fx('fx_bafo', 'bafo', lim(k * 6, 0, 5), x, y, { k: (.45 + k * .6) * p.tam, gira: p.dir * -1.57 }); }
   else if (p.tipo === 'm_faca') { if (p.t >= 0) sprite('tralha', 'faca', p.presa ? 2 : 1, x, y, p.dir); }
   else if (p.tipo === 'm_pressao') { const s = p.chia > 30 ? (J.t % 4 < 2 ? 1 : -1) * (p.chia > 54 ? 2 : 1) : 0; sprite('tralha', 'pressao', 0, x + s, y, p.dir, { }); if (p.chia > 54 && J.t % 6 < 3) { g.globalAlpha = .5; sprite('tralha', 'pressao', 0, x + s, y, p.dir, { branco: true, alfa: .5 }); g.globalAlpha = 1; } }
   else if (p.tipo === 'm_rolo') sprite('tralha', 'rolo', p.t / 2, x, y - 8, p.dir);

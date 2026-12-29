@@ -141,6 +141,9 @@ function desenhaCarros(cam) {
   for (const [x, n, d, fogo] of CENAS[J.fase || 0].carros || []) {
     const s = x - cam; if (s < -70 || s > VW + 70) continue;
     elipse(s, 146, 50, 3, 'rgba(16,10,24,.55)'); g.save(); g.translate(s, 147); g.scale(d, 1); cenario('carro' + n, 0, 0, 110, 52, -56, -46); g.restore();
-    if (fogo) for (let i = 0; i < 9; i++) { const k = (J.t * .02 + i / 9) % 1, fx = s - d * 26 + Math.sin(i * 7 + J.t * .06) * 7 * (1 - k); const r = Math.max(1, Math.round((1 - k) * 6)); elipse(fx, 122 - k * 34, r, r, k < .25 ? '#fff2b0' : k < .5 ? '#ffb03c' : k < .72 ? '#e0562c' : 'rgba(60,40,70,.6)'); }
+    if (fogo) {      // o motor pega fogo: fumaca atras, chama alta no meio e uma menor do lado
+      const fx0 = s - d * 27; for (let i = 0; i < 3; i++) { const u = (J.t * .008 + i / 3) % 1; fx('fx_fumacao', 'some', 1 + u * 3, fx0 + Math.sin(u * 5 + i * 2) * 5 + u * d * 8, 100 - u * 44, { k: .4 + u * .5, dir: i % 2 ? 1 : -1, alfa: .55 * (1 - u) }); }
+      const b = .9 + Math.sin(J.t * .23 + x) * .1; g.globalAlpha = .1; elipse(fx0, 116, 30 * b | 0, 24 * b | 0, '#ff8a3c'); g.globalAlpha = 1; fogueira(fx0 - d * 9, 127, .42, x + 3); fogueira(fx0 + d * 8, 126, .5, x + 6); fogueira(fx0, 127, .72, x);
+    }
   }
 }

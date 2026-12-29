@@ -217,9 +217,9 @@ function desenhaProjChefe(p, x, y) {
     if (p.t < p.aviso) { const k = p.t / p.aviso; g.globalAlpha = .28 + k * .4; elipse(x, p.y, p.r, Math.round(p.r * .34), p.cor); g.globalAlpha = 1; desenhaAnel({ x: p.x, y: p.y, z: 0, r: Math.max(2, p.r * (1.7 - k * .7)), c: p.t % 6 < 3 ? '#fff' : p.cor, chao: true }); if (k > .5) ret(x, 0, 1, p.y, p.cor); return; }
     const f = 1 - (p.t - p.aviso) / 14, w = p.r * f; for (const [k, c, a] of [[2.2, p.cor, .35], [1.5, p.cor, 1], [.8, '#fff', 1]]) { g.globalAlpha = a; ret(x - w * k / 2, 0, Math.max(1, w * k), p.y, c); elipse(x, p.y, Math.max(1, Math.round(w * k * .62)), Math.max(1, Math.round(w * k * .2)), c); } g.globalAlpha = 1; return;
   }
-  if (p.tipo === 'orbe') { const r = 13 + (p.t % 6 < 3 ? 1 : 0); g.globalAlpha = .35; elipse(x, y, r + 6, r + 6, '#b03cff'); g.globalAlpha = 1; elipse(x, y, r, r, '#7a1ad0'); elipse(x, y, r - 3, r - 3, '#d06aff'); elipse(x - 2, y - 2, r - 8, r - 8, '#fff'); for (let i = 0; i < 3; i++) { const a = p.t * .3 + i * 2.1; ret(x + Math.cos(a) * r, y + Math.sin(a) * r, 4, 1, '#fff'); } return; }
-  if (p.tipo === 'meia') { for (let i = -20; i <= 20; i++) { const u = i / 20, b = 13 * (1 - u * u), s = Math.sign(p.vx); for (const [w, c] of [[8, p.cor ? '#140c16' : '#1a7ab0'], [5, p.cor || '#46ecff'], [2, '#fff']]) { const l = w * Math.sqrt(1 - u * u) + .5; ret(x + s * b - (s > 0 ? l : 0), p.y - 22 + i, l, 1, c); } } return; }
-  if (p.tipo === 'traco') { const s = Math.sign(p.vx); if (p.brasa) { elipse(x, y, 5, 4, '#d84a14'); elipse(x, y, 4, 3, '#ffb03c'); elipse(x, y, 2, 1, '#fff'); } else { ret(x - (s > 0 ? 12 : 0), y - 1, 12, 3, '#d86a1c'); ret(x - (s > 0 ? 9 : 0), y, 9, 1, '#fff2b0'); } return; }
+  if (p.tipo === 'orbe') { g.globalAlpha = .3; elipse(x, y, 21, 21, '#b03cff'); g.globalAlpha = 1; energia(x, y, 15 + (p.t % 8 < 4 ? 1 : 0), '#b03cff'); return; }
+  if (p.tipo === 'meia') { const s = Math.sign(p.vx) || 1; colorido('fx_onda', 'voa', p.t / 4, x + s * 6, p.y - 22, p.cor || '#46ecff', { k: .95, dir: s }); return; }
+  if (p.tipo === 'traco') { const s = Math.sign(p.vx); if (p.brasa) fx('fx_bola', 'voa', p.t / 3, x + s * 4, y, { dir: s, k: .8, gira: Math.atan2(p.vy, Math.abs(p.vx)) * s }); else { ret(x - (s > 0 ? 12 : 0), y - 1, 12, 3, '#d86a1c'); ret(x - (s > 0 ? 9 : 0), y, 9, 1, '#fff2b0'); } return; }
   const a = Math.atan2(p.vy * .8, p.vx); for (let i = -8; i <= 8; i++) { const h = (8 - Math.abs(i)) * .42 + 1; ret(x + Math.cos(a) * i - 1, y + Math.sin(a) * i - h / 2, 2, h, Math.abs(i) < 4 ? '#fff' : p.cor); }
 }
 
@@ -248,7 +248,7 @@ function desenhaChefe(e) {
   sprite(e.qual, a, q, x + (pre && e.t % 4 < 2 ? 1 : 0), y, e.dir, { alfa: e.alfa, branco: e.brilha > 3 || (pre && e.t > A.p * lento(e) - 10 && e.t % 6 < 2) });
   if (e.est === 'ajoelha') luzDoPeito(e, x, y); if (e.qual === 'cranio') raiosDoCranio(e, x, y);
   if (e.etapa > 1 && J.t % 5 === 0) J.part.push({ bola: 5, x: e.x - e.dir * rnd(6, 26), y: e.y - 1, z: e.z + e.alt * .9, vx: -e.dir * .3, vy: 0, vz: .8, g: 0, t: 10, t0: 40 });
-  if (e.bola > 1) { const r = Math.round(e.bola) + (J.t % 4 < 2 ? 1 : 0); g.globalAlpha = .4; elipse(x, y - 130, r + 5, r + 5, '#b03cff'); g.globalAlpha = 1; elipse(x, y - 130, r, r, '#d06aff'); elipse(x, y - 130, r >> 1, r >> 1, '#fff'); }
+  if (e.bola > 1) { const r = Math.round(e.bola) + (J.t % 4 < 2 ? 1 : 0); g.globalAlpha = .4; elipse(x, y - 130, r + 5, r + 5, '#b03cff'); g.globalAlpha = 1; energia(x, y - 130, r, '#b03cff'); }
   if (e.arco > 0) { const k = e.arco / 9; for (let i = 0; i < 40; i++) { const u = -1.5 + i / 40 * 2.6, r = 62; for (const [d, c] of [[0, '#46ecff'], [4, '#fff'], [8, '#46ecff']]) if (i / 40 < 1.3 - k) ret(x + e.dir * Math.cos(u) * (r + d), y - 44 + Math.sin(u) * (r + d) * .8, 4, 4, c); } }
   if (e.feixe) {
     const b = e.feixe, ox = x + e.dir * b.dx, oy = y - b.dz, n = Math.max(8, b.fim - b.dx), h = (b.h + (J.t % 4 < 2 ? 2 : 0)) * Math.min(1, b.k), incl = b.dz + e.z;

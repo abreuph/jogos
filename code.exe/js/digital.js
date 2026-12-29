@@ -74,7 +74,7 @@ function desenhaProjDigital(p) {
     for (const [k, c] of on ? [[2, '#ff304a'], [.8, '#fff']] : [[1, '#ff304a']]) for (let i = 0; i < n; i++) { if (!on && i % 4 > 1) continue; const u = i / n; ret(ox + (x - ox) * u - w * k / 2, p.oy + (p.y - p.oy) * u - w * k / 2, Math.max(1, w * k), Math.max(2, w * k), c); } return;
   }
   const k = 1 - p.z / 230; elipse(x, p.y, 6 + 12 * k, 2 + 3 * k | 0, J.t % 6 < 3 ? p.cor : 'rgba(255,255,255,.5)'); const mx = x - p.lado * p.z * .45, y = p.y - p.z;
-  for (let i = 7; i >= 0; i--) elipse(mx - p.lado * i * 3, y - i * 6, Math.max(1, 7 - i), Math.max(1, 7 - i), i ? p.cor : '#fff');
+  for (let i = 7; i >= 0; i--) elipse(mx - p.lado * i * 3, y - i * 6, Math.max(1, 7 - i), Math.max(1, 7 - i), p.cor); energia(mx, y, 8, p.cor);
 }
 function ceuDeCodigo(e) {      // o redemoinho da tempestade
   const t = e.t, k = lim(t / 60, 0, 1) * lim((ATAQUES.tempestade.p * lento(e) + 330 - t) / 30, 0, 1); if (k <= 0) return;

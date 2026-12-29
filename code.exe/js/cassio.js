@@ -147,7 +147,7 @@ function estadoCassio(P) {
     const e = P.lista.find(o => o.hp > 0 && !o.chefe);
     if (e) { fere(e, { dano: 999, emp: 1.5, sobe: 4, cai: true, dir: Math.sign(e.x - P.x) || 1, peso: 99, forte: true, semPausa: true }, e.x, 26); explosao(e.x, e.y, 26, 1.3); }
   }
-  if (k > 2 && k % 7 === 3) for (const c of alvos()) if (c.chefe) { fere(c, { dano: P.pod.lente ? 15 : 12, emp: 0, dir: 1, peso: 12, forte: true, semPausa: true }, c.x + rnd(-28, 28), rnd(30, 110)); J.part.push({ bola: rnd(8, 14), x: c.x + rnd(-30, 30), y: c.y + 1, z: rnd(20, 110), vx: 0, vy: 0, vz: .3, g: 0, t: 24, t0: 26 }); }
+  if (k > 2 && k % 7 === 3) for (const c of alvos()) if (c.chefe) { fere(c, { dano: P.pod.lente ? 15 : 12, emp: 0, dir: 1, peso: 12, forte: true, semPausa: true }, c.x + rnd(-28, 28), rnd(30, 110)); J.part.push({ velha: true, bola: rnd(8, 14), x: c.x + rnd(-30, 30), y: c.y + 1, z: rnd(20, 110), vx: 0, vy: 0, vz: .3, g: 0, t: 24, t0: 26 }); }
   if (k > 2) for (const e of alvos()) if (!e.chefe && !P.lista.includes(e) && Math.abs(e.x - J.cam - VW / 2) < VW / 2) P.lista.push(e);
 }
 function quadroCassio(P) {
