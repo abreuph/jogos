@@ -91,7 +91,7 @@ Antes de cada partida, sozinho ou em grupo, o jogo pergunta o nível. A última 
 ### Recarga dos poderes
 
 - **Especial (I):** todo herói começa com a barra cheia. Ao usar, ela esvazia e volta a encher aos poucos, em 20 segundos (15 com a melhoria do especial). Fica **azul** enquanto carrega, mostrando os segundos que faltam, e **dourada, piscando**, quando já dá para usar. A pilha enche quase metade dela.
-- **Fúria (U):** tem a sua própria recarga, de 15 segundos, e não gasta a barra do especial.
+- **Fúria (U):** tem a sua própria barra, embaixo da do especial, e recarrega em 15 segundos. Fica **roxa** enquanto carrega e **vermelha, piscando**, quando já dá para usar. Não gasta a barra do especial.
 
 | Pronto para usar | Carregando |
 | --- | --- |

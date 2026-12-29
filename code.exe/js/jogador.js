@@ -292,21 +292,24 @@ const tempoEspecial = P => P.pod.lente ? RECARGA.comLente : RECARGA.especial;
 const especialPronto = P => P.en >= 100;
 const faltaEspecial = P => Math.ceil((1 - P.en / 100) * tempoEspecial(P) / 60);      // segundos
 function recarrega(P) {
-  if (P.recF > 0) P.recF--;
+  if (P.recF > 0 && !--P.recF && J.cena === 'jogo') { flutua('FÚRIA PRONTA!', P.x, P.y, 82, '#ff6a4a', 60); Som.toca('item'); }
   if (!especialPronto(P)) { P.falta = true; P.en = Math.min(100, P.en + 100 / tempoEspecial(P)); if (P.en > 99.99) P.en = 100; }
   if (P.falta && especialPronto(P)) { P.falta = false; if (J.cena === 'jogo') { flutua('ESPECIAL PRONTO!', P.x, P.y, 72, '#ffd65a', 60); Som.toca('item'); } }
 }
-function avisaCarga(P, segundos) { flutua('CARREGANDO: ' + segundos + 'S', P.x, P.y, 66, '#46ecff', 40); Som.toca('nega'); }
+function avisaCarga(P, segundos, nome = 'ESPECIAL', c = '#46ecff') { J.part = J.part.filter(p => p.aviso !== P); flutua(nome + ': ' + segundos + 'S', P.x, P.y, 66, c, 40); J.part[J.part.length - 1].aviso = P; Som.toca('nega'); }      // um aviso por vez: apertar de novo troca o anterior
 function podeEspecial(P) { if (!especialPronto(P)) avisaCarga(P, faltaEspecial(P)); return especialPronto(P); }
 function gastaEspecial(P) { P.en = 0; }
-function barraEspecial(P, x, y, w, h) {      // azul enquanto enche; cheia, fica dourada e pisca
-  const k = P.en / 100; if (!especialPronto(P)) return barra(x, y, w, h, k, '#2f9cf0', '#14284a');
-  const on = J.t % 24 < 12; barra(x, y, w, h, 1, on ? '#ffb81c' : '#fff0a0'); for (const [a, b, c, d] of [[-2, -2, w + 4, 1], [-2, h + 1, w + 4, 1], [-2, -1, 1, h + 2], [w + 1, -1, 1, h + 2]]) ret(x + a, y + b, c, d, on ? '#ffd65a' : '#c8781e');
+const faltaFuria = P => Math.ceil(P.recF / 60), DOURADA = ['#ffb81c', '#fff0a0', '#ffd65a', '#c8781e'], RUBRA = ['#f0301e', '#ff8a5a', '#ff7a4a', '#a01a1a'];
+const barraEspecial = (P, x, y, w, h) => barraPoder(especialPronto(P), P.en / 100, x, y, w, h, '#2f9cf0', '#14284a', DOURADA);      // azul enquanto enche; cheia, fica dourada e pisca
+const barraFuria = (P, x, y, w, h) => barraPoder(!P.recF, 1 - P.recF / RECARGA.furia, x, y, w, h, '#a8407a', '#35102e', RUBRA);      // roxa enquanto enche; cheia, fica vermelha e pisca
+function barraPoder(pronta, k, x, y, w, h, cor, fundo, brilha) {
+  if (!pronta) return barra(x, y, w, h, k, cor, fundo);
+  const on = J.t % 24 < 12; barra(x, y, w, h, 1, brilha[on ? 0 : 1]); for (const [a, b, c, d] of [[-2, -2, w + 4, 1], [-2, h + 1, w + 4, 1], [-2, -1, 1, h + 2], [w + 1, -1, 1, h + 2]]) ret(x + a, y + b, c, d, brilha[on ? 2 : 3]);
   const b = (J.t * 1.5) % (w + 30); if (b < w - 3) ret(x + b, y, 3, h, '#fff');      // brilho que corre pela barra
 }
 function furia() {
   const P = J.ph;
-  if (P.recF > 0) return avisaCarga(P, Math.ceil(P.recF / 60));
+  if (P.recF > 0) return avisaCarga(P, faltaFuria(P), 'FÚRIA', '#ff8a5a');
   P.recF = RECARGA.furia; muda(P, P.pers === 'cassio' ? 'clona' : P.pers === 'breno' ? 'funde' : P.pers === 'dino' ? 'raid' : P.pers === 'gustavo' ? 'pelotao' : novo(P).furia || 'furia'); flutua(ficha().furia, P.x, P.y, 72, '#ff5a3c', 60);
 }
 function machuca(dano, dir, derruba) {

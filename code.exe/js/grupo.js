@@ -68,13 +68,13 @@ function painelGrupo() {
     const x = x0 + i * passo, c = COR_VAGA[i], f = ficha(), fora = P.est === 'fora', rf = SPRITES[P.pers].anims.rosto ? P.pers : 'obj'; if (fora) g.globalAlpha = .45;
     ret(x, 4, 22, 24, c); ret(x + 1, 5, 20, 22, '#3a2450'); quadro(rf, SPRITES[rf].anims[f.rosto][0], x + 1, 7, false, 20, 19);
     texto(f.nome, x + 25, 4, '#fff'); texto('x' + P.vidas, x + 28 + larg(f.nome), 4, '#ffd65a');
-    barra(x + 26, 13, w - 29, 5, P.hp / P.hpMax, P.hp > 30 || J.t % 16 < 8 ? '#ffd23c' : '#ff5a3c'); barraEspecial(P, x + 26, 22, 44, 5);
+    barra(x + 26, 13, w - 29, 4, P.hp / P.hpMax, P.hp > 30 || J.t % 16 < 8 ? '#ffd23c' : '#ff5a3c'); barraEspecial(P, x + 26, 20, 44, 4); barraFuria(P, x + 26, 27, 44, 4);
     for (let k = 0; k < P.arma; k++) { ret(x + 75 + k * 7, 20, 5, 5, '#140c16'); ret(x + 76 + k * 7, 21, 3, 3, k < P.crocs ? f.cor : '#4a3a5a'); }
-    g.globalAlpha = 1; if (fora) texto('CAIU', x + 34, 13, '#ff8a7a'); if (P.pers === 'dino' && P.est !== 'live' && !fora) { g.save(); g.translate(x - 58, -8); hudDino(P); g.restore(); }
-    if (P.pers === 'gustavo' && P.est !== 'ciclone' && !fora) { g.save(); g.translate(x - 58, -8); hudGustavo(P); g.restore(); }
-    if (NOVOS[P.pers] && !EM_ESPECIAL.includes(P.est) && !fora) { g.save(); g.translate(x - 58, -8); novo(P).hud(P); g.restore(); }
+    g.globalAlpha = 1; if (fora) texto('CAIU', x + 34, 13, '#ff8a7a'); if (P.pers === 'dino' && P.est !== 'live' && !fora) { g.save(); g.translate(x - 58, -4); hudDino(P); g.restore(); }
+    if (P.pers === 'gustavo' && P.est !== 'ciclone' && !fora) { g.save(); g.translate(x - 58, -4); hudGustavo(P); g.restore(); }
+    if (NOVOS[P.pers] && !EM_ESPECIAL.includes(P.est) && !fora) { g.save(); g.translate(x - 58, -4); novo(P).hud(P); g.restore(); }
   }));
-  desenhaFila(x0, passo, w); avisaVagas(n); const s = String(J.placar).padStart(6, '0'); if (n < 4) texto(s, VW - 6 - larg(s), 5, '#fff'); else texto(s, VW - 6 - larg(s), 43, '#fff');
+  desenhaFila(x0, passo, w); avisaVagas(n); const s = String(J.placar).padStart(6, '0'); if (n < 4) texto(s, VW - 6 - larg(s), 5, '#fff'); else texto(s, VW - 6 - larg(s), 47, '#fff');
 }
 function marcaJogador(P) {      // 1P, 2P... em cima da cabeca
   if (!emGrupo() || J.cena !== 'jogo' || travado() || P.est === 'puxado') return; const i = J.grupo.indexOf(P), x = Math.round(P.x - J.cam), y = Math.round(P.y - P.z - 76); texto(i + 1 + 'P', x - 5, y, COR_VAGA[i]); for (let k = 0; k < 3; k++) ret(x - 2 + k, y + 9 + k, 5 - k * 2, 1, COR_VAGA[i]);

@@ -28,17 +28,18 @@ function painelSolo(P) {
   texto(ficha().nome, 36, 5, '#fff'); texto('x' + P.vidas, 43 + larg(ficha().nome), 5, '#ffd65a'); texto(String(J.placar).padStart(6, '0'), 104, 5, '#fff');
   barra(37, 15, 102, 6, P.hp / P.hpMax, P.hp > 30 ? '#ffd23c' : J.t % 16 < 8 ? '#ff5a3c' : '#ffd23c');
   barraEspecial(P, 37, 25, 70, 8); if (especialPronto(P)) texto('ESPECIAL', 49, 26, J.t % 24 < 12 ? '#fff' : '#8a3c0a', 1, J.t % 24 < 12 ? undefined : null); else { const s = faltaEspecial(P) + 'S'; texto(s, 106 - larg(s), 26, '#fff'); }
+  barraFuria(P, 37, 38, 70, 8); if (!P.recF) texto('FÚRIA', 58, 39, '#fff'); else { const s = faltaFuria(P) + 'S'; texto(s, 106 - larg(s), 39, '#fff'); }
   ret(111, 23, 32, 12, '#8a7a98'); ret(112, 24, 30, 10, '#d8cce0');
   for (let i = 0; i < P.arma; i++) { g.globalAlpha = i < P.crocs ? 1 : .22; sprite('obj', ficha().sprArma, 0, (P.arma > 1 ? 120 : 127) + i * 15, 49); g.globalAlpha = 1; }
-  let ix = 6; for (const k of ['soco', 'crocs', 'lente', 'reator']) if (P.pod[k]) { if (k === 'reator' && P.recF > 0) g.globalAlpha = .4; const o = s.anims[ficha().icone[k] || k][0]; g.drawImage(IMG.obj, o % s.cols * 96 + 16, (o / s.cols | 0) * 96 + 28, 66, 66, ix, 35, 16, 16); g.globalAlpha = 1; ix += 18; }
-  if (P.pers === 'dino' && P.est !== 'live') hudDino(P); if (P.pers === 'gustavo' && P.est !== 'ciclone') hudGustavo(P); if (NOVOS[P.pers] && !EM_ESPECIAL.includes(P.est)) novo(P).hud(P);
+  let ix = 6; for (const k of ['soco', 'crocs', 'lente']) if (P.pod[k]) { const o = s.anims[ficha().icone[k] || k][0]; g.drawImage(IMG.obj, o % s.cols * 96 + 16, (o / s.cols | 0) * 96 + 28, 66, 66, ix, 49, 16, 16); ix += 18; }
+  g.save(); g.translate(0, 12); if (P.pers === 'dino' && P.est !== 'live') hudDino(P); if (P.pers === 'gustavo' && P.est !== 'ciclone') hudGustavo(P); if (NOVOS[P.pers] && !EM_ESPECIAL.includes(P.est)) novo(P).hud(P); g.restore();
 }
 function desenhaHud() {
-  const P = J.ph, so = !emGrupo() && !J.entrando.length, dy = so ? 0 : J.grupo.length + J.entrando.length > 3 ? 40 : 31; if (so) { painelSolo(P); avisaVagas(1); } else painelGrupo();
+  const P = J.ph, so = !emGrupo() && !J.entrando.length, dy = so ? 0 : [35, 44, 52][lim(J.grupo.length + J.entrando.length - 2, 0, 2)]; if (so) { painelSolo(P); avisaVagas(1); } else painelGrupo();
   const boss = J.inimigos.find(e => e.chefe && !['entra', 'chega', 'ajoelha'].includes(e.est));
   if (boss) { texto(boss.f.nome, 60, 199, CHEFES[boss.qual].cor); barra(60, 209, 264, 4, boss.hp / boss.hpMax, CHEFES[boss.qual].cor); for (const k of [1, 2]) ret(60 + 88 * k, 208, 1, 6, '#fff'); }
   const a = J.alvo; if (J.alvoT > 0 && a && !a.chefe) { J.alvoT--; texto(a.f.nome, 276, 5 + dy, '#fff'); barra(277, 15 + dy, 100, 5, Math.max(0, a.hp) / a.hpMax, '#ff8a3c'); }
-  if (J.combo > 1) { const n = String(J.combo), k = J.comboT > 92 ? 3 : 2; texto(n, 338 - larg(n, k), 34 + dy * .7, J.combo > 19 ? '#ff5a3c' : '#ffd65a', k); texto('GOLPES', 342, 42 + dy * .7, '#fff'); }
+  if (J.combo > 1) { const n = String(J.combo), k = J.comboT > 92 ? 3 : 2; texto(n, 338 - larg(n, k), 34 + dy * .8, J.combo > 19 ? '#ff5a3c' : '#ffd65a', k); texto('GOLPES', 342, 42 + dy * .8, '#fff'); }
   if (J.vai > 0 && !J.resgate && J.t % 40 < 26 && !EM_ESPECIAL.includes(J.ph.est)) { texto('VAI!', 316, 74, '#ffd65a', 2); const x = 366 + (J.t % 20 < 10 ? 0 : 2); for (let i = 0; i < 7; i++) ret(x + i, 81 - (6 - i), 1, (6 - i) * 2 + 1, '#ffd65a'); }
   const v = J.avisos[0];
   if (v) { const k = Math.min(1, v.t / 10, (v.dur - v.t) / 10), h = Math.round(34 * k); ret(0, 84 - h / 2, VW, h, 'rgba(16,8,26,.86)'); ret(0, 84 - h / 2, VW, 1, v.c); ret(0, 84 + h / 2, VW, 1, v.c); if (k >= 1) { centro(v.titulo, 71, v.c, 2); centro(v.sub, 90, '#fff'); } }
