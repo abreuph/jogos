@@ -78,8 +78,8 @@ const NOMES_T = { 'SSSS': 'TSUNAMI', 'SSC': 'TIRO DE LARGADA', 'SSSC': 'TIRO DE 
 const PERS = {
   ph: { nome: 'PH', vel: [1.45, 2.7], hp: 100, arma: 2, ini: { S: 'jab', C: 'chute', R: 'ombrada' }, nomes: NOMES_PH, icone: {}, rosto: 'rosto',
     cor: '#ff5a3c', sprArma: 'oculos', resumo: ['BOXE, FUTEBOL E CROCS:', 'FAZ GOLAÇO E FARMA', 'AURA'], barras: [3, 5, 4],
-    semArma: 'O OLHO ESTÁ ESFRIANDO', furia: 'FÚRIA RUBRO-NEGRA!',
-    cmd: [['J / K', 'SOCO / CHUTES DE CROCS QUE EXPLODEM'], ['L', 'LASER PELO OLHO'], ['I', 'FARMAR AURA ATÉ EXPLODIR TUDO'], ['U', 'FÚRIA']],
+    semArma: 'O OLHO ESTÁ ESFRIANDO', furia: 'VAI, URUBU!',
+    cmd: [['J / K', 'SOCO / CHUTES DE CROCS QUE EXPLODEM'], ['L', 'LASER PELO OLHO'], ['I', 'FARMAR AURA ATÉ EXPLODIR TUDO'], ['U', 'URUBU ATACA TODOS DE UMA VEZ']],
     combos: [['J J J J', 'RAJADA E ATAQUE DO URUBU'], ['J J K', 'GOLAÇO (A BOLA FAZ TABELA)'], ['J J L', 'CIRANDA DE CROCS'], ['J K J / J K K', 'ELEVADOR / FURACÃO'], ['K K', 'EMBAIXADINHA COM O ROBÔ'], ['K L', 'CROCADA NA CARA'], ['CORRER + J / K', 'OMBRADA / VOADORA'], ['PULO + J / K', 'MERGULHO / BICICLETA']],
     poder: { soco: ['SOQUEIRA DE TITÂNIO', 'MÃOS +40% · O GANCHO SOLTA ONDA DE CHOQUE'], crocs: ['CROCS TURBO', 'EM CHAMAS: AS CROCS EXPLODEM MAIS FORTE'], lente: ['LENTE DE RUBI', 'LASER DUPLO E AURA MAIS FORTE E CARREGA ANTES'] } },
   gabriel: { nome: 'GABRIEL', vel: [1.25, 2.45], hp: 125, arma: 1, ini: { S: 'g_soco1', C: 'g_agarra', R: 'g_carrinho' }, nomes: NOMES_G, icone: { crocs: 'carbono', lente: 'nitro' }, rosto: 'rosto_g',
@@ -117,7 +117,7 @@ const PERS = {
 const ACOES = { ph: { laser: () => farmaAura(), crocs: () => jogaCrocs() }, gabriel: { laser: () => chamaMoto(), crocs: () => foguete() }, cassio: { laser: () => programa(), crocs: () => jogaCrocs() }, breno: { laser: () => enxame(), crocs: () => jogaCrocs() }, dino: { laser: () => abreLive(), crocs: () => jogaCrocs() }, gustavo: { laser: () => abreCiclone(), crocs: () => jogaCrocs() } };
 // quem chegou depois (Marcelo, Matheus, Carlao, Valcinei) se apresenta aqui, cada um no seu arquivo: { proj, atualiza, golpe, ar, noAr, cai, arma, projeta, desenhaProj, estados, corrida, furia, especial, hud, quadro, tela, trava, festa }
 const NOVOS = {}, novo = P => NOVOS[P.pers] || {}, donoNovo = tipo => Object.keys(NOVOS).find(h => NOVOS[h].proj.includes(tipo));
-const EM_ESPECIAL = ['furia', 'moto', 'assobia', 'balao', 'pilao', 'foguete', 'programa', 'clona', 'aura', 'motofim', 'enxame', 'funde', 'embaixa', 'live', 'raid', 'ciclone', 'pelotao'];      // nada acerta quem esta num destes
+const EM_ESPECIAL = ['furia', 'moto', 'assobia', 'balao', 'pilao', 'foguete', 'programa', 'clona', 'aura', 'motofim', 'enxame', 'funde', 'embaixa', 'live', 'raid', 'ciclone', 'pelotao', 'urubus'];      // nada acerta quem esta num destes
 function chegaHeroi(h, ficha, golpes, n) { PERS[h] = ficha; Object.assign(GOLPES, golpes); ACOES[h] = { laser: n.especial, crocs: () => jogaCrocs() }; NOVOS[h] = n; EM_ESPECIAL.push(...Object.keys(n.estados)); }
 const ficha = () => PERS[J.ph.pers];
 function novoHeroi(pers, x) {
@@ -259,14 +259,14 @@ function atualizaPH() {
     case 'ciclone': case 'pelotao': estadoGustavo(P); break;
     case 'crocs': if (P.t === 11) lancaArma(); if (P.t > 22) muda(P, 'livre'); break;
     case 'aura': estadoAura(P); break;
+    case 'urubus': estadoUrubus(P); break;
     case 'embaixa': estadoEmbaixa(P); break;
     case 'furia': {
       P.inv = 6;
       if (P.t % 9 === 1) { J.aneis.push({ x: P.x, y: P.y, z: 24, r: 10, v: 4.4, t: 14, c: P.t % 18 === 1 ? '#ff421e' : '#fff' }); Som.toca('forte'); treme(4);
         for (const e of alvos()) if (Math.abs(e.x - P.x) < 78 + e.larg && Math.abs(e.y - P.y) < 34 + (e.prof || 0)) fere(e, { dano: 12, emp: P.t > 28 ? 4 : .4, dir: Math.sign(e.x - P.x) || 1, sobe: P.t > 28 ? 4 : 0, cai: P.t > 28, atordoa: 24, peso: 26, forte: true }, e.x, e.z + 26);
         quebraEm(P.x, P.y, 70, 34); }
-      if (P.pers === 'ph') solta(2, P.x + rnd(-24, 24), P.y, rnd(0, 50), ['#ff421e', '#e6160e', '#2a2228'], 2, 3);
-      else { const a = P.t * .5; for (let i = 0; i < 3; i++) J.part.push({ bola: rnd(5, 9), x: P.x + Math.cos(a + i * 2.1) * 52, y: P.y + Math.sin(a + i * 2.1) * 14, z: 3, vx: 0, vy: 0, vz: rnd(.4, 1.1), g: 0, t: 22, t0: 26 }); if (P.t % 4 === 0) Som.toca('motor'); }
+      { const a = P.t * .5; for (let i = 0; i < 3; i++) J.part.push({ bola: rnd(5, 9), x: P.x + Math.cos(a + i * 2.1) * 52, y: P.y + Math.sin(a + i * 2.1) * 14, z: 3, vx: 0, vy: 0, vz: rnd(.4, 1.1), g: 0, t: 22, t0: 26 }); if (P.t % 4 === 0) Som.toca('motor'); }
       if (P.t > 38) muda(P, 'livre'); break;
     }
     default: if (novo(P).estados && novo(P).estados[P.est]) novo(P).estados[P.est](P, P.t, lr, ud); break;
@@ -320,7 +320,7 @@ function gastaFuria(P, c) {
 function furia() {
   const P = J.ph;
   if (P.recF > 0) return avisaCarga(P, faltaFuria(P), 'FÚRIA', '#ff8a5a');
-  P.recF = RECARGA.furia; P.zerou = true; muda(P, P.pers === 'cassio' ? 'clona' : P.pers === 'breno' ? 'funde' : P.pers === 'dino' ? 'raid' : P.pers === 'gustavo' ? 'pelotao' : novo(P).furia || 'furia'); flutua(ficha().furia, P.x, P.y, 72, '#ff5a3c', 60);
+  P.recF = RECARGA.furia; P.zerou = true; muda(P, P.pers === 'cassio' ? 'clona' : P.pers === 'breno' ? 'funde' : P.pers === 'dino' ? 'raid' : P.pers === 'gustavo' ? 'pelotao' : P.pers === 'ph' ? 'urubus' : novo(P).furia || 'furia'); flutua(ficha().furia, P.x, P.y, 72, '#ff5a3c', 60);
 }
 function machuca(dano, dir, derruba) {
   const P = J.ph; if (P.inv > 0 || P.hp <= 0 || J.cena !== 'jogo' || ['puxado', 'voando', 'caido', 'levanta'].includes(P.est) || EM_ESPECIAL.includes(P.est)) return false;

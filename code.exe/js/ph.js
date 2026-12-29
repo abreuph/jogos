@@ -25,6 +25,7 @@ const PENAS = ['#1c1a22', '#34303e', '#5a5466', '#c8101c'];
 function chamaUrubu(P, alvo) {
   const l = alvosNaTela().filter(e => (e.x - P.x) * P.dir > -20); alvo = alvo || (P.bateu && [...P.bateu.keys()][0]) || (l.length ? perto(l, P) : { x: P.x + P.dir * 90, y: P.y, z: 0, alt: 50 }); J.proj.push({ tipo: 'urubu', x: P.x - P.dir * 130, y: P.y + .4, z: 128, dir: P.dir, t: 0, alvo, bateu: new Set() }); Som.toca('grasna'); Som.toca('vento'); }
 function projUrubu(p) {
+  if (p.guia || p.junto) return projRevoada(p);
   const a = p.alvo; if (p.t % 2) J.part.push({ bola: rnd(2, 5), x: p.x - p.dir * rnd(12, 24), y: p.y - .2, z: p.z + rnd(-6, 6), vx: 0, vy: 0, vz: .3, g: 0, t: 14, t0: 20 }); if (p.t % 4 === 0) J.part.push({ x: p.x - p.dir * 14, y: p.y - .1, z: p.z + rnd(-6, 8), vx: -p.dir * .4, vy: 0, vz: -.3, g: 0, c: sorteia(PENAS), t: 18, tam: 2 });
   if (!p.foi) {      // mergulha atras do robo, mesmo no ar
     const dx = a.x - p.dir * 8 - p.x, dz = Math.max(16, (a.z || 0) + a.alt * .5) - p.z, d = Math.hypot(dx, dz) || 1, v = Math.min(d, 6 + p.t * .25); p.x += dx / d * v; p.z += dz / d * v; p.y += (a.y + .4 - p.y) * .2;
@@ -32,7 +33,33 @@ function projUrubu(p) {
   } else { p.x += p.dir * 6.4; p.z += Math.min(4.6, (p.t - p.foi) * .3); if (Math.abs(p.x - J.cam - VW / 2) > VW / 2 + 50 || p.z > 240) p.fim = true; }
   if (p.foi && p.t - p.foi < 16) for (const e of alvos()) if (!p.bateu.has(e) && p.bateu.size < 4 && (e === a && p.t === p.foi || toca(p, e, 22, 16, 34))) { p.bateu.add(e); fere(e, { dano: danoMao(e === a ? 14 : 9), emp: 3.4, sobe: 3.6, cai: true, dir: p.dir, peso: 30, forte: true, semPausa: e !== a }, e.x, p.z); }
 }
-function desenhaUrubu(p, x, y) { const n = p.foi ? (p.t - p.foi < 8 ? 'urubu3' : p.t / 6 & 1 ? 'urubu1' : 'urubu2') : p.t < 9 ? (p.t / 5 & 1 ? 'urubu2' : 'urubu1') : 'urubu3'; g.save(); g.translate(Math.round(x), Math.round(y)); if (!p.foi && p.t >= 9) g.rotate(p.dir * .35); sprite('tralha', n, 0, 0, 0, p.dir); g.restore(); }
+function desenhaUrubu(p, x, y) { if (p.guia || p.junto) return desenhaRevoada(p, x, y); const n = p.foi ? (p.t - p.foi < 8 ? 'urubu3' : p.t / 6 & 1 ? 'urubu1' : 'urubu2') : p.t < 9 ? (p.t / 5 & 1 ? 'urubu2' : 'urubu1') : 'urubu3'; g.save(); g.translate(Math.round(x), Math.round(y)); if (!p.foi && p.t >= 9) g.rotate(p.dir * .35); sprite('tralha', n, 0, 0, 0, p.dir); g.restore(); }
+
+// ---------- furia (U): ele chama o urubu, que se divide em um para cada robo da tela. Todos acertam no mesmo instante
+const REVOADA = { solta: 34, bate: 58, fim: 78 };
+function estadoUrubus(P) {
+  const t = P.t; P.inv = 6; if (t < REVOADA.solta) P.dir = P.x < J.cam + VW / 2 ? 1 : -1;
+  if (t === 4) { Som.toca('grasna'); Som.toca('vento'); J.proj.push({ tipo: 'urubu', guia: true, x: P.x - P.dir * 150, y: P.y + .4, z: 150, dir: P.dir, t: 0, bateu: new Set() }); }
+  if (t === REVOADA.solta) {
+    const g0 = J.proj.find(p => p.guia), x = g0 ? g0.x : P.x, z = g0 ? g0.z : 118; J.proj = J.proj.filter(p => !p.guia); solta(26, x, P.y, z, PENAS, 4, 3); J.aneis.push({ x, y: P.y, z, r: 8, v: 6, t: 14, c: '#ff421e' }); Som.toca('grasna'); Som.toca('foguete'); treme(4);
+    const l = alvosNaTela(); if (!l.length) l.push({ x: P.x + P.dir * 90, y: P.y, z: 0, alt: 50 });
+    l.forEach((a, i) => J.proj.push({ tipo: 'urubu', junto: REVOADA.bate - REVOADA.solta, x, y: P.y, z, x0: x, y0: P.y, z0: z, arco: 26 + i % 3 * 12, dir: Math.sign(a.x - x) || P.dir, t: 0, alvo: a, bateu: new Set() }));
+  }
+  if (t === REVOADA.bate) {      // a pancada e uma so: quem entrou na tela agora tambem leva
+    J.clarao = 6; treme(9, 7); Som.toca('grande'); Som.toca('forte');
+    for (const e of alvosNaTela()) { const z = e.z + e.alt * .5; J.aneis.push({ x: e.x, y: e.y, z, r: 6, v: 4, t: 11, c: '#ff421e' }); solta(10, e.x, e.y, z, PENAS, 3, 3); fere(e, { dano: 60, emp: 4, sobe: 4, cai: true, dir: Math.sign(e.x - P.x) || P.dir, peso: 50, forte: true, semPausa: true }, e.x, z); quebraEm(e.x, e.y, 20, 14); }
+  }
+  if (t > REVOADA.fim) { muda(P, 'livre'); P.inv = 30; }
+}
+function projRevoada(p) {
+  if (p.t % 2) J.part.push({ bola: rnd(3, 6) * (p.guia ? 1.4 : 1), x: p.x - p.dir * rnd(12, 24), y: p.y - .2, z: p.z + rnd(-6, 6), vx: 0, vy: 0, vz: .3, g: 0, t: 14, t0: 20 }); if (p.t % 4 === 0) J.part.push({ x: p.x - p.dir * 14, y: p.y - .1, z: p.z + rnd(-6, 8), vx: -p.dir * .4, vy: 0, vz: -.3, g: 0, c: sorteia(PENAS), t: 18, tam: 2 });
+  if (p.guia) { const P = J.ph; p.x += (P.x - p.x) * .14; p.z += (118 + Math.sin(p.t * .3) * 3 - p.z) * .12; if (p.t > 60) p.fim = true; return; }
+  if (p.t <= p.junto) { const a = p.alvo, u = p.t / p.junto, k = u * u; p.x = p.x0 + (a.x - p.x0) * k; p.y = p.y0 + (a.y + .4 - p.y0) * k; p.z = p.z0 + (Math.max(16, (a.z || 0) + a.alt * .5) - p.z0) * k + Math.sin(u * Math.PI) * p.arco; if (p.t === p.junto) p.foi = p.t; return; }
+  p.x += p.dir * 6.4; p.z += Math.min(4.6, (p.t - p.foi) * .3); if (Math.abs(p.x - J.cam - VW / 2) > VW / 2 + 50 || p.z > 240) p.fim = true;
+}
+function desenhaRevoada(p, x, y) {
+  const bate = p.t / 5 & 1 ? 'urubu1' : 'urubu2', desce = p.junto && !p.foi && p.t > p.junto * .4, k = p.guia ? 1.7 : 1.15; g.save(); g.translate(Math.round(x), Math.round(y)); g.scale(k, k); if (desce) g.rotate(p.dir * .35); sprite('tralha', desce || (p.foi && p.t - p.foi < 8) ? 'urubu3' : bate, 0, 0, 0, p.dir); g.restore();
+}
 // Crocs chutadas: cada chute solta uma, que voa girando e explode no primeiro robo que pegar
 const ENERGIA = ['#fff', '#ffe89a', '#ff8a3c', '#ff421e'];
 function pesEnergia(x, y, z, n = 2) { for (let i = 0; i < n; i++) J.part.push({ x: x + rnd(-4, 4), y: y + .2, z: z + rnd(-4, 4), vx: rnd(-.5, .5), vy: 0, vz: rnd(-.2, .8), g: 0, c: sorteia(ENERGIA), t: rnd(6, 13), tam: 2 }); }
@@ -78,6 +105,7 @@ function estadoEmbaixa(P) {
 }
 function quadroPH(P) {
   if (P.est === 'aura') return quadroAura(P);
+  if (P.est === 'urubus') return P.t < REVOADA.solta ? ['vitoria', P.t / 8] : ['direto', 1];      // bracos para o alto e, na hora, aponta para eles
   if (P.est === 'golpe' && P.golpe === 'chute' && P.quadroL > 0 && P.quadroL < 5 && P.tChute > 5) return ['chute', 0];      // recolhe a perna entre um chute e outro
   if (P.est === 'embaixa') return P.t >= VOLEIO - 2 ? ['embaixa', 2] : ['embaixa', JOELHADA.some(t => P.t > t - 5 && P.t < t + 7) ? 1 : 0];
   if (P.est === 'pulo' && P.ar === 'bicicleta') return ['bicicleta', P.t < 7 ? 0 : 1];
