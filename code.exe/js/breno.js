@@ -66,7 +66,7 @@ function golpeBreno(P, G, q) {
 }
 function mandaGrudar() {
   const P = J.ph, a = agLivre(P), usados = P.ags.filter(o => o.est === 'gruda').map(o => o.alvo), e = alvosNaTela().filter(o => !usados.includes(o)).sort((m, n) => Math.hypot(m.x - P.x, (m.y - P.y) * 2) - Math.hypot(n.x - P.x, (n.y - P.y) * 2))[0];
-  if (!a) return ocupados(); if (!e) { comeca('b_barriga', 'C'); return; }
+  if (!a) return ocupados(); if (!e || !gastaFuria(P, CUSTO.chute)) { comeca('b_barriga', 'C'); return; }
   P.dir = Math.sign(e.x - P.x) || P.dir; comeca('b_aponta', 'C'); a.preso = false; manda(a, 'gruda', e);
 }
 function arBreno(P) {

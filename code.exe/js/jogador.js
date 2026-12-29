@@ -161,11 +161,12 @@ function atualizaPH() {
   if (P.pers === 'cassio') atualizaCassio(P); else if (P.pers === 'breno') atualizaBreno(P); else if (P.pers === 'dino') atualizaDino(P); else if (P.pers === 'gustavo') atualizaGustavo(P); else if (P.pers === 'ph') atualizaPHolho(P); else if (P.pers === 'gabriel') atualizaBugs(); else if (novo(P).atualiza) novo(P).atualiza(P);
   const V = ficha().vel.map(v => v * pernas(P)), INI = ficha().ini;
   const lr = Entrada.tem('dir') - Entrada.tem('esq'), ud = Entrada.tem('baixo') - Entrada.tem('cima');
+  if (!lr || !Entrada.tem('corre')) P.correu = false;
   switch (P.est) {
     case 'livre': {
       if (Entrada.duplo) { P.corre = true; Entrada.duplo = 0; }
       if (!lr) P.corre = false;
-      const corre = lr && (P.corre || Entrada.tem('corre'));
+      const corre = lr && !P.correu && (P.corre || Entrada.tem('corre'));
       if (lr) P.dir = lr;
       P.vx = lr * (corre ? V[1] : V[0]); P.x += P.vx; P.y += ud * (corre ? 1.2 : 1);
       P.mov = corre ? 'run' : lr || ud ? 'walk' : 'idle'; P.anda += (['cassio', 'breno', 'dino', 'gustavo'].includes(P.pers) || NOVOS[P.pers]) && (lr || ud) ? (corre ? .3 : .26) : corre ? .24 : .17; if (P.mov === 'idle') P.anda += -.07;
@@ -178,13 +179,15 @@ function atualizaPH() {
       else if (Entrada.quer('chute')) {
         P.seq = ''; P.falou = false;
         if (corre && P.pers === 'gabriel') comeca('g_gravata', 'GRA');
-        else if (corre && P.pers === 'cassio') comeca('c_bolao', 'C');
+        else if (corre && P.pers === 'cassio') gastaFuria(P, CUSTO.chute) ? comeca('c_bolao', 'C') : comeca(INI.R, 'OMB');
+        else if (!corre && poderK(INI.C) && !gastaFuria(P, CUSTO.chute)) comeca(INI.S, 'S');      // sem furia, sai o golpe simples
         else if (P.pers === 'breno') corre ? comeca('b_toboga', 'TOB') : mandaGrudar();
         else if (corre && P.pers === 'dino') comeca('d_giro', 'GIR');
         else if (corre && P.pers === 'gustavo') comeca('t_merg', 'MER');
         else if (corre && NOVOS[P.pers]) comeca(...novo(P).corrida);
         else if (corre) { muda(P, 'pulo'); P.vz = 3.1; P.vx = P.dir * 3.6; P.ar = 'voadora'; P.solou = 0; P.bateu = new Map(); Som.toca('vento'); } else comeca(INI.C, 'C');
       }
+      if (corre && P.est !== 'livre' && !(P.est === 'pulo' && !P.ar)) { P.corre = false; P.correu = true; }      // um golpe por corrida: para outro, soltar e correr de novo
       break;
     }
     case 'golpe': {
@@ -203,7 +206,7 @@ function atualizaPH() {
       P.q = Math.min(q, G.t.length - 1);
       if ((G.anda || G.serie) && Entrada.buf.soco > 0) Entrada.buf.soco = 9;      // J apertado cedo no moinho nao se perde
       if (G.segue && q >= G.t.length) { P.soltou = false; comeca(G.segue, ''); return; }
-      if (q > (G.corta ?? (G.bola ? 2 : G.bate[G.anda ? 2 : 0] ?? 1))) for (const [a, k] of [['soco', 'S'], ['chute', 'C'], ['crocs', 'L']]) if (G[k] && Entrada.quer(a)) { P.soltou = false; comeca(G[k], k); return; }
+      if (q > (G.corta ?? (G.bola ? 2 : G.bate[G.anda ? 2 : 0] ?? 1))) for (const [a, k] of [['soco', 'S'], ['chute', 'C'], ['crocs', 'L']]) if (G[k] && Entrada.quer(a)) { if (k === 'C' && /^C+$/.test(P.seq) && poderK(G[k]) && !gastaFuria(P, CUSTO.chute)) continue; P.soltou = false; comeca(G[k], k); return; }
       if (P.golpe === 'gancho' && q >= 1 && P.bateu.size && Entrada.quer('pulo')) { muda(P, 'pulo'); P.vz = 5.4; P.vx = P.dir * 1.4; P.ar = null; P.bateu = new Map(); }
       else if (q > (G.bate[0] ?? 0) && Entrada.quer('pulo')) { P.soltou = false; P.seq = ''; pula(P, lr, P.corre); }      // sai do combo pulando
       else if (q >= G.t.length) { muda(P, 'livre'); P.soltou = false; P.z = 0; }
@@ -277,7 +280,7 @@ function atualizaPH() {
 function jogaCrocs() {
   const P = J.ph;
   if (P.crocs <= 0) { flutua(ficha().semArma, P.x, P.y, 66, '#c8b8d0', 40); Som.toca('nega'); return; }
-  muda(P, 'crocs');
+  if (gastaFuria(P, CUSTO.arma)) muda(P, 'crocs');
 }
 function lancaArma() {
   const P = J.ph; P.crocs--;
@@ -292,7 +295,7 @@ const tempoEspecial = P => P.pod.lente ? RECARGA.comLente : RECARGA.especial;
 const especialPronto = P => P.en >= 100;
 const faltaEspecial = P => Math.ceil((1 - P.en / 100) * tempoEspecial(P) / 60);      // segundos
 function recarrega(P) {
-  if (P.recF > 0 && !--P.recF && J.cena === 'jogo') { flutua('FÚRIA PRONTA!', P.x, P.y, 82, '#ff6a4a', 60); Som.toca('item'); }
+  if (P.recF > 0 && !--P.recF && P.zerou) { P.zerou = false; if (J.cena === 'jogo') { flutua('FÚRIA PRONTA!', P.x, P.y, 82, '#ff6a4a', 60); Som.toca('item'); } }
   if (!especialPronto(P)) { P.falta = true; P.en = Math.min(100, P.en + 100 / tempoEspecial(P)); if (P.en > 99.99) P.en = 100; }
   if (P.falta && especialPronto(P)) { P.falta = false; if (J.cena === 'jogo') { flutua('ESPECIAL PRONTO!', P.x, P.y, 72, '#ffd65a', 60); Som.toca('item'); } }
 }
@@ -301,16 +304,23 @@ function podeEspecial(P) { if (!especialPronto(P)) avisaCarga(P, faltaEspecial(P
 function gastaEspecial(P) { P.en = 0; }
 const faltaFuria = P => Math.ceil(P.recF / 60), DOURADA = ['#ffb81c', '#fff0a0', '#ffd65a', '#c8781e'], RUBRA = ['#f0301e', '#ff8a5a', '#ff7a4a', '#a01a1a'];
 const barraEspecial = (P, x, y, w, h) => barraPoder(especialPronto(P), P.en / 100, x, y, w, h, '#2f9cf0', '#14284a', DOURADA);      // azul enquanto enche; cheia, fica dourada e pisca
-const barraFuria = (P, x, y, w, h) => barraPoder(!P.recF, 1 - P.recF / RECARGA.furia, x, y, w, h, '#a8407a', '#35102e', RUBRA);      // roxa enquanto enche; cheia, fica vermelha e pisca
+const barraFuria = (P, x, y, w, h) => barraPoder(!P.recF, 1 - P.recF / RECARGA.furia, x, y, w, h, temFuria(P, CUSTO.arma) ? '#ee6c1e' : '#a8407a', '#35102e', RUBRA);      // laranja: da para os ataques de poder; roxa: quase vazia; cheia, fica vermelha e pisca
 function barraPoder(pronta, k, x, y, w, h, cor, fundo, brilha) {
   if (!pronta) return barra(x, y, w, h, k, cor, fundo);
   const on = J.t % 24 < 12; barra(x, y, w, h, 1, brilha[on ? 0 : 1]); for (const [a, b, c, d] of [[-2, -2, w + 4, 1], [-2, h + 1, w + 4, 1], [-2, -1, 1, h + 2], [w + 1, -1, 1, h + 2]]) ret(x + a, y + b, c, d, brilha[on ? 2 : 3]);
   const b = (J.t * 1.5) % (w + 30); if (b < w - 3) ret(x + b, y, 3, h, '#fff');      // brilho que corre pela barra
 }
+// os ataques de poder gastam a furia aos poucos: L (arma) e K (chute) no chao. Combo que comeca no J, golpe no ar e golpe na corrida nao gastam (so a superbola do Carsio, que e poder)
+const CUSTO = { arma: 20, chute: 8 }, PODER_K = ['chute', 'c_bola', 'd_grito', 'd_grito2', 'm_flamba', 'm_sopra', 'r_beijo', 'k_eq', 'v_sinal'], poderK = n => PODER_K.includes(n);      // em % da barra
+const temFuria = (P, c) => P.recF + c * RECARGA.furia / 100 <= RECARGA.furia;
+function gastaFuria(P, c) {
+  if (temFuria(P, c)) { P.recF += c * RECARGA.furia / 100; return true; }
+  J.part = J.part.filter(p => p.aviso !== P); flutua('SEM FÚRIA', P.x, P.y, 66, '#ff8a5a', 40); J.part[J.part.length - 1].aviso = P; Som.toca('nega'); return false;
+}
 function furia() {
   const P = J.ph;
   if (P.recF > 0) return avisaCarga(P, faltaFuria(P), 'FÚRIA', '#ff8a5a');
-  P.recF = RECARGA.furia; muda(P, P.pers === 'cassio' ? 'clona' : P.pers === 'breno' ? 'funde' : P.pers === 'dino' ? 'raid' : P.pers === 'gustavo' ? 'pelotao' : novo(P).furia || 'furia'); flutua(ficha().furia, P.x, P.y, 72, '#ff5a3c', 60);
+  P.recF = RECARGA.furia; P.zerou = true; muda(P, P.pers === 'cassio' ? 'clona' : P.pers === 'breno' ? 'funde' : P.pers === 'dino' ? 'raid' : P.pers === 'gustavo' ? 'pelotao' : novo(P).furia || 'furia'); flutua(ficha().furia, P.x, P.y, 72, '#ff5a3c', 60);
 }
 function machuca(dano, dir, derruba) {
   const P = J.ph; if (P.inv > 0 || P.hp <= 0 || J.cena !== 'jogo' || ['puxado', 'voando', 'caido', 'levanta'].includes(P.est) || EM_ESPECIAL.includes(P.est)) return false;

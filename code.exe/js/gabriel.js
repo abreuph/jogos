@@ -39,6 +39,7 @@ function pancadaNoChao(x, y, raio, dano, fora) {
 }
 function foguete() {
   const P = J.ph; if (P.crocs <= 0) { flutua(ficha().semArma, P.x, P.y, 66, '#c8b8d0', 40); Som.toca('nega'); return; }
+  if (!gastaFuria(P, CUSTO.arma)) return;
   muda(P, 'foguete'); P.bateu = new Map(); Som.toca('oculos');
 }
 function heliceNoAr(P) {
