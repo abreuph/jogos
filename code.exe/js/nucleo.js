@@ -96,8 +96,8 @@ const centro = (t, y, c, k = 1, s) => texto(t, (VW - larg(t, k)) / 2, y, c, k, s
 // ---------- controles
 const TECLAS = {
   ArrowLeft: 'esq', KeyA: 'esq', ArrowRight: 'dir', KeyD: 'dir', ArrowUp: 'cima', KeyW: 'cima', ArrowDown: 'baixo', KeyS: 'baixo',
-  KeyJ: 'soco', KeyZ: 'soco', KeyK: 'chute', KeyX: 'chute', KeyL: 'crocs', KeyC: 'crocs', KeyI: 'laser', KeyV: 'laser',
-  KeyU: 'especial', KeyB: 'especial', Space: 'pulo', KeyH: 'pulo', KeyN: 'pulo', ShiftLeft: 'corre', ShiftRight: 'corre', Enter: 'start', NumpadEnter: 'start', KeyP: 'pausa', Escape: 'pausa', KeyM: 'mudo' };
+  KeyJ: 'soco', KeyZ: 'soco', KeyK: 'chute', KeyX: 'chute', KeyL: 'crocs', KeyC: 'crocs', KeyI: 'laser', KeyV: 'especial',
+  KeyU: 'especial', KeyB: 'laser', Space: 'pulo', KeyH: 'pulo', KeyN: 'pulo', ShiftLeft: 'corre', ShiftRight: 'corre', Enter: 'start', NumpadEnter: 'start', KeyP: 'pausa', Escape: 'pausa', KeyM: 'mudo' };
 const PAD = { 0: 'pulo', 1: 'chute', 2: 'soco', 3: 'crocs', 4: 'especial', 5: 'laser', 7: 'corre', 9: 'start', 12: 'cima', 13: 'baixo', 14: 'esq', 15: 'dir' };
 const controles = () => navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
 function botoes(p, mapa = PAD) {      // o que esta apertado neste controle
