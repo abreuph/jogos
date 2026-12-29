@@ -28,7 +28,7 @@ function painelSolo(P) {
   texto(ficha().nome, 36, 5, '#fff'); texto('x' + P.vidas, 43 + larg(ficha().nome), 5, '#ffd65a'); texto(String(J.placar).padStart(6, '0'), 104, 5, '#fff');
   barra(37, 15, 102, 6, P.hp / P.hpMax, P.hp > 30 ? '#ffd23c' : J.t % 16 < 8 ? '#ff5a3c' : '#ffd23c');
   barraEspecial(P, 37, 25, 70, 8); if (especialPronto(P)) texto('ESPECIAL', 49, 26, J.t % 24 < 12 ? '#fff' : '#8a3c0a', 1, J.t % 24 < 12 ? undefined : null); else { const s = faltaEspecial(P) + 'S'; texto(s, 106 - larg(s), 26, '#fff'); }
-  barraFuria(P, 37, 38, 70, 8); if (!P.recF) texto('FÚRIA', 58, 39, '#fff'); else { const s = faltaFuria(P) + 'S'; texto(s, 106 - larg(s), 39, '#fff'); }
+  barraFuria(P, 37, 38, 70, 8); if (!P.recF) texto('TOKENS', 37 + (70 - larg('TOKENS')) / 2 | 0, 39, '#fff'); else { const s = faltaFuria(P) + 'S'; texto(s, 106 - larg(s), 39, '#fff'); }
   ret(111, 23, 32, 12, '#8a7a98'); ret(112, 24, 30, 10, '#d8cce0');
   for (let i = 0; i < P.arma; i++) { g.globalAlpha = i < P.crocs ? 1 : .22; sprite('obj', ficha().sprArma, 0, (P.arma > 1 ? 120 : 127) + i * 15, 49); g.globalAlpha = 1; }
   let ix = 6; for (const k of ['soco', 'crocs', 'lente']) if (P.pod[k]) { const o = s.anims[ficha().icone[k] || k][0]; g.drawImage(IMG.obj, o % s.cols * 96 + 16, (o / s.cols | 0) * 96 + 28, 66, 66, ix, 49, 16, 16); ix += 18; }

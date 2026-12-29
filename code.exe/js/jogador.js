@@ -295,7 +295,7 @@ const tempoEspecial = P => P.pod.lente ? RECARGA.comLente : RECARGA.especial;
 const especialPronto = P => P.en >= 100;
 const faltaEspecial = P => Math.ceil((1 - P.en / 100) * tempoEspecial(P) / 60);      // segundos
 function recarrega(P) {
-  if (P.recF > 0 && !--P.recF && P.zerou) { P.zerou = false; if (J.cena === 'jogo') { flutua('FÚRIA PRONTA!', P.x, P.y, 82, '#ff6a4a', 60); Som.toca('item'); } }
+  if (P.recF > 0 && !--P.recF && P.zerou) { P.zerou = false; if (J.cena === 'jogo') { flutua('TOKENS DISPONÍVEIS!', P.x, P.y, 82, '#ff6a4a', 60); Som.toca('item'); } }
   if (!especialPronto(P)) { P.falta = true; P.en = Math.min(100, P.en + 100 / tempoEspecial(P)); if (P.en > 99.99) P.en = 100; }
   if (P.falta && especialPronto(P)) { P.falta = false; if (J.cena === 'jogo') { flutua('ESPECIAL PRONTO!', P.x, P.y, 72, '#ffd65a', 60); Som.toca('item'); } }
 }
@@ -315,11 +315,11 @@ const CUSTO = { arma: 20, chute: 8 }, PODER_K = ['chute', 'c_bola', 'd_grito', '
 const temFuria = (P, c) => P.recF + c * RECARGA.furia / 100 <= RECARGA.furia;
 function gastaFuria(P, c) {
   if (temFuria(P, c)) { P.recF += c * RECARGA.furia / 100; return true; }
-  J.part = J.part.filter(p => p.aviso !== P); flutua('SEM FÚRIA', P.x, P.y, 66, '#ff8a5a', 40); J.part[J.part.length - 1].aviso = P; Som.toca('nega'); return false;
+  J.part = J.part.filter(p => p.aviso !== P); flutua('LIMITE ATINGIDO', P.x, P.y, 66, '#ff8a5a', 40); J.part[J.part.length - 1].aviso = P; Som.toca('nega'); return false;
 }
 function furia() {
   const P = J.ph;
-  if (P.recF > 0) return avisaCarga(P, faltaFuria(P), 'FÚRIA', '#ff8a5a');
+  if (P.recF > 0) return avisaCarga(P, faltaFuria(P), 'TOKENS', '#ff8a5a');
   P.recF = RECARGA.furia; P.zerou = true; muda(P, P.pers === 'cassio' ? 'clona' : P.pers === 'breno' ? 'funde' : P.pers === 'dino' ? 'raid' : P.pers === 'gustavo' ? 'pelotao' : P.pers === 'ph' ? 'urubus' : novo(P).furia || 'furia'); flutua(ficha().furia, P.x, P.y, 72, '#ff5a3c', 60);
 }
 function machuca(dano, dir, derruba) {
