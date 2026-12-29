@@ -337,7 +337,7 @@ function testaTextos(quais = HEROIS, seqs = SEQUENCIAS) {
   try {
     OPC.livres = true; onde = 'menus'; testaMenus(); for (const h of quais) {
       onde = 'escolha ' + h; J.mesa = null; Menu.pilha = []; vaiSelecao(); J.pers = h; J.selT = 0; for (let i = 0; i < 40; i++) { passo(); desenha(); } onde = 'golpes ' + h; J.cena = 'comandos'; J.t = 0; for (let i = 0; i < 40; i++) { J.t++; desenha(); }
-      for (const tipo of ['soco', 'crocs', 'lente', 'reator']) { const P = montaGolpe(h, 0); J.luta = { g: 99, t: 0 }; onde = 'melhoria ' + h; J.itens = [{ ...novoItem(tipo, P.x, P.y, 0), poder: true, t: 20 }]; for (let i = 0; i < 60; i++) { passo(); desenha(); } }
+      for (const tipo of ['soco', 'crocs', 'lente']) { const P = montaGolpe(h, 0); J.luta = { g: 99, t: 0 }; onde = 'melhoria ' + h; J.itens = [{ ...novoItem(tipo, P.x, P.y, 0), poder: true, t: 20 }]; for (let i = 0; i < 60; i++) { passo(); desenha(); } }
       for (const seq of seqs) for (const x of [20, 360]) { const P = montaGolpe(h, 0); J.luta = { g: 99, t: 0 }; P.x = x; onde = 'luta ' + h + ' ' + seq; const e = novoInimigo('estivador', x === 20 ? 60 : 330, 180); e.hp = 5000; e.espera = 9999; J.inimigos = [e]; const toca = comecaSequencia(P, seq); for (let t = 0; t < 150; t++) { P.inv = 9; toca(t); passo(); if (t % 10 === 0) desenha(); } }
     }
   } finally { texto = real; OPC.livres = livres; J.inimigos = []; Menu.pilha = []; vaiTitulo(); } return [...fora];

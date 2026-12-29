@@ -89,9 +89,9 @@ function hudCarlao(P) {      // o equalizador pulsa a 128: a bolinha acende na h
 }
 chegaHeroi('carlao', { nome: 'CARLÃO', vel: [1.45, 2.7], hp: 105, arma: 2, ini: { S: 'k_soco', C: 'k_eq', R: 'k_desliza' }, nomes: { SSSS: 'DROP', SSC: 'CHUTE NO CONTRATEMPO', SSL: 'CAIXA DE SOM' }, icone: { soco: 'ic_sinte', crocs: 'ic_vinil', lente: 'ic_fone' }, rosto: 'rosto',
   cor: '#2ae8ff', sprArma: 'ic_disco', resumo: ['DJ DE TRANCE E TECHNO: BATEU', 'NO TEMPO, BATEU MAIS FORTE.', 'CHAMA O DROP'], barras: [4, 4, 4], semArma: 'TROCANDO O DISCO', furia: 'GLOBO DE ESPELHOS!',
-  cmd: [['J / K', 'SOCO, VINIL E SHUFFLE / EQUALIZADOR'], ['L', 'VINIL: PULA DE ROBÔ EM ROBÔ'], ['I', 'FESTIVAL: ESPERE PELO DROP'], ['U', 'GLOBO DE ESPELHOS (COM O REATOR)']],
+  cmd: [['J / K', 'SOCO, VINIL E SHUFFLE / EQUALIZADOR'], ['L', 'VINIL: PULA DE ROBÔ EM ROBÔ'], ['I', 'FESTIVAL: ESPERE PELO DROP'], ['U', 'GLOBO DE ESPELHOS']],
   combos: [['J J J J', 'SHUFFLE E DROP NO CHÃO'], ['J J K', 'CHUTE NO CONTRATEMPO'], ['J J L', 'CAIXA DE SOM (PULSA A 128 BPM)'], ['CORRER + J', 'DESLIZE NEON'], ['CORRER + K', 'PAREDE DE GRAVE (APAGA TIROS)'], ['PULO + J', 'MOSH: QUICA EM TODOS'], ['PULO + K', 'BUMBO NO CHÃO']],
-  poder: { soco: ['SINTETIZADOR ANALÓGICO', 'GOLPES +40% E A CAIXA DURA MAIS'], crocs: ['VINIL DE OURO', 'PULA EM ATÉ 7 ROBÔS'], lente: ['FONE DE ESTÚDIO', 'DROP MAIS FORTE E CARREGA ANTES'], reator: ['REATOR DE ANDROIDE', 'APERTE U: GLOBO DE ESPELHOS!'] } }, {
+  poder: { soco: ['SINTETIZADOR ANALÓGICO', 'GOLPES +40% E A CAIXA DURA MAIS'], crocs: ['VINIL DE OURO', 'PULA EM ATÉ 7 ROBÔS'], lente: ['FONE DE ESTÚDIO', 'DROP MAIS FORTE E CARREGA ANTES'] } }, {
   k_soco: { anim: 'soco', t: [4, 5, 4], bate: [1], alc: 38, dano: 9, emp: .7, atordoa: 25, peso: 11, av: 1, S: 'k_risca', C: 'k_eq' },
   k_risca: { anim: 'risca', t: [4, 6, 5], bate: [1], alc: 46, dano: 10, emp: .8, atordoa: 30, peso: 13, av: 1, S: 'k_shuffle', C: 'k_chute', L: 'k_caixa' },
   k_shuffle: { anim: 'shuffle', t: [5, 5, 5, 5, 5], bate: [0, 2, 4], alc: 38, dano: 6, emp: .5, atordoa: 28, peso: 8, serie: true, passo: true, av: 1.1, corta: 3, S: 'k_drop', C: 'k_chute', L: 'k_caixa' },

@@ -79,39 +79,39 @@ const PERS = {
   ph: { nome: 'PH', vel: [1.45, 2.7], hp: 100, arma: 2, ini: { S: 'jab', C: 'chute', R: 'ombrada' }, nomes: NOMES_PH, icone: {}, rosto: 'rosto',
     cor: '#ff5a3c', sprArma: 'oculos', resumo: ['BOXE, FUTEBOL E CROCS:', 'FAZ GOLAÇO E FARMA', 'AURA'], barras: [3, 5, 4],
     semArma: 'O OLHO ESTÁ ESFRIANDO', furia: 'FÚRIA RUBRO-NEGRA!',
-    cmd: [['J / K', 'SOCO / CHUTES DE CROCS QUE EXPLODEM'], ['L', 'LASER PELO OLHO'], ['I', 'FARMAR AURA ATÉ EXPLODIR TUDO'], ['U', 'FÚRIA (COM O REATOR)']],
+    cmd: [['J / K', 'SOCO / CHUTES DE CROCS QUE EXPLODEM'], ['L', 'LASER PELO OLHO'], ['I', 'FARMAR AURA ATÉ EXPLODIR TUDO'], ['U', 'FÚRIA']],
     combos: [['J J J J', 'RAJADA E ATAQUE DO URUBU'], ['J J K', 'GOLAÇO (A BOLA FAZ TABELA)'], ['J J L', 'CIRANDA DE CROCS'], ['J K J / J K K', 'ELEVADOR / FURACÃO'], ['K K', 'EMBAIXADINHA COM O ROBÔ'], ['K L', 'CROCADA NA CARA'], ['CORRER + J / K', 'OMBRADA / VOADORA'], ['PULO + J / K', 'MERGULHO / BICICLETA']],
-    poder: { soco: ['SOQUEIRA DE TITÂNIO', 'MÃOS +40% · O GANCHO SOLTA ONDA DE CHOQUE'], crocs: ['CROCS TURBO', 'EM CHAMAS: AS CROCS EXPLODEM MAIS FORTE'], lente: ['LENTE DE RUBI', 'LASER DUPLO E AURA MAIS FORTE E CARREGA ANTES'], reator: ['REATOR DE ANDROIDE', 'APERTE U: FÚRIA RUBRO-NEGRA!'] } },
+    poder: { soco: ['SOQUEIRA DE TITÂNIO', 'MÃOS +40% · O GANCHO SOLTA ONDA DE CHOQUE'], crocs: ['CROCS TURBO', 'EM CHAMAS: AS CROCS EXPLODEM MAIS FORTE'], lente: ['LENTE DE RUBI', 'LASER DUPLO E AURA MAIS FORTE E CARREGA ANTES'] } },
   gabriel: { nome: 'GABRIEL', vel: [1.25, 2.45], hp: 125, arma: 1, ini: { S: 'g_soco1', C: 'g_agarra', R: 'g_carrinho' }, nomes: NOMES_G, icone: { crocs: 'carbono', lente: 'nitro' }, rosto: 'rosto_g',
     cor: '#fe8310', sprArma: 'capacete', resumo: ['TESTADOR QA: ACHA O BUG NO', 'SOCO, CAPACETE EM CHAMAS', 'E MOTO'], barras: [5, 3, 4],
     semArma: 'CADÊ MEU CAPACETE?', furia: 'BORRACHÃO!',
-    cmd: [['J / K', 'SOCO QUE ACHA O BUG / AGARRAR'], ['L', 'CABEÇADA-FOGUETE'], ['I', 'MOTO: TRAVA E EXPLODE NO FIM'], ['NA MOTO: J / K', 'EMPINAR / CAVALO DE PAU'], ['U', 'BORRACHÃO (COM O REATOR)']],
+    cmd: [['J / K', 'SOCO QUE ACHA O BUG / AGARRAR'], ['L', 'CABEÇADA-FOGUETE'], ['I', 'MOTO: TRAVA E EXPLODE NO FIM'], ['NA MOTO: J / K', 'EMPINAR / CAVALO DE PAU'], ['U', 'BORRACHÃO']],
     combos: [['J J J J', 'CAPACETE EM CHAMAS: EXPLODE O BUG'], ['J J K / J J L', 'GRAVATA / BOLICHE'], ['AGARROU: J J J', 'TRÊS TESTADAS'], ['AGARROU: K', 'BALÃO PARA TRÁS'], ['AGARROU: FRENTE+K', 'ARREMESSAR O ROBÔ'], ['AGARROU: L', 'PILÃO GIRATÓRIO'], ['CORRER + J / K', 'CARRINHO / GRAVATA'], ['PULO + J / K', 'HÉLICE / PEIXINHO']],
-    poder: { soco: ['LUVA DE AÇO', 'GOLPES +40% · A MARRETADA RACHA O CHÃO'], crocs: ['CAPACETE DE CARBONO', 'FOGUETE MAIS LONGO E BOLICHE EM CHAMAS'], lente: ['NITRO', 'MOTO MAIS RÁPIDA, DURA MAIS E DEIXA FOGO'], reator: ['REATOR DE ANDROIDE', 'APERTE U: BORRACHÃO!'] } },
+    poder: { soco: ['LUVA DE AÇO', 'GOLPES +40% · A MARRETADA RACHA O CHÃO'], crocs: ['CAPACETE DE CARBONO', 'FOGUETE MAIS LONGO E BOLICHE EM CHAMAS'], lente: ['NITRO', 'MOTO MAIS RÁPIDA, DURA MAIS E DEIXA FOGO'] } },
   cassio: { nome: 'CARSIO', vel: [1.4, 2.7], hp: 90, arma: 2, ini: { S: 'c_tapa', C: 'c_bola', R: 'c_skate' }, nomes: NOMES_C, icone: { soco: 'capa', crocs: 'virus', lente: 'chip' }, rosto: 'rosto',
     cor: '#3cdc6e', sprArma: 'pendrive', resumo: ['HACKER: SOLTA ENERGIA', 'DO MAC, HACKEIA ROBÔS', 'E EXPLODE A TELA'], barras: [3, 4, 5],
     semArma: 'PENDRIVE CARREGANDO', furia: 'CTRL+C CTRL+V!',
-    cmd: [['J / K', 'BATER COM O MAC / BOLA DE ENERGIA'], ['L', 'PENDRIVE: HACKEIA O ROBÔ'], ['I', 'PROGRAMAR: EXPLODE A TELA'], ['U', 'CTRL+C CTRL+V (COM O REATOR)']],
+    cmd: [['J / K', 'BATER COM O MAC / BOLA DE ENERGIA'], ['L', 'PENDRIVE: HACKEIA O ROBÔ'], ['I', 'PROGRAMAR: EXPLODE A TELA'], ['U', 'CTRL+C CTRL+V']],
     combos: [['J J J J', 'TELA AZUL'], ['J J K', 'SUPERBOLA (ATRAVESSA TODOS)'], ['J J L', 'FIREWALL (BARRA TIROS)'], ['K K K', 'RAJADA DE BOLAS'], ['CORRER + J / K', 'SURFE NO MAC / SUPERBOLA'], ['PULO + J', 'COOLER TURBO (FLUTUA)'], ['PULO + K', 'SOLTAR UM BUG']],
-    poder: { soco: ['CAPA DE TITÂNIO', 'MAC +40% · O FIREWALL DURA MAIS'], crocs: ['VÍRUS', 'HACKEIA QUALQUER ROBÔ, POR MAIS TEMPO'], lente: ['CHIP M9', 'PROGRAMA MAIS FORTE E GASTA MENOS'], reator: ['REATOR DE ANDROIDE', 'APERTE U: CTRL+C CTRL+V!'] } },
+    poder: { soco: ['CAPA DE TITÂNIO', 'MAC +40% · O FIREWALL DURA MAIS'], crocs: ['VÍRUS', 'HACKEIA QUALQUER ROBÔ, POR MAIS TEMPO'], lente: ['CHIP M9', 'PROGRAMA MAIS FORTE E GASTA MENOS'] } },
   breno: { nome: 'BRENO', vel: [1.35, 2.55], hp: 115, arma: 2, ini: { S: 'b_barriga', C: 'b_aponta', R: 'b_trem' }, nomes: NOMES_B, icone: { soco: 'modelo', crocs: 'agente4', lente: 'contexto' }, rosto: 'rosto',
     cor: '#46d08a', sprArma: 'agentinho', resumo: ['CHEFE DE EQUIPE: LUTA COM', 'MINI AGENTES E CHAMA', 'UM ENXAME'], barras: [3, 3, 5],
     semArma: 'SENTINELA CARREGANDO', furia: 'AGENTES, UNIDOS!',
-    cmd: [['J / K', 'BARRIGADA / AGENTE QUE DÁ CHOQUE'], ['L', 'AGENTE SENTINELA: ATIRA'], ['I', 'ENXAME: TRAVA E ELIMINA TODOS'], ['U', 'AGENTE GIGANTE (COM O REATOR)']],
+    cmd: [['J / K', 'BARRIGADA / AGENTE QUE DÁ CHOQUE'], ['L', 'AGENTE SENTINELA: ATIRA'], ['I', 'ENXAME: TRAVA E ELIMINA TODOS'], ['U', 'AGENTE GIGANTE']],
     combos: [['J J J J', 'BARRIGA, FOGUETE E DEPLOY'], ['J J K', 'AGENTES JOGAM PARA CIMA'], ['J J L', 'ABRAÇO COLETIVO'], ['CORRER + J', 'TREM DE AGENTES'], ['CORRER + K', 'TOBOGÃ DE BARRIGA'], ['PULO + J', 'CHUVA DE AGENTES'], ['PULO + K', 'BARRIGADA DO ALTO']],
-    poder: { soco: ['MODELO TURBO', 'BARRIGADA E AGENTES +40%'], crocs: ['SENTINELA TURBO', 'ATIRA MAIS RÁPIDO E DURA MAIS'], lente: ['CONTEXTO GIGANTE', 'ENXAME MAIOR, MAIS FORTE E CARREGA ANTES'], reator: ['REATOR DE ANDROIDE', 'APERTE U: AGENTE GIGANTE!'] } },
+    poder: { soco: ['MODELO TURBO', 'BARRIGADA E AGENTES +40%'], crocs: ['SENTINELA TURBO', 'ATIRA MAIS RÁPIDO E DURA MAIS'], lente: ['CONTEXTO GIGANTE', 'ENXAME MAIOR, MAIS FORTE E CARREGA ANTES'] } },
   dino: { nome: 'DINO', vel: [1.4, 2.65], hp: 105, arma: 2, ini: { S: 'd_mic', C: 'd_grito', R: 'd_cadeira' }, nomes: NOMES_D, icone: { soco: 'micouro', crocs: 'flashpro', lente: 'fibra' }, rosto: 'rosto',
     cor: '#a970ff', sprArma: 'celular', resumo: ['STREAMER: MAIS PÚBLICO, MAIS', 'FORÇA. ABRE A LIVE E', 'VIRALIZA'], barras: [3, 4, 4],
     semArma: 'BATERIA CARREGANDO', furia: 'RAID! VAI, CHAT!',
-    cmd: [['J / K', 'MICROFONADA / GRITO NO MICROFONE'], ['L', 'FLASH: PRENDE O ROBÔ NA FOTO'], ['I', 'AO VIVO: O CHAT ACABA COM TODOS'], ['U', 'RAID DE EMOTES (COM O REATOR)']],
+    cmd: [['J / K', 'MICROFONADA / GRITO NO MICROFONE'], ['L', 'FLASH: PRENDE O ROBÔ NA FOTO'], ['I', 'AO VIVO: O CHAT ACABA COM TODOS'], ['U', 'RAID DE EMOTES']],
     combos: [['J J J J', 'MIC DROP'], ['J J K', 'SUPER LIKE'], ['J J L', 'DANCINHA VIRAL (ELES DANÇAM)'], ['K K', 'GRITO FORTE (DERRUBA TIROS)'], ['CORRER + J', 'CORRIDA DE CADEIRA'], ['CORRER + K', 'GIRO DO PAU DE SELFIE'], ['PULO + J', 'UNBOXING'], ['PULO + K', 'PISÃO NO INSCREVA-SE']],
-    poder: { soco: ['MICROFONE DE OURO', 'GOLPES +40% · O MIC DROP SOLTA UMA ONDA'], crocs: ['FLASH PROFISSIONAL', 'PEGA MAIS LONGE E A FOTO DURA MAIS'], lente: ['FIBRA ÓTICA', 'LIVE MAIS FORTE E CARREGA ANTES'], reator: ['REATOR DE ANDROIDE', 'APERTE U: RAID DE EMOTES!'] } },
+    poder: { soco: ['MICROFONE DE OURO', 'GOLPES +40% · O MIC DROP SOLTA UMA ONDA'], crocs: ['FLASH PROFISSIONAL', 'PEGA MAIS LONGE E A FOTO DURA MAIS'], lente: ['FIBRA ÓTICA', 'LIVE MAIS FORTE E CARREGA ANTES'] } },
   gustavo: { nome: 'GUSTAVO', vel: [1.5, 2.85], hp: 100, arma: 2, ini: { S: 't_soco', C: 't_joelho', R: 't_bike' }, nomes: NOMES_T, icone: { soco: 'palmar', crocs: 'isotonico', lente: 'tenis' }, rosto: 'rosto',
     cor: '#38b0ff', sprArma: 'garrafinha', resumo: ['TRIATLETA: NADA, PEDALA,', 'CORRE E VIRA UM', 'CICLONE'], barras: [3, 5, 4],
     semArma: 'ENCHENDO A GARRAFINHA', furia: 'CONTRA-RELÓGIO!',
-    cmd: [['J / K', 'BRAÇADAS DE NADO / JOELHO E CHUTES'], ['L', 'GARRAFINHA: A POÇA FAZ ESCORREGAR'], ['I', 'CICLONE: CORRE ATÉ VIRAR VENTO'], ['U', 'CONTRA-RELÓGIO (COM O REATOR)']],
+    cmd: [['J / K', 'BRAÇADAS DE NADO / JOELHO E CHUTES'], ['L', 'GARRAFINHA: A POÇA FAZ ESCORREGAR'], ['I', 'CICLONE: CORRE ATÉ VIRAR VENTO'], ['U', 'CONTRA-RELÓGIO']],
     combos: [['J J J J', 'BRAÇADAS E TSUNAMI'], ['J J K', 'TIRO DE LARGADA'], ['J J L', 'RODA DA BIKE (VAI E VOLTA)'], ['K K K', 'SUBIDA DA SERRA'], ['CORRER + J', 'ATROPELAR DE BIKE'], ['CORRER + K', 'MERGULHO DE LARGADA'], ['PULO + J', 'NADAR NO AR'], ['PULO + K', 'SALTO BOMBA']],
-    poder: { soco: ['PALMAR DE NATAÇÃO', 'GOLPES +40% · A ONDA FICA MAIOR'], crocs: ['ISOTÔNICO TURBO', 'POÇA MAIOR E A GARRAFA ENCHE MAIS RÁPIDO'], lente: ['TÊNIS DE CARBONO', 'CICLONE MAIS FORTE E CARREGA ANTES'], reator: ['REATOR DE ANDROIDE', 'APERTE U: CONTRA-RELÓGIO!'] } },
+    poder: { soco: ['PALMAR DE NATAÇÃO', 'GOLPES +40% · A ONDA FICA MAIOR'], crocs: ['ISOTÔNICO TURBO', 'POÇA MAIOR E A GARRAFA ENCHE MAIS RÁPIDO'], lente: ['TÊNIS DE CARBONO', 'CICLONE MAIS FORTE E CARREGA ANTES'] } },
 };
 // o que cada heroi faz nos botoes de especial (I) e de arma (L)
 const ACOES = { ph: { laser: () => farmaAura(), crocs: () => jogaCrocs() }, gabriel: { laser: () => chamaMoto(), crocs: () => foguete() }, cassio: { laser: () => programa(), crocs: () => jogaCrocs() }, breno: { laser: () => enxame(), crocs: () => jogaCrocs() }, dino: { laser: () => abreLive(), crocs: () => jogaCrocs() }, gustavo: { laser: () => abreCiclone(), crocs: () => jogaCrocs() } };
@@ -122,7 +122,7 @@ function chegaHeroi(h, ficha, golpes, n) { PERS[h] = ficha; Object.assign(GOLPES
 const ficha = () => PERS[J.ph.pers];
 function novoHeroi(pers, x) {
   const f = PERS[pers];
-  return { pers, x, y: 180, z: 0, vx: 0, vz: 0, dir: 1, hp: f.hp, hpMax: f.hp, en: 100, recF: 0, vidas: 3, crocs: f.arma, arma: f.arma, est: 'livre', t: 0, anda: 0, inv: 0, dores: 0, pod: {}, seq: '', corre: false, larg: 9, alt: 58 };
+  return { pers, x, y: 180, z: 0, vx: 0, vz: 0, dir: 1, hp: f.hp, hpMax: f.hp, en: 100, recF: 0, vidas: 3, crocs: f.arma, arma: f.arma, est: 'livre', t: 0, anda: 0, inv: 0, dores: 0, pod: { reator: true }, seq: '', corre: false, larg: 9, alt: 58 };
 }
 const muda = (o, e) => { o.est = e; o.t = 0; };
 function toca(a, b, dx, dy, dz) { return Math.abs(a.x - b.x) < dx + (b.larg || 8) && Math.abs(a.y - b.y) < dy + (b.prof || 0) && (a.z || 0) < (b.z || 0) + (b.alt || 50) && (a.z || 0) + dz > (b.z || 0); }
@@ -306,7 +306,6 @@ function barraEspecial(P, x, y, w, h) {      // azul enquanto enche; cheia, fica
 }
 function furia() {
   const P = J.ph;
-  if (!P.pod.reator) { flutua('FALTA O REATOR', P.x, P.y, 66, '#c8b8d0', 40); Som.toca('nega'); return; }
   if (P.recF > 0) return avisaCarga(P, Math.ceil(P.recF / 60));
   P.recF = RECARGA.furia; muda(P, P.pers === 'cassio' ? 'clona' : P.pers === 'breno' ? 'funde' : P.pers === 'dino' ? 'raid' : P.pers === 'gustavo' ? 'pelotao' : novo(P).furia || 'furia'); flutua(ficha().furia, P.x, P.y, 72, '#ff5a3c', 60);
 }

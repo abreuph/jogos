@@ -53,7 +53,7 @@ python ferramentas/servidor.py 8064
 | K ou X | Cinco chutes seguidos: em cada um voa uma Crocs, que explode em quem acertar | Agarra o robô | Abre o Mac e solta uma bola de energia | Manda um agente grudar no robô, dar choque e explodir | Grito no microfone, que empurra todos na frente; o segundo derruba tiros | Joelhada de corrida; insistindo, dois chutes |
 | L ou C | Laser simples, por um olho só | Cabeçada-foguete | Pendrive: hackeia o robô, que luta por ele e depois explode | Deixa um agente sentinela, que atira sozinho | Flash: tira uma foto e prende os robôs dentro dela; bater na foto dói mais | Garrafinha: estoura no robô e deixa uma poça; quem pisa escorrega e entra em curto |
 | I ou V | Farmar aura: a tela trava, a música toca, ele fica de frente alternando os punhos junto ao peito e, quando a aura enche, ela explode e pega a tela inteira | Trava a tela e chama a moto (J empina, K cavalo de pau, Espaço ou I desce); no fim ela ataca todos sozinha e explode | Programa no Mac e explode a tela toda | Trava a tela e um enxame de agentes elimina todos os inimigos | Trava a tela e abre uma live: o chat manda presentes que explodem os robôs, até viralizar e a placa de ouro cair em todos | Trava a tela e corre em voltas cada vez mais rápidas, até virar um ciclone que engole todos os inimigos e joga longe |
-| U ou B | Fúria Rubro-Negra (com o Reator) | Borrachão (com o Reator) | Ctrl+C Ctrl+V: um exército de clones (com o Reator) | Agentes, unidos!: viram um agente gigante (com o Reator) | Raid: uma multidão de emotes atravessa a tela (com o Reator) | Contra-relógio: três tiros de bike, um em cada faixa da rua (com o Reator) |
+| U ou B | Fúria Rubro-Negra | Borrachão | Ctrl+C Ctrl+V: um exército de clones | Agentes, unidos!: viram um agente gigante | Raid: uma multidão de emotes atravessa a tela | Contra-relógio: três tiros de bike, um em cada faixa da rua |
 | Esc ou Enter | Menu de pausa: continuar, golpes, opções, escolher outro personagem, recomeçar ou menu inicial | igual | igual | igual | igual | igual |
 | M | Som | igual | igual | igual | igual | igual |
 
@@ -65,7 +65,7 @@ Os quatro resgatados usam as mesmas teclas:
 | K ou X | Flambado: a frigideira solta fogo | Beijo que procura o robô e o deixa tonto | Equalizador: barras sobem do chão | Sinalizador, que deixa fumaça |
 | L ou C | Panela de pressão: apita e explode cará para todo lado | Carta de amor: o robô se apaixona e luta por ele | Vinil que pula de robô em robô | Gambá: pula na cara de um, arranha e vai para o próximo |
 | I ou V | Banquete: a tela trava, cai um caldeirão de caldo de cará e os robôs viram ingrediente; o time recupera vida | Rodada de chopp: a tela trava, ele brinda, bebe, e uma caneca gigante vira na rua; a onda de chopp leva todos os robôs | Festival: a tela trava, sobe a cabine de DJ e o drop acaba com todos | Vai Corinthians!: a tela trava e a torcida invade a rua e bate em todos |
-| U ou B | Rodízio de cará (com o Reator) | Serenata do cupido (com o Reator) | Globo de espelhos (com o Reator) | Poropopó (com o Reator) |
+| U ou B | Rodízio de cará | Serenata do cupido | Globo de espelhos | Poropopó |
 
 Nos menus: setas escolhem, Enter confirma, Esc volta; o mouse também funciona. Em Opções dá para mudar o volume da música e dos efeitos, o tremor e a tela cheia (as escolhas ficam salvas).
 
@@ -149,7 +149,7 @@ Os números valem tanto na fileira de cima quanto no teclado numérico. O teclad
 
 - Cada um tem a sua barra de vida, a sua barra de especial e três vidas. O placar é do time.
 - Quem perde todas as vidas volta com uma vida quando os amigos limpam a área. O jogo só acaba se todos caírem. E se o chefão já caiu, ninguém perde: quem caiu junto levanta para comemorar.
-- Melhorias (Luva, Crocs, Lente e Reator) valem para o time todo. Comida é de quem pegar.
+- Melhorias (Luva, Crocs e Lente) valem para o time todo. Comida é de quem pegar.
 - O especial de um jogador trava a tela para todos.
 - Cada pessoa que entra aumenta a luta: vêm mais robôs por grupo (dois a mais com 2 jogadores, três com 3 e quatro com 4), eles e os chefões têm mais vida e batem 35% mais forte por jogador a mais. Quem entra no meio traz um robô na hora; quando alguém sai, a luta diminui.
 - Todos comemoram juntos depois do chefão.
@@ -400,7 +400,7 @@ Blindado e Guardião defendem golpe fraco pela frente: bata forte ou insista at�
 ## Itens
 
 - **Coxinha** e **açaí** recuperam vida; a **pilha** enche quase metade da barra do especial.
-- Quatro melhorias aparecem ao longo das fases, com nome e efeito próprios para cada herói. Uma reforça os golpes de mão, outra a arma, outra o especial, e o **Reator de Androide** libera a fúria (tecla U).
+- Três melhorias aparecem ao longo das fases, com nome e efeito próprios para cada herói. Uma reforça os golpes de mão, outra a arma e outra o especial. A fúria (tecla U) já vem liberada desde o início para todos.
 
 ## Como foi feito
 

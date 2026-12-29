@@ -21,7 +21,7 @@ const FASES = [
   { nome: 'PONTA NEGRA', sub: 'O CALÇADÃO VIROU CAMPO DE BATALHA', cor: '#8ab4ff', larg: 2700, chefe: 'samurai', musica: 'praia', ondas: [
     [60, [['sintetico', 'batedor'], ['lebre^', 'lebre^'], ['sintetico', 'sintetico', 'batedor']]],
     [480, [['dancarina', 'arqueira'], ['pistoleiro', 'espreitador'], ['lebre^', 'sintetico', 'dancarina']]],
-    [920, [['cavaleiro', 'sintetico'], ['feiticeira', 'lebre^', 'batedor'], ['pistoleiro', 'pistoleiro', 'arqueira']], 'reator', ['QUIOSQUES DA ORLA', 'ELES VIERAM PELO RIO']],
+    [920, [['cavaleiro', 'sintetico'], ['feiticeira', 'lebre^', 'batedor'], ['pistoleiro', 'pistoleiro', 'arqueira']], null, ['QUIOSQUES DA ORLA', 'ELES VIERAM PELO RIO']],
     [1380, [['orbital', 'dancarina', 'sintetico'], ['arqueira', 'pistoleiro', 'espreitador'], ['lebre^', 'lebre^', 'feiticeira']]],
     [1850, [['cavaleiro', 'feiticeira'], ['dancarina^', 'orbital', 'espreitador'], ['batedor', 'batedor', 'sintetico', 'lebre^'], ['cavaleiro', 'arqueira', 'dancarina']]]],
     quebra: [[210, 'caixa', 158, 'pilha'], [400, 'explosivo', 190, ''], [640, 'tambor', 156, 'coxinha'], [860, 'caixa', 200, 'pilha'], [1100, 'explosivo', 170, ''], [1130, 'explosivo', 178, ''], [1300, 'tambor', 198, 'acai'], [1620, 'caixa', 158, 'coxinha'], [1780, 'explosivo', 186, ''], [2060, 'caixa', 196, 'pilha'], [2220, 'tambor', 158, 'acai']] },
@@ -41,7 +41,7 @@ const FASES = [
     quebra: [[220, 'explosivo', 160, ''], [250, 'explosivo', 168, ''], [420, 'caixa', 198, 'pilha'], [620, 'tambor', 156, 'coxinha'], [860, 'explosivo', 188, ''], [1090, 'caixa', 158, 'pilha'], [1310, 'tambor', 200, 'acai'], [1560, 'explosivo', 172, ''], [1760, 'caixa', 196, 'coxinha'], [2000, 'explosivo', 158, ''], [2200, 'tambor', 160, 'acai'], [2290, 'caixa', 200, 'acai']] },
 ];
 let FASE_W = 2700, CAM_MAX = FASE_W - VW, ONDAS = [], F = FASES[0];
-const PREMIOS = [['soco', 'crocs'], ['lente'], ['reator'], [], []];      // o que cada fase ja deu ao heroi quando a proxima comeca
+const PREMIOS = [['soco', 'crocs'], ['lente'], [], [], []];      // o que cada fase ja deu ao heroi quando a proxima comeca
 function escolheFase(n) {
   F = FASES[n]; J.fase = n; FASE_W = F.larg; CAM_MAX = FASE_W - VW;
   ONDAS = [...F.ondas.map(([cam, grupos, premio, nome], i) => ({ cam, grupos, premio, nome, preso: i === ONDA_PRESO ? presoDaFase(n) : null })), { cam: CAM_MAX, chefe: F.chefe }];

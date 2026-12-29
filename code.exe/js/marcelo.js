@@ -109,9 +109,9 @@ function hudMarcelo(P) {      // a panela esquenta com os golpes; cheia, sai um 
 }
 chegaHeroi('marcelo', { nome: 'MARCELO', vel: [1.35, 2.55], hp: 115, arma: 2, ini: { S: 'm_frigi', C: 'm_flamba', R: 'm_bandeja' }, nomes: { SSSS: 'FRIGIDEIRA DE FERRO', SSC: 'BAFO DE PIMENTA', SSL: 'CHUVA DE SAL', CC: 'BAFO DE PIMENTA' }, icone: { soco: 'ic_frigi', crocs: 'ic_pressao', lente: 'ic_chapeu' }, rosto: 'rosto',
   cor: '#ff8a3c', sprArma: 'ic_panela', resumo: ['DEV COZINHEIRO: O CARÁ DELE', 'CURA O TIME. O ESPECIAL', 'É UM BANQUETE'], barras: [4, 3, 4], semArma: 'A PANELA ESTÁ NO FOGO', furia: 'RODÍZIO DE CARÁ!',
-  cmd: [['J / K', 'FRIGIDEIRADA / FLAMBADO'], ['L', 'PANELA DE PRESSÃO: APITA E EXPLODE'], ['I', 'BANQUETE: CALDO DE CARÁ COM ROBÔ'], ['U', 'RODÍZIO DE CARÁ (COM O REATOR)']],
+  cmd: [['J / K', 'FRIGIDEIRADA / FLAMBADO'], ['L', 'PANELA DE PRESSÃO: APITA E EXPLODE'], ['I', 'BANQUETE: CALDO DE CARÁ COM ROBÔ'], ['U', 'RODÍZIO DE CARÁ']],
   combos: [['J J J J', 'PANQUECA E FRIGIDEIRA DE FERRO'], ['J J K', 'BAFO DE PIMENTA'], ['J J L', 'CHUVA DE SAL (DÁ CURTO)'], ['CORRER + J', 'GARÇOM APRESSADO'], ['CORRER + K', 'ROLO DE MASSA'], ['PULO + J', 'TRÊS FACAS'], ['PULO + K', 'PANELA NA CABEÇA']],
-  poder: { soco: ['FRIGIDEIRA DE FERRO', 'GOLPES E FOGO +40%'], crocs: ['PRESSÃO TOTAL', 'EXPLOSÃO MAIOR E VOLTA MAIS RÁPIDO'], lente: ['CHAPÉU DE CHEF', 'BANQUETE MAIS FORTE E CARREGA ANTES'], reator: ['REATOR DE ANDROIDE', 'APERTE U: RODÍZIO!'] } }, {
+  poder: { soco: ['FRIGIDEIRA DE FERRO', 'GOLPES E FOGO +40%'], crocs: ['PRESSÃO TOTAL', 'EXPLOSÃO MAIOR E VOLTA MAIS RÁPIDO'], lente: ['CHAPÉU DE CHEF', 'BANQUETE MAIS FORTE E CARREGA ANTES'] } }, {
   m_frigi: { anim: 'frigi', t: [4, 6, 5], bate: [1], alc: 44, dano: 10, emp: .7, atordoa: 26, peso: 12, av: .8, S: 'm_pica', C: 'm_flamba' },
   m_pica: { anim: 'pica', t: [3, 3, 3, 3, 3, 5], bate: [0, 2, 4], alc: 42, dano: 5, emp: .4, atordoa: 26, peso: 6, av: .4, serie: true, corta: 3, S: 'm_vira', C: 'm_sopra', L: 'm_sal' },
   m_vira: { anim: 'vira', t: [5, 9, 6], bate: [1], alc: 40, dano: 11, emp: .3, sobe: 5, cai: true, peso: 26, av: .8, alt: 70, S: 'm_esmaga', C: 'm_sopra', L: 'm_sal' },
