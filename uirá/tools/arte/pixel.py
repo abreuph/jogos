@@ -6,7 +6,7 @@ def recorta(p, fundo='magenta'):
     a = np.array(Image.open(p).convert('RGB')).astype(np.float32); R, G, B = a[..., 0], a[..., 1], a[..., 2]; mx = a.max(-1)
     if fundo == 'preto':
         al = np.clip((mx - 10) / 90, 0, 1); return np.dstack([a, al * 255])
-    k = (np.minimum(R, B) - G) if fundo == 'magenta' else (B - np.maximum(R, G))
+    k = (np.minimum(R, B) - G) if fundo == 'magenta' else (G - np.maximum(R, B)) if fundo == 'verde' else (B - np.maximum(R, G))
     f = (k > .30 * mx + 8) & (mx > 45)
     f = cv2.morphologyEx(f.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8))
     m = 1 - cv2.dilate(f, np.ones((3, 3), np.uint8))
@@ -16,6 +16,8 @@ def recorta(p, fundo='magenta'):
     borda = cv2.dilate(f, np.ones((7, 7), np.uint8)) > 0                    # sobra de cor do fundo no contorno
     if fundo == 'magenta':
         s = borda & (np.minimum(R, B) > G * 1.15); c = np.minimum(np.minimum(R, B), G * 1.1); a[..., 0][s] = c[s]; a[..., 2][s] = c[s]
+    elif fundo == 'verde':
+        s = borda & (G > np.maximum(R, B) * 1.1); a[..., 1][s] = np.maximum(R, B)[s]
     else:
         s = borda & (B > np.maximum(R, G) * 1.1); a[..., 2][s] = np.maximum(R, G)[s]
     return np.dstack([a, m * 255.]).astype(np.float32)
@@ -26,6 +28,13 @@ def maior(im):
 def centro_corpo(im):
     m = (im[..., 3] > 128).astype(np.uint8); o = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((25, 25), np.uint8)); o = o if o.sum() > 400 else m
     ys, xs = np.nonzero(o); y2 = np.nonzero(m.any(1))[0].max(); return float(np.median(xs)), float(y2 + 1)
+
+def assenta(im, x0, x1, vao, junta=230, folga=70):
+    """Leva ao chao um pe desenhado mais alto (perspectiva do desenho): estica so a canela, entre a junta e o tornozelo; o pe desce inteiro. vao < 0 sobe."""
+    H, W = im.shape[:2]; m = im[..., 3] > 128; b = np.nonzero(m.any(1))[0].max() + 1; pe = b - max(vao, 0); topo = pe - junta; fim = pe - 60
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); lado = np.clip(np.minimum(xx - (x0 - folga), (x1 + folga) - xx) / folga, 0, 1); lado = lado * lado * (3 - 2 * lado)
+    Y = np.where(yy < topo, yy, np.where(yy < fim + vao, topo + (yy - topo) * (fim - topo) / (fim + vao - topo), yy - vao)); Y = yy + (Y - yy) * lado
+    pm = im.copy(); pm[..., :3] *= im[..., 3:] / 255; o = cv2.remap(pm, xx, Y.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT); al = np.maximum(o[..., 3:], 1) / 255; o[..., :3] = np.clip(o[..., :3] / al, 0, 255); return o
 
 def deforma(im, piv, shear=0., sx=1., sy=1., rot=0., resp=0., pernas=1., alt=450., sobe=0.):
     """shear inclina (px no topo), sx/sy escala pelo pe, resp levanta so o tronco (respiracao)."""

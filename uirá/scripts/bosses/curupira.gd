@@ -1,151 +1,29 @@
 class_name Curupira
-extends CharacterBody2D
+extends Chefe
 ## Chefao 01. Velocidade e ilusao. Fase 1: golpes legiveis. Fase 2 (<= 50%): mais rapido, clones, golpe pelas costas.
+## Magias da lenda: o assobio que chama os caititus, as pegadas ao contrario e o fogo dos cabelos. Todas avisam antes e ele cansa depois.
 ## Os clones nao tem o brilho dos olhos (tinta fria) e somem com um golpe. Ele cansa depois de cada sequencia.
 
-signal purificado
-signal fase2
-
-const G := 1500.0
-const VIDA := 520.0
-const POST := 110.0
-
-var vida := VIDA
-var postura := 0.0
-var fase := 1
-var estado := "espera"
-var te := 0.0
-var lado := -1.0
-var alvo: Uira
-var mundo: Node
-var clone := false
-var esq := 0.0
-var dir := 0.0
-var chao_y := 0.0
-var fila: Array = []
-var ultimas: Array = []
-var bateu := false
-var passo := 0
-var branco := 0.0
-var olhos: Sprite2D
-var spr: AnimatedSprite2D
-var area: Area2D
-var _rastro := 0.0
+func _init() -> void:
+	vida_total = 520.0
+	post_total = 110.0
 
 func _ready() -> void:
-	collision_layer = 0
-	collision_mask = Combate.C_TERRENO | Combate.C_BARREIRA
-	Combate.corpo(self, Vector2(40, 100))
-	area = Combate.area_ferida(self, Vector2(58, 108), Vector2(0, -56), Combate.C_FERIDO_INIMIGO)
-	spr = Folha.cria("curupira")
-	spr.material = ShaderMaterial.new()
-	spr.material.shader = load("res://scripts/world/brilho.gdshader")
-	add_child(spr)
+	monta("curupira", Vector2(40, 100), Vector2(58, 108), -90, 42.0)
 	if clone:
 		spr.material.set_shader_parameter("tinta", Color(0.35, 0.45, 0.75, 0.55))
 		spr.modulate.a = 0.75
-	else:
-		var l := Util.luz(Color(1.0, 0.5, 0.2), 330, 0.8)
-		l.position = Vector2(0, -90)
-		add_child(l)
-	anim("parado")
 
-func anim(n: String, v := 1.0) -> void:
-	if spr.animation != n or (not spr.is_playing() and spr.sprite_frames.get_animation_loop(n)):
-		spr.play(n, v)
-	spr.speed_scale = v
-
-func muda(e: String) -> void:
-	estado = e
-	te = 0.0
-	bateu = false
-
-func centro() -> Vector2:
-	return global_position + Vector2(0, -58)
-
-func rapido() -> float:
-	return 1.0 if fase == 1 else 0.78
-
-func comeca() -> void:
-	muda("pensa")
-
-func _physics_process(d: float) -> void:
-	te += d
-	branco = maxf(0, branco - d * 7)
-	spr.material.set_shader_parameter("branco", branco)
-	if estado != "tonto":
-		postura = maxf(0, postura - 5.0 * d)
-	call("_e_" + estado, d)
-	if estado != "sumido":
-		velocity.y += G * d
-	move_and_slide()
-	if not clone:
-		global_position.x = clampf(global_position.x, esq + 40, dir - 40)
-	spr.scale.x = lado
-
-func _olha() -> void:
-	var dx := alvo.global_position.x - global_position.x
-	if absf(dx) > 8:
-		lado = signf(dx)
-
-func _para(d: float, f := 1500.0) -> void:
-	velocity.x = move_toward(velocity.x, 0, f * d)
-
-func _e_espera(d: float) -> void:
-	_para(d)
-	anim("parado")
-
-func _e_pensa(d: float) -> void:
-	_para(d)
-	_olha()
-	anim("parado", 1.4)
-	if alvo.estado == "morto":
-		anim("ri")
-		return
-	if te < (0.55 if fase == 1 else 0.3):
-		return
-	if fila.is_empty():
-		_planeja()
-	_proximo()
-
-func _planeja() -> void:
-	var dx := absf(alvo.global_position.x - global_position.x)
-	var op: Array = [["investida", "cansa"], ["corte", "cansa"], ["salto", "cansa"], ["raizes", "cansa_curto"]]
+func _opcoes() -> Array:
+	var dx: float = absf(alvo.global_position.x - global_position.x)
+	var op: Array = [["investida", "cansa"], ["corte", "cansa"], ["salto", "cansa"], ["raizes", "cansa_curto"], ["assobio", "cansa"], ["brasas", "cansa"], ["pegadas", "cansa"]]
 	if dx > 260:
 		op.append(["investida", "corte", "cansa"])
 	else:
 		op.append(["recua", "salto", "cansa"])
 	if fase == 2:
-		op = [["investida", "investida", "corte", "cansa"], ["clones", "investida", "cansa"], ["costas", "corte", "cansa"], ["salto", "salto", "corte", "cansa"], ["raizes", "costas", "cansa"], ["clones", "salto", "cansa"]]
-	var livres := op.filter(func(o): return not str(o) in ultimas)
-	fila = livres.pick_random().duplicate()
-	ultimas.append(str(fila))
-	if ultimas.size() > 2:
-		ultimas.pop_front()
-
-func _proximo() -> void:
-	var a: String = fila.pop_front() if not fila.is_empty() else "pensa"
-	passo = 0
-	_olha()
-	muda(a)
-
-func _bate(a: Array, dano: float, op := {}) -> void:
-	if bateu:
-		return
-	var r := Rect2(global_position + Vector2(a[0] if lado > 0 else -a[0] - a[2], a[1]), Vector2(a[2], a[3]))
-	for o in Combate.alvos(self, r, Combate.C_FERIDO_UIRA):
-		var res: String = o.recebe_golpe(dano * (0.5 if clone else 1.0), self, op)
-		if res == "nada":
-			continue
-		bateu = true
-		if res == "aparo" and not clone:
-			velocity.x = -lado * 200
-			_postura(34.0)
-			if estado != "tonto":
-				fila.clear()
-				muda("cansa")
-		elif clone:
-			_some_clone()
+		op = [["investida", "investida", "corte", "cansa"], ["clones", "investida", "cansa"], ["costas", "corte", "cansa"], ["salto", "salto", "corte", "cansa"], ["raizes", "costas", "cansa"], ["clones", "salto", "cansa"], ["assobio", "corte", "cansa"], ["brasas", "investida", "cansa"], ["pegadas", "salto", "cansa"]]
+	return op
 
 func _e_investida(d: float) -> void:
 	var pr := 0.62 * rapido()
@@ -174,7 +52,7 @@ func _e_corte(d: float) -> void:
 	var k := rapido()
 	if passo == 0:
 		_olha()
-		var dx := absf(alvo.global_position.x - global_position.x)
+		var dx: float = absf(alvo.global_position.x - global_position.x)
 		anim("corre")
 		velocity.x = lado * 380.0
 		if dx < 105 or te > 1.1:
@@ -213,7 +91,7 @@ func _e_salto(d: float) -> void:
 		anim("prepara")
 		if te > 0.45 * rapido():
 			passo = 1; te = 0.0
-			var dx := alvo.global_position.x - global_position.x
+			var dx: float = alvo.global_position.x - global_position.x
 			velocity = Vector2(clampf(dx / 0.8, -560, 560), -600)
 			Som.toca("pulo", 0.0, 0.8)
 	elif passo == 1:
@@ -246,6 +124,93 @@ func _e_raizes(d: float) -> void:
 		get_parent().add_child(p)
 	if te > 0.35 + n * cada + 0.5:
 		_fim()
+
+## O assobio: quem o escuta se perde. Dois caititus de espirito cruzam a clareira, um de cada vez; da para pular, aparar ou esquivar.
+func _e_assobio(d: float) -> void:
+	_para(d, 3000)
+	anim("ri" if passo == 0 else "raiz")
+	if passo == 0:
+		if te - d <= 0.0:
+			Som.toca("assobio", -2.0)
+			Efeito.solta(get_parent(), centro() + Vector2(0, -40), "anel", {"tam": 300.0, "cor": Color(0.45, 1, 0.55), "dur": 1.0})
+		if te > 0.7:
+			passo = 1; te = 0.0
+			var s := signf(alvo.global_position.x - (esq + dir) * 0.5)
+			s = 1.0 if s == 0.0 else s
+			for i in (2 if fase == 1 else 3):
+				var de := s if i % 2 == 0 else -s      # o primeiro vem do lado mais longe: da tempo de ver
+				var p := Projetil.new()
+				p.setup("bicho", Vector2(esq + 26 if de > 0 else dir - 26, chao_y), Vector2(de * 400.0, 0), 13.0, false, {"folha": "caititu", "anim": "corre", "espera": 0.75 + i * 1.0, "dur": (dir - esq) / 400.0, "caixa": Rect2(-34, -46, 68, 44)})
+				get_parent().add_child(p)
+	elif te > (1.5 if fase == 1 else 1.9):
+		_fim()
+
+## Fogo dos cabelos: tres brasas sobem e caem onde o chao brilha. Aparadas, voltam para ele.
+func _e_brasas(d: float) -> void:
+	_para(d, 3000)
+	anim("clone")
+	if te - d <= 0.0:
+		_olha()
+		Som.toca("rosna", 0.0, 1.3)
+	var n := 3 if fase == 1 else 4
+	if passo < n and te > 0.5 + passo * 0.3:
+		var alvo_x := clampf(alvo.global_position.x + [0.0, 110.0, -110.0, 0.0][passo], esq + 30, dir - 30)
+		passo += 1
+		var de := centro() + Vector2(0, -62)
+		var t := 1.05
+		var p := Projetil.new()
+		p.setup("bola", de, Vector2((alvo_x - de.x) / t, (chao_y - 14 - de.y - 0.5 * 900.0 * t * t) / t), 14.0, false, {"g": 900.0, "tam": 11.0, "cor": Color(1, 0.5, 0.15), "marca": Vector2(alvo_x, chao_y), "voo": t})
+		get_parent().add_child(p)
+		Som.toca("investida", -8.0, 1.6)
+	if te > 0.5 + n * 0.3 + 0.7:
+		_fim()
+
+## Pegadas ao contrario: ele some e um rastro aparece no chao. Os dedos apontam para um lado; ele volta pelo outro, de onde o rastro parece ter vindo.
+func _e_pegadas(d: float) -> void:
+	if passo == 0:
+		_para(d, 3000)
+		anim("clone")
+		spr.material.set_shader_parameter("some", clampf(te / 0.4, 0, 1))
+		if te > 0.42:
+			passo = 1; te = 0.0
+			area.collision_layer = 0
+			var s := 1.0 if alvo.global_position.x < (esq + dir) * 0.5 else -1.0      # reaparece do lado onde ha mais espaco
+			if randf() < 0.35 and alvo.global_position.x > esq + 260 and alvo.global_position.x < dir - 260:
+				s = -s
+			var fim := clampf(alvo.global_position.x + s * 190.0, esq + 60, dir - 60)
+			for i in 6:
+				var p := Projetil.new()
+				p.setup("pegada", Vector2(fim - s * i * 62.0 + s * 20.0, chao_y), Vector2(-s, 0), 0.0, false, {"espera": 0.16 * (5 - i), "dur": 1.6})
+				get_parent().add_child(p)
+			Som.toca("assobio", -9.0, 1.3)
+			global_position = Vector2(fim, chao_y - 1)
+			reset_physics_interpolation()
+	elif passo == 1:
+		velocity = Vector2.ZERO
+		if te > 0.95:
+			passo = 2; te = 0.0
+			Som.toca("clone", -3.0, 1.3)
+			Efeito.solta(get_parent(), centro(), "alerta", {"tam": 46.0, "dur": 0.5, "cor": Color(1, 0.4, 0.2)})
+	elif passo == 2:
+		velocity = Vector2.ZERO
+		_olha()
+		anim("prepara")
+		spr.material.set_shader_parameter("some", 1.0 - clampf(te / 0.25, 0, 1))
+		if te > 0.25:
+			area.collision_layer = Combate.C_FERIDO_INIMIGO
+		if te > 0.62:
+			passo = 3; te = 0.0; bateu = false
+			spr.material.set_shader_parameter("some", 0.0)
+			Som.toca("garra")
+			velocity.x = lado * 480
+			Efeito.solta(self, Vector2(0, -60), "arco", {"lado": lado, "tam": 110.0, "ang": -1.0, "cor": Color(1, 0.55, 0.2), "dur": 0.2})
+	else:
+		_para(d)
+		anim("corte2")
+		if te < 0.16:
+			_bate([0, -120, 108, 120], 17.0)
+		if te > 0.42:
+			_fim()
 
 func _e_recua(d: float) -> void:
 	anim("pula")
@@ -283,22 +248,6 @@ func _e_clone_nasce(d: float) -> void:
 	if te > 0.65:
 		_proximo()
 
-func _e_some(_d: float) -> void:
-	_some_clone()
-
-func _some_clone() -> void:
-	if estado == "dissolve":
-		return
-	Efeito.solta(get_parent(), centro(), "essencia", {"tam": 60.0, "cor": Color(0.5, 0.65, 1)})
-	area.collision_layer = 0
-	muda("dissolve")
-
-func _e_dissolve(d: float) -> void:
-	_para(d)
-	spr.material.set_shader_parameter("some", clampf(te / 0.35, 0, 1))
-	if te > 0.36:
-		queue_free()
-
 func _e_costas(d: float) -> void:
 	# some, avisa com folhas e olhos atras do jogador, reaparece e ataca
 	if passo == 0:
@@ -308,10 +257,11 @@ func _e_costas(d: float) -> void:
 		if te > 0.36:
 			passo = 1; te = 0.0
 			area.collision_layer = 0
-			var x := alvo.global_position.x - alvo.lado * 105.0
+			var x: float = alvo.global_position.x - alvo.lado * 105.0
 			if x < esq + 50 or x > dir - 50:
 				x = alvo.global_position.x + alvo.lado * 105.0
 			global_position = Vector2(clampf(x, esq + 50, dir - 50), chao_y - 1)
+			reset_physics_interpolation()
 			Som.toca("clone", -3.0, 1.3)
 			Efeito.solta(get_parent(), centro(), "alerta", {"tam": 46.0, "dur": 0.5, "cor": Color(1, 0.4, 0.2)})
 	elif passo == 1:
@@ -335,106 +285,17 @@ func _e_costas(d: float) -> void:
 		if te > 0.36:
 			_fim()
 
-func _e_cansa(d: float) -> void:
-	_para(d)
-	anim("cansado")
-	if te > (1.45 if fase == 1 else 1.2):
-		muda("pensa")
-
-func _e_cansa_curto(d: float) -> void:
-	_para(d)
-	anim("cansado")
-	if te > 0.8:
-		muda("pensa")
-
-func _e_tonto(d: float) -> void:
-	_para(d)
-	anim("cansado", 0.7)
-	if te > 2.6:
-		postura = 0.0
-		muda("pensa")
-
-func _e_transforma(d: float) -> void:
-	_para(d)
-	anim("raiz")
-
-func _e_purifica(d: float) -> void:
-	_para(d)
-	anim("purifica" if te > 0.6 else "dor")
-
-func _e_livre(d: float) -> void:
-	_para(d)
-	anim("livre")
-
-func _fim() -> void:
-	if fila.is_empty():
-		muda("pensa")
-	else:
-		_proximo()
-
-func _risca(d: float) -> void:
-	_rastro -= d
-	if _rastro > 0:
-		return
-	_rastro = 0.04
-	var s := Sprite2D.new()
-	s.texture = spr.sprite_frames.get_frame_texture(spr.animation, spr.frame)
-	s.centered = false
-	s.offset = spr.offset
-	s.scale = spr.scale
-	s.global_position = global_position
-	s.modulate = Color(1, 0.45, 0.15, 0.5) if not clone else Color(0.4, 0.5, 1, 0.35)
-	s.material = Util.aditivo()
-	get_parent().add_child(s)
-	var t := s.create_tween()
-	t.tween_property(s, "modulate:a", 0.0, 0.3)
-	t.tween_callback(s.queue_free)
-
-func _postura(n: float) -> void:
-	postura += n
-	if postura >= POST and estado != "tonto":
-		postura = POST
-		fila.clear()
-		spr.material.set_shader_parameter("some", 0.0)
-		Som.toca("quebra")
-		Efeito.solta(get_parent(), centro(), "anel", {"tam": 120.0, "cor": Color(1, 0.8, 0.35), "dur": 0.45})
-		muda("tonto")
-
-func recebe(dano: float, post: float, _de: Node2D) -> bool:
-	if clone:
-		_some_clone()
+## Golpes seguidos por cima: no terceiro ele salta para longe e responde.
+func _por_cima(de: Node2D) -> bool:
+	if not de is Uira or de.golpe != "desce":
+		pisoes = 0
 		return false
-	if estado in ["espera", "transforma", "purifica", "livre"]:
+	pisoes = pisoes + 1 if t_pisao > 0.0 else 1
+	t_pisao = 2.5
+	if pisoes < 3 or estado == "tonto":
 		return false
-	var crit := estado == "tonto"
-	if crit:
-		dano *= 2.0
-		postura = 0.0
-		te = maxf(te, 1.6)
-	vida -= dano
-	branco = 1.0
-	mundo.hud.chefe(vida / VIDA)
-	if vida <= 0:
-		vida = 0
-		limpa_clones()
-		spr.material.set_shader_parameter("some", 0.0)
-		area.collision_layer = 0
-		muda("purifica")
-		purificado.emit()
-		return crit
-	if fase == 1 and vida <= VIDA * 0.5:
-		fase = 2
-		postura = 0
-		fila.clear()
-		spr.material.set_shader_parameter("some", 0.0)
-		muda("transforma")
-		fase2.emit()
-		return crit
-	if not crit:
-		_postura(post)
-	return crit
-
-func limpa_clones() -> void:
-	for n in get_parent().get_children():
-		if n is Curupira and n.clone:
-			n._some_clone()
+	pisoes = 0
+	spr.material.set_shader_parameter("some", 0.0)
+	fila = ["salto", "cansa_curto"]
+	muda("recua")
+	return true

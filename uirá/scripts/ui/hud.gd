@@ -8,6 +8,7 @@ var tela: Control           # desenho das barras
 var fade: ColorRect
 var _dica := ""
 var _dica_t := 0.0
+var _titulo_t := 0.0      # a dica espera o nome da regiao sair da tela
 var _conv := ""
 var _conv_t := 0.0
 var _msg := ""
@@ -44,6 +45,7 @@ func _ready() -> void:
 func _process(d: float) -> void:
 	_t += d
 	_dica_t -= d
+	_titulo_t -= d
 	_conv_t -= d
 	_msg_t -= d
 	_faixa = move_toward(_faixa, _faixa_alvo, d * 3.0)
@@ -106,14 +108,18 @@ func _desenha() -> void:
 		var cheio: bool = Jogo.dados.frascos > 0
 		tela.draw_texture_rect(fr, Rect2(22, 82, 34, 34), false, Color.WHITE if cheio else Color(0.35, 0.35, 0.35))
 		_txt(Vector2(56, 112), str(Jogo.dados.frascos), 22, Estilo.CLARO if cheio else Estilo.FRACO)
-		if Jogo.tem_poder("passo"):
-			var ok := uira.energia >= 12.0
-			tela.draw_texture_rect(Util.tex("res://assets/ui/poder_passo.png"), Rect2(84, 80, 38, 38), false, Color.WHITE if ok else Color(0.4, 0.4, 0.4))
-			tela.draw_rect(Rect2(84, 80, 38, 38), Color(Estilo.OURO, 0.8), false, 1.0)
-			_txt(Vector2(108, 116), "U", 15, Estilo.CLARO)
-		if Jogo.tem_peca("elmo"):
-			tela.draw_texture_rect(Util.tex("res://assets/ui/elmo.png"), Rect2(128, 80, 38, 38), false)
-			tela.draw_rect(Rect2(128, 80, 38, 38), Color(Estilo.OURO, 0.8), false, 1.0)
+		var x := 84.0
+		for p in [["passo", "U", 12.0], ["furia", "K", 14.0], [Jogo.poder_ativo(), "F", 14.0 if Jogo.poder_ativo() == "chama" else 22.0], ["aguas", "", 0.0]]:
+			if p[0] == "" or not Jogo.tem_poder(p[0]):
+				continue
+			tela.draw_texture_rect(Util.tex("res://assets/ui/poder_%s.png" % p[0]), Rect2(x, 80, 38, 38), false, Color.WHITE if uira.energia >= p[2] else Color(0.4, 0.4, 0.4))
+			tela.draw_rect(Rect2(x, 80, 38, 38), Color(Estilo.OURO, 0.8), false, 1.0)
+			_txt(Vector2(x + 24, 116), p[1], 15, Estilo.CLARO)
+			x += 44.0
+		for p in Jogo.dados.armadura:      # pecas da armadura, menores, embaixo do frasco
+			var i: int = Jogo.dados.armadura.find(p)
+			tela.draw_texture_rect(Util.tex("res://assets/ui/%s.png" % p), Rect2(22 + i * 30, 124, 26, 26), false)
+			tela.draw_rect(Rect2(22 + i * 30, 124, 26, 26), Color(Estilo.OURO, 0.6), false, 1.0)
 		var es := str(int(_ess_vista))
 		tela.draw_circle(Vector2(930, 508), 7 + sin(_t * 3), Color(0.3, 1, 0.6, 0.35))
 		tela.draw_circle(Vector2(930, 508), 4, Color(0.7, 1, 0.8))
@@ -123,8 +129,8 @@ func _desenha() -> void:
 		_barra(Vector2(190, 494), 580, 11, _chefe_v, _chefe_atr, Color(0.72, 0.18, 0.10))
 		tela.draw_rect(Rect2(190 + 289, 492, 2, 15), Estilo.OURO)
 		if mapa.chefe:
-			tela.draw_rect(Rect2(190, 510, 580 * clampf(mapa.chefe.postura / Curupira.POST, 0, 1), 2), Color(0.95, 0.8, 0.4))
-	if _dica_t > 0 and not mapa.ocupado:
+			tela.draw_rect(Rect2(190, 510, 580 * clampf(mapa.chefe.postura / mapa.chefe.post_total, 0, 1), 2), Color(0.95, 0.8, 0.4))
+	if _dica_t > 0 and _titulo_t <= 0 and not mapa.ocupado:
 		_caixa_txt(_dica, 150, 20)
 	if _conv_t > 0 and _conv != "":
 		_caixa_txt("E    " + _conv, 462, 21)
@@ -132,11 +138,11 @@ func _desenha() -> void:
 		_txt(Vector2(0, 196), _msg, 25, Color(Estilo.OURO, clampf(_msg_t, 0, 1)), HORIZONTAL_ALIGNMENT_CENTER, 960)
 
 func _caixa_txt(s: String, y: float, tam: int) -> void:
-	var w := _f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x + 44
-	tela.draw_rect(Rect2(480 - w * 0.5, y - 24, w, 36), Color(0.02, 0.04, 0.04, 0.78))
-	tela.draw_line(Vector2(480 - w * 0.5, y - 24), Vector2(480 + w * 0.5, y - 24), Color(Estilo.OURO, 0.6))
-	tela.draw_line(Vector2(480 - w * 0.5, y + 12), Vector2(480 + w * 0.5, y + 12), Color(Estilo.OURO, 0.6))
-	_txt(Vector2(480 - w * 0.5, y + 1), s, tam, Estilo.CLARO, HORIZONTAL_ALIGNMENT_CENTER, w)
+	var w := ceilf(_f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x) + 48
+	var r := Rect2(roundf(480 - w * 0.5), y - 25, w, 38)
+	tela.draw_rect(r, Color(0.02, 0.04, 0.04, 0.82))
+	tela.draw_rect(r, Color(Estilo.OURO, 0.6), false, 1.0)
+	_txt(Vector2(r.position.x, roundf(r.get_center().y + (_f.get_ascent(tam) - _f.get_descent(tam)) * 0.5)), s, tam, Estilo.CLARO, HORIZONTAL_ALIGNMENT_CENTER, w)
 
 # ---------------------------------------------------------- transicoes
 func escurece(a: float, dur: float) -> void:
@@ -179,6 +185,7 @@ func _grande(a: String, b: String, ca: Color, y: float, fica: float) -> void:
 	t.tween_callback(c.queue_free)
 
 func titulo_regiao(n: String) -> void:
+	_titulo_t = 2.4
 	_grande(n, "Manaus, depois do Eclipse", Estilo.CLARO, 120, 1.3)
 func titulo_chefe(n: String, s: String) -> void:
 	_grande(n, s, Color(0.95, 0.5, 0.25), 330, 0.8)
@@ -203,7 +210,9 @@ func fala(cena: Array, nomes: Dictionary) -> void:
 	c.falas = cena
 	c.nomes = nomes
 	add_child(c)
+	mapa.conversa = true
 	await c.acabou
+	mapa.conversa = false
 	c.queue_free()
 
 func conquista(icone: String, titulo: String, texto: String) -> void:
@@ -226,7 +235,30 @@ func pausa() -> void:
 	p.queue_free()
 	get_tree().paused = false
 	if r == "sair":
+		Jogo.salva()
 		mapa.sair.emit("menu")
+
+## Pergunta simples com sim ou nao.
+func pergunta(texto: String, sim: String) -> bool:
+	var f := Control.new()
+	f.set_anchors_preset(Control.PRESET_FULL_RECT)
+	f.draw.connect(func():
+		f.draw_rect(Rect2(0, 0, 960, 540), Color(0, 0.02, 0.02, 0.5))
+		Estilo.moldura(f, Rect2(230, 170, 500, 200)))
+	add_child(f)
+	var l := Estilo.rotulo(texto, 22, Estilo.CLARO, true)
+	l.position = Vector2(250, 186)
+	l.size = Vector2(460, 70)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	f.add_child(l)
+	var li := Lista.new()
+	li.largura = 420
+	li.itens = [["sim", sim], ["voltar", "Agora não"]]
+	li.position = Vector2(480, 272)
+	f.add_child(li)
+	var r: String = await li.escolheu
+	f.queue_free()
+	return r == "sim"
 
 func menu_santuario(todos: Array, atual: String) -> String:
 	var p := Painel.new()

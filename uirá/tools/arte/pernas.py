@@ -4,9 +4,10 @@ from math import cos, sin, pi, hypot
 from pixel import *
 from corrida import pega, gira, sobre, A
 from manequim import ik
+import pes_tras
 FOLGA = 140      # margem para a perna e a arma nao baterem na borda
 RIG = dict(
- curupira=dict(pose='corre1', quadril=(425, 497), joelho=(578, 592), torn=(448, 632), pe0=-102, sola=40, chao=750, pele=(150, 98, 56), raio=(40, 15),
+ curupira=dict(pose='corre1', quadril=(425, 497), joelho=(578, 592), torn=(448, 632), pe0=0, sola=64, giro=.75, chao=750, pele=(150, 98, 56), raio=(40, 15),
   coxa=[(440, 505), (480, 498), (512, 503), (530, 500), (562, 530), (600, 582), (600, 600), (560, 612), (540, 602), (505, 582), (440, 556)],
   canela=[(600, 584), (592, 614), (556, 628), (520, 641), (470, 655), (452, 658), (445, 618), (478, 600), (490, 580), (508, 577), (535, 600), (560, 578)],
   pe=[(410, 598), (440, 598), (464, 610), (467, 655), (440, 667), (416, 710), (396, 707), (403, 680), (413, 640)],
@@ -44,6 +45,8 @@ def ciclo(nome):
     tras = np.zeros_like(im)
     if 'remendo' in r: (x0, y0, x1, y1), (x, y) = r['remendo']; tras[y:y + y1 - y0, x:x + x1 - x0] = im[y0:y1, x0:x1]
     pad = lambda a: np.pad(a, ((FOLGA, FOLGA), (FOLGA, FOLGA), (0, 0))); corpo, tras = pad(corpo), pad(tras); pc = [pad(pega(im, r[k])) for k in ('coxa', 'canela', 'pe')]
+    if nome == 'curupira':      # pes para tras
+        x, y = r['torn']; pc[2] = pes_tras.poe(pc[0].shape, x + FOLGA, y + FOLGA, 0, 1.2, 1.); a = np.maximum(pc[2][..., 3:], 1) / 255; pc[2][..., :3] = np.clip(pc[2][..., :3] / a, 0, 255); r['pe'] = [(x + 40, y + 60), (x - 105, y + 64), (x - 105, y + 40)]
     r['Q'], r['J'], r['T'] = [(r[k][0] + FOLGA, r[k][1] + FOLGA) for k in ('quadril', 'joelho', 'torn')]
     c = r['ciclo']; n, ap, chao = c['n'], c['apoio'], r['chao'] + FOLGA - r['sola']; out = []
     pre = lambda a: np.concatenate([a[..., :3] * a[..., 3:] / 255, a[..., 3:]], -1)
@@ -54,6 +57,7 @@ def ciclo(nome):
             v = (u + k) % 1
             if v < ap: w = v / ap; x = c['passo'] * (1 - 2 * w); y = chao - 18 * max(0, w - .7) / .3; giro = -16 * max(0, 1 - w * 4) + 30 * max(0, w - .6) / .4
             else: w = (v - ap) / (1 - ap); x = -c['passo'] * cos(pi * w); y = chao - 18 * (1 - w) ** 3 - c['sobe'] * sin(pi * w ** .75); giro = 30 + 22 * sin(pi * min(1, w / .45) / 2) if w < .45 else 52 - 68 * (w - .45) / .55
+            giro *= r.get('giro', 1)
             t = _perna(t, r, pc, (q[0] + (8 if k else -6), q[1]), (q[0] + x, y), giro, tom)
         t = sobre(t, mexe(corpo)); a = np.maximum(t[..., 3:], 1) / 255; t[..., :3] = np.clip(t[..., :3] / a, 0, 255); out.append(t.astype(np.float32))
     return out, (r['Q'][0], r['chao'] + FOLGA)

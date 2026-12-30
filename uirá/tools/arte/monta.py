@@ -3,14 +3,17 @@ Cada quadro: (pose, duracao em 1/60 s, deformacoes). A deformacao da antecipacao
 import sys
 from math import sin, cos, pi
 from pixel import *
-import corrida, pernas, rolamento
+import boneco, pernas, pes_tras, rolamento
 def Q(p, d, **k): return (p, d, k)
 def respira(p, n=8, d=7, a=9, **k): return [Q(p, d, resp=a * (.5 - .5 * cos(2 * pi * i / n)), **k) for i in range(n)]
 L = True; F = False
 P = dict(
  uira=dict(esc=.19, cel=(290, 210), piv=(135, 188), fundo='magenta', ajuste={'var0b': 1.2, 'rola0': 1., 'morto': 1.}, anims=dict(
   parado=(L, respira('guarda')), cansado=(L, respira('guarda', 8, 5, 17, shear=26, sy=.96)),
-  corre=(L, [('#c%d' % i, 2.6, {}) for i in range(10)]), anda=(L, [('#w%d' % i, 5, {}) for i in range(8)]),
+  corre=(L, [('#c%d' % i, 2.3, {}) for i in range(12)]), anda=(L, [('#w%d' % i, 2.35, {}) for i in range(12)]),
+  beira=(L, respira('calmo', 8, 7, 9)),      # em ponta de laje ou tabua: pes juntos, para nao pisar no vazio
+  arranca=(F, [Q('guarda', 2, shear=22, sy=.97), Q('corre', 3, shear=16)]), freia=(F, [Q('w1', 4, shear=-26, sy=.97), Q('w1', 4, shear=-12), Q('guarda', 4, sy=.97)]),
+  vira=(F, [Q('car0', 3, shear=-18, sy=.97), Q('car0', 3, shear=16)]), pousa=(F, [Q('aterra', 3, sy=.97), Q('car0', 3, sy=.97), Q('guarda', 4, sy=.97)]),
   leve1=(F, [Q('car0', 3, shear=-10), Q('est0b', 3, shear=-22, sx=.97), Q('est1b', 2, shear=22, sx=1.06), Q('est1b', 5, shear=8), Q('est1b', 4), Q('est0b', 4), Q('guarda', 9)]),
   leve2=(F, [Q('car0', 2, shear=-20), Q('var0b', 5), Q('est0b', 1, shear=20), Q('var1b', 2, shear=26, sx=1.04), Q('var1b', 6, shear=8), Q('var1', 6), Q('guarda', 9)]),
   leve3=(F, [Q('esm0', 5, sy=.96), Q('esm0', 6, shear=-26, sy=1.03), Q('esm1b', 2, sy=1.05, shear=16), Q('esm1b', 7, sy=.97), Q('esm1b', 8), Q('guarda', 12)]),
@@ -19,13 +22,15 @@ P = dict(
   carrega=(L, [Q('car0', 4, sy=.96, shear=-14), Q('car0', 4, sy=.945, shear=-18), Q('car0', 4, sy=.955, shear=-12)]),
   ar=(F, [Q('var0b', 5), Q('ar1', 3, shear=22, sx=1.05), Q('ar1', 6, shear=8), Q('ar1', 9)]),
   desce=(L, [Q('desce2', 6, rot=-30, sobe=70), Q('desce2', 3, rot=-37, sobe=78), Q('desce2', 3, rot=-37, sy=1.03, sobe=78)]),
-  sobe=(L, [Q('sobe', 5), Q('sobe', 5, resp=8)]), apice=(L, [Q('cai', 6, sy=.97), Q('cai', 6, sy=.99)]), cai=(L, [Q('cai', 5), Q('cai', 5, sy=1.03)]),
+  sobe=(L, [Q('sobe', 5), Q('sobe', 5, resp=8)]), apice=(F, [Q('sobe', 3, rot=8, sy=.97), Q('cai', 4, rot=-6, sy=.95, sobe=16), Q('cai', 8, sy=.98)]), cai=(L, [Q('cai', 5), Q('cai', 5, sy=1.03)]),
   aterra=(F, [Q('aterra', 4, sy=.9, sx=1.05), Q('aterra', 8)]),
   esquiva=(F, [Q('rola0', 4), *[('#r%d' % i, 3, {}) for i in range(6)], Q('aterra', 6)]),
+  esquiva_ar=(L, [Q('passob', 4, shear=10), Q('passob', 4, shear=16, sx=1.04)]), recuo=(F, [Q('car0', 3, shear=-14, sy=.95), Q('dor', 4, shear=-14, sobe=22), Q('cai', 5, shear=-24, sobe=30), Q('cai', 4, shear=-12, sobe=8), Q('aterra', 5, sy=.98), Q('car0', 6)]),
   passo=(L, [Q('passob', 3, shear=16, sx=1.08), Q('passob', 3, shear=24, sx=1.12)]),
   defende=(L, respira('defende', 6, 7, 5, sy=.985)), apara=(F, [Q('apara', 3, shear=22, sx=1.04), Q('apara', 5, shear=8), Q('apara', 14)]),
   dor=(F, [Q('dor', 4, shear=-26), Q('dor', 14)]), cura=(F, [Q('calmo2', 8), *respira('cura', 6, 7, 6), Q('guarda', 10)]),
   ajoelha=(L, respira('ajoelha', 8, 6, 10)), descansa=(L, respira('descansa', 10, 8, 7)), absorve=(L, respira('absorve', 8, 6, 12)),
+  nado=(L, [Q('nado1', 8, sobe=20), Q('nado1', 6, sobe=26, rot=-3), Q('nado2', 8, sobe=20, rot=3), Q('nado2', 6, sobe=14)]), conjura=(F, [Q('conjura0', 5), Q('conjura0', 5, shear=-18), Q('conjura1', 3, shear=22, sx=1.03), Q('conjura1', 14, shear=5), Q('guarda', 8)]),
   morre=(F, [Q('dor', 8, shear=-20), Q('ajoelha', 12, sy=1.03), Q('ajoelha', 22), Q('ajoelha', 8, sy=.93), Q('morto', 30)]))),
  rastejante=dict(esc=.118, cel=(130, 100), piv=(65, 88), alt=430., anims=dict(parado=(L, respira('anda1', 8, 6, 16)), anda=(L, [Q(('anda1', 'anda1', 'anda2', 'anda2')[i // 2], 4, shear=34 * sin(2 * pi * i / 8), sy=1 + .06 * cos(4 * pi * i / 8), pernas=1 - .22 * abs(sin(2 * pi * i / 8))) for i in range(8)]),
   ataca_prep=(F, [Q('prepara', 8, sy=.93, shear=-20), Q('prepara', 10, sy=.86, shear=-44), Q('prepara', 30, sy=.82, shear=-52)]), ataca=(F, [Q('ataca', 5, shear=30, sx=1.07), Q('ataca', 30)]), dor=(F, [Q('dor', 5, shear=-40), Q('dor', 14)]), morre=(F, [Q('dor', 6, shear=-30), Q('morto', 6, sy=.85), Q('morto', 40, sy=.62)]))),
@@ -41,11 +46,12 @@ P = dict(
   corte_prep=(F, [Q('corte0', 6), Q('corte0', 40, shear=-26)]), corte1=(F, [Q('corte1', 3, shear=30, sx=1.05), Q('corte1', 40, shear=6)]), corte2=(F, [Q('corte2', 3, shear=30, sx=1.05), Q('corte2', 40, shear=6)]),
   pula=(L, [Q('pula', 5), Q('pula', 5, sy=1.03)]), cai=(L, [Q('cai', 4), Q('cai', 4, sy=1.04)]), raiz=(L, [Q('raiz', 4), Q('raiz', 4, resp=14), Q('raiz', 4, resp=6)]), clone=(L, respira('clone', 6, 4, 14)), ri=(L, respira('clone', 6, 4, 18)),
   dor=(F, [Q('guarda', 5, shear=-90), Q('tonto', 40)]), cansado=(L, respira('tonto', 8, 5, 24)), purifica=(L, respira('purifica', 10, 9, 8)), livre=(L, respira('livre', 10, 9, 8)))),
+ caititu=dict(esc=.105, cel=(120, 90), piv=(60, 80), alt=600., anims=dict(corre=(L, [Q('corre1', 3, rot=5), Q('corre1', 3, rot=-3, sobe=22), Q('corre2', 3, rot=-6, sobe=40), Q('corre2', 3, rot=3, sobe=12)]))),
  araci=dict(esc=.145, cel=(130, 140), piv=(65, 130), alt=700., anims=dict(parado=(L, respira('parada', 10, 9, 10)), fala=(L, respira('fala', 8, 7, 14)))),
  taina=dict(esc=.085, cel=(100, 90), piv=(50, 45), alt=700., fundo='preto', anims=dict(voa=(L, [Q('voa1', 4), Q('voa1', 3, sy=.93), Q('voa2', 4), Q('voa2', 3, sy=1.05)]))))
 TROCA = {('uira', 'calmo2'): 'guarda'}
 SO_MAIOR = {('curupira', 'cai'), ('uira', 'esm1b'), ('vespa', 'dor'), ('vespa', 'prepara')}
-SEM = {('curupira', 'clone'): 2, ('sentinela', 'varre2'): 2, ('sentinela', 'prepara2'): 3, ('sentinela', 'morto2'): 3}       # semente escolhida por pose, quando nao for a 1
+SEM = {('curupira', 'clone'): 2, ('sentinela', 'varre2'): 2, ('sentinela', 'prepara2'): 3, ('sentinela', 'morto2'): 3, ('uira', 'nado1'): 2, ('uira', 'nado2'): 2, ('uira', 'conjura0'): 2, ('uira', 'conjura1'): 2}       # semente escolhida por pose, quando nao for a 1
 MARGEM = 170      # a deformacao empurra pontas de arma para fora do desenho: sem margem elas saem cortadas
 SOLTO = 24        # ilhas menores que isto (px finais) sao sobra de recorte
 def limpa(q):
@@ -53,14 +59,21 @@ def limpa(q):
     for i in range(1, n):
         if st[i, 4] < SOLTO: q[..., 3][l == i] = 0
     return q
-APARA = {('uira', 'desce2'): ((735, 128), (.76, -.65)), ('cacador', 'dor2'): ((128, 192), (-.72, -.69))}     # o cabo veio com cara de segunda lamina
+# pe que o desenho deixou mais alto que o outro: (x0, x1, vao em px do original). Sem isto o personagem parece flutuar.
+PES = {('uira', 'guarda'): (433, 529, 24), ('uira', 'car0'): (423, 528, 33), ('uira', 'est0b'): (384, 484, 9), ('uira', 'est1b'): (335, 441, 10), ('uira', 'var1b'): (340, 443, 14), ('uira', 'var1'): (436, 541, 27),
+ ('uira', 'esm0'): (471, 579, 27), ('uira', 'esm1b'): (338, 444, 10), ('uira', 'apara'): (413, 524, 49), ('uira', 'defende'): (431, 529, 39), ('uira', 'dor'): (431, 530, 24), ('uira', 'cura'): (400, 509, 30, 230, 10), ('uira', 'corre'): (430, 544, 8),
+ ('uira', 'w1'): (424, 531, 9), ('uira', 'aterra'): (334, 477, 18), ('curupira', 'clone'): (445, 568, 18), ('curupira', 'corte0'): (505, 625, 43), ('curupira', 'corte1'): (437, 555, 63), ('curupira', 'guarda'): (441, 581, 52),
+ ('curupira', 'livre'): (407, 523, 48, 230, 8), ('curupira', 'prepara'): (76, 219, -70), ('cacador', 'anda1'): (411, 544, 14), ('cacador', 'ataca'): (425, 550, 28), ('cacador', 'dor2'): (426, 539, 33), ('cacador', 'guarda'): (383, 506, 29),
+ ('sentinela', 'ataca'): (319, 480, 58), ('sentinela', 'guarda'): (443, 598, 28), ('sentinela', 'prepara2'): (456, 609, 28), ('sentinela', 'varre0'): (456, 614, 26), ('sentinela', 'varre2'): (372, 522, 37),
+ ('rastejante', 'ataca'): (287, 432, 57), ('rastejante', 'anda1'): (119, 303, 42), ('rastejante', 'anda2'): (128, 304, 43), ('rastejante', 'prepara'): (153, 311, 36)}
+APARA = {('uira', 'calmo'): ((132, 592), (-.76, .65)), ('uira', 'desce2'): ((735, 128), (.76, -.65)), ('cacador', 'dor2'): ((128, 192), (-.72, -.69))}     # o cabo veio com cara de segunda lamina
 def apara(im, p, d):
     H, W = im.shape[:2]; yy, xx = np.mgrid[0:H, 0:W]; im = im.copy(); im[..., 3][((xx - p[0]) * d[0] + (yy - p[1]) * d[1] > 0) & (np.hypot(xx - p[0], yy - p[1]) < 260)] = 0; return im
 def monta(n):
     c = P[n]; esc, cel, pcel, fu = c['esc'], c['cel'], c['piv'], c.get('fundo', 'magenta'); base = {}
     if n == 'uira':
-        for t, a in (('#c', (10, 100, .40, 118, 9, 0, 6)), ('#w', (8, 60, .58, 36, 5, 9, 6))):
-            qs, pv = corrida.ciclo(*a)
+        for t, a in (('#c', 'corre'), ('#w', 'anda')):
+            qs, pv = boneco.ciclo(a)
             for i, q in enumerate(qs): base[t + str(i)] = (q, pv)
         qs, pv = rolamento.quadros()
         for i, q in enumerate(qs): base['#r%d' % i] = (q, pv)
@@ -74,7 +87,7 @@ def monta(n):
             r = TROCA.get((n, pose), pose); id_ = (r, tuple(sorted((x, round(y, 3)) for x, y in k.items())))
             if id_ not in chave:
                 if r not in base:
-                    im = recorta(SAI / f'{n}/{r}_s{SEM.get((n, r), 1)}.png', fu); im = apara(im, *APARA[n, r]) if (n, r) in APARA else im; im = maior(im) if (n, r) in SO_MAIOR else im; base[r] = (im, centro_corpo(im) if fu != 'preto' else (416., 416.))
+                    im = recorta(SAI / f'{n}/{r}_s{SEM.get((n, r), 1)}.png', fu); im = apara(im, *APARA[n, r]) if (n, r) in APARA else im; im = maior(im) if (n, r) in SO_MAIOR else im; im = assenta(im, *PES[n, r]) if (n, r) in PES else im; im = pes_tras.vira(r, im) if n == 'curupira' else im; base[r] = (im, centro_corpo(im) if fu != 'preto' else (416., 416.))
                     if n == 'vespa' and r != 'morto': base[r] = (im, (base[r][1][0], 560.))
                     im, (px, py) = base[r]; base[r] = (np.pad(im, ((MARGEM, MARGEM), (MARGEM, MARGEM), (0, 0))), (px + MARGEM, py + MARGEM))
                 im, pv = base[r]; e = esc * c.get('ajuste', {}).get(r, rolamento.ESCALA if r.startswith('#r') else 1)
@@ -90,4 +103,6 @@ def monta(n):
             q = Image.fromarray(aplica(feitos[i], pal, True)); b = Image.new('RGB', cel, (58, 72, 70)); b.paste(q, (0, 0), q); fr.append((b.resize((cel[0] * 2, cel[1] * 2), 0), max(20, int(t * 1000 / 60))))
     fr[0][0].save(d / f'{n}.gif', save_all=True, append_images=[f for f, _ in fr[1:]], duration=[t for _, t in fr], loop=0)
 if __name__ == '__main__':
-    for n in sys.argv[1:] or P: monta(n)
+    from multiprocessing import Pool
+    ns = sys.argv[1:] or list(P); ns.sort(key=lambda n: n != 'uira')
+    with Pool(min(6, len(ns))) as p: p.map(monta, ns, 1)

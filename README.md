@@ -5,7 +5,7 @@ Jogos do Pedro Henrique (PH). Cada pasta é um jogo completo, com o seu próprio
 | Jogo | Descrição |
 | --- | --- |
 | [CODE.EXE - Os Quebradores de Códigos](code.exe) | Beat 'em up em pixel art que se passa em Manaus, em 2064. Dez heróis, seis fases e seis chefões, sozinho ou em grupo de até quatro jogadores, direto no navegador. |
-| [UIRÁ - O Último Guardião](uirá) | Soulslike / Metroidvania 2D em pixel art numa Manaus tomada pela floresta. Fase 1: Parque do Mindu e o Curupira. Feito em Godot 4.8. |
+| [UIRÁ - O Último Guardião](uirá) | Soulslike / Metroidvania 2D em pixel art numa Manaus tomada pela floresta. Cinco fases, cada uma com seus monstros e um guardião das lendas amazônicas. Feito em Godot 4.8, direto no navegador. |
 
 ![CODE.EXE](code.exe/docs/prints/menu.png)
 
@@ -13,4 +13,4 @@ Jogos do Pedro Henrique (PH). Cada pasta é um jogo completo, com o seu próprio
 
 ![UIRÁ](uirá/docs/prints/menu.png)
 
-Para jogar o UIRÁ, siga o passo a passo do [README dele](uirá/README.md).
+**[Jogar o UIRÁ agora](https://abreuph.github.io/jogos/uir%C3%A1/web/)**, no navegador do computador, com teclado. A primeira abertura baixa cerca de 140 MB. Para jogar sem internet, siga o [README dele](uirá/README.md).

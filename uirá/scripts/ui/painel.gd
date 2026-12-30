@@ -7,6 +7,7 @@ var modo := "pausa"
 var santuarios: Array = []
 var atual := ""
 var pagina := ""
+var folha: String = Jogo.dados.mapa      # regiao mostrada no bestiario e nas memorias
 var lista: Lista
 var extra: Control
 var titulo: Label
@@ -47,14 +48,15 @@ func _vai(p: String) -> void:
 				it = [["voltar", "Continuar"], ["controles", "Controles"], ["bestiario", "Bestiário"], ["memorias", "Memórias"], ["opcoes", "Opções"], ["sair", "Voltar ao menu"]]
 			"controles":
 				titulo.text = "Controles"
-				texto.text = "Mover   A D  ou  setas\nPular   ESPAÇO          Descer da tábua   BAIXO + ESPAÇO\nAtaque leve   J  ou  mouse esquerdo\nAtaque pesado   K  ou  mouse direito  (segure para carregar)\nGolpe descendente   BAIXO + J  no ar\nDefender e aparar   L\nEsquivar   SHIFT          Curar   Q\nPasso Fantasma   U          Interagir   E\n\nControle de videogame também funciona."
+				texto.text = "Mover   A D  ou  setas          Correr   dois toques\nPular   ESPAÇO          Descer da tábua   BAIXO + ESPAÇO\nAtaque leve   J  ou  mouse esquerdo\nAtaque pesado   K  ou  mouse direito  (segure para carregar)\nGolpe descendente   BAIXO + J  no ar\nDefender e aparar   L\nEsquivar   SHIFT          Curar   Q\nPasso Fantasma   U          Interagir   E\nPoder   F          Trocar poder   TAB\nControle de videogame também funciona."
 				y = 420
 				it = [["", "Voltar"]]
 			"bestiario", "memorias":
-				var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://resources/dialogos/mindu.json"))
+				var d := {"bestiario": Jogo.textos("bestiario"), "memorias": Jogo.textos("memorias")}
 				var linhas := []
 				if p == "bestiario":
-					titulo.text = "Bestiário"
+					titulo.text = "Bestiário   " + Jogo.regioes()[folha].curto
+					d.bestiario = JSON.parse_string(FileAccess.get_file_as_string("res://resources/dialogos/%s.json" % folha)).bestiario
 					for k in d.bestiario:
 						if Jogo.dados.bestiario.has(k):
 							linhas.append("%s  (%d)\n   %s" % [d.bestiario[k][0], int(Jogo.dados.bestiario[k]), d.bestiario[k][1]])
@@ -62,14 +64,15 @@ func _vai(p: String) -> void:
 							linhas.append("???")
 					texto.add_theme_font_size_override("font_size", 17)
 				else:
-					titulo.text = "Memórias  %d / 3" % Jogo.dados.memorias.size()
-					for k in Jogo.dados.memorias:
+					titulo.text = "Memórias   %s   (%d)" % [Jogo.regioes()[folha].curto, Jogo.dados.memorias.size()]
+					var daqui: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://resources/dialogos/%s.json" % folha)).memorias
+					for k in Jogo.dados.memorias.filter(func(x): return daqui.has(x)):
 						linhas.append("%s\n   %s" % d.memorias[k])
 					if linhas.is_empty():
 						linhas = ["Nenhuma memória encontrada ainda."]
 				texto.text = "\n".join(linhas)
-				y = 438
-				it = [["", "Voltar"]]
+				y = 420
+				it = [["outra", "Outra região", _conhecidas().size() > 1], ["", "Voltar"]]
 			"opcoes":
 				titulo.text = "Opções"
 				var o := Opcoes.new()
@@ -98,7 +101,20 @@ func _vai(p: String) -> void:
 				for s in santuarios:
 					if s[0] in Jogo.dados.santuarios:
 						it.append(["ir_" + s[0], s[3], s[0] != atual])
+				if _conhecidas().size() > 1:
+					it.append(["regioes", "Outra região"])
 				it.append(["", "Voltar"])
+			"regioes":
+				titulo.text = "Outra região"
+				for r in _conhecidas():      # primeiro a regiao, depois o santuario: cabe na tela por mais que o mundo cresca
+					if r != Jogo.dados.mapa and not _ativos(r).is_empty():
+						it.append(["reg_" + r, Jogo.regioes()[r].nome])
+				it.append(["viajar", "Voltar"])
+			_ when p.begins_with("reg_"):
+				titulo.text = Jogo.regioes()[p.substr(4)].nome
+				for s in _ativos(p.substr(4)):
+					it.append(["ir_%s:%s" % [p.substr(4), s[0]], s[3]])
+				it.append(["regioes", "Voltar"])
 	if p != "bestiario":
 		texto.add_theme_font_size_override("font_size", 19)
 	var guarda := lista.i if lista and p == "evoluir" else 0
@@ -110,7 +126,18 @@ func _vai(p: String) -> void:
 	lista.escolheu.connect(_escolheu)
 	add_child(lista)
 
+func _ativos(r: String) -> Array:
+	return Jogo.mapa_de(r).santuarios.filter(func(s): return s[0] in Jogo.dados.santuarios)
+
+func _conhecidas() -> Array:
+	return Jogo.regioes().ordem.filter(func(r): return r == "mindu" or Jogo.feito("entrou_" + r))
+
 func _escolheu(id: String) -> void:
+	if id == "outra":
+		var c := _conhecidas()
+		folha = c[(c.find(folha) + 1) % c.size()]
+		_vai(pagina)
+		return
 	if id == "voltar" and pagina != "":
 		_vai("")
 	elif id == "voltar":

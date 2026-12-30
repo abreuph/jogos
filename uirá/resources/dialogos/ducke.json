@@ -1,0 +1,183 @@
+{
+ "cenas": {
+  "taina_inicio": [
+   [
+    "taina",
+    "Reserva Ducke. Aqui as árvores já eram velhas quando a cidade ainda era só um porto."
+   ],
+   [
+    "uira",
+    "Está quieto demais."
+   ],
+   [
+    "taina",
+    "Não está quieto. Está prendendo a respiração. Veja as marcas nos troncos... nenhuma onça tem mão desse tamanho."
+   ]
+  ],
+  "yarai": [
+   [
+    "yarai",
+    "Nem mais um passo. Eu já marquei esta trilha no mapa como minha."
+   ],
+   [
+    "uira",
+    "Não vim disputar trilha."
+   ],
+   [
+    "yarai",
+    "Que pena. Eu ia ganhar. Sou Yaraí. Desenho o que ainda existe, antes que alguém esqueça."
+   ],
+   [
+    "yarai",
+    "Três avisos de graça: há sombra que tem dentes, há parede rachada que cai com um golpe pesado, e quem sobe nos cipós vê o que quem anda no chão não vê."
+   ],
+   [
+    "uira",
+    "E a coisa que respira lá no fundo?"
+   ],
+   [
+    "yarai",
+    "O Mapinguari. Quando ele crava as garras no chão, demora para soltar. Foi assim que eu fugi. Duas vezes."
+   ]
+  ],
+  "yarai2": [
+   [
+    "yarai",
+    "Já achou a copa da grande árvore? Não? Eu já. Só estou comentando."
+   ]
+  ],
+  "yarai3": [
+   [
+    "yarai",
+    "Os macacos voltaram a roubar minha comida. Nunca fiquei tão feliz com um roubo."
+   ],
+   [
+    "yarai",
+    "No mapa, onde estava escrito \"não entre\", eu risquei. Escrevi \"casa\"."
+   ]
+  ],
+  "mapinguari_antes": [
+   [
+    "mapinguari",
+    "FOME."
+   ],
+   [
+    "uira",
+    "Mapinguari! A mata inteira é sua. Quem tirou a sua comida?"
+   ],
+   [
+    "mapinguari",
+    "Comi a noite. Comi o rastro. Comi o nome de quem eu guardava. E ainda... FOME!"
+   ],
+   [
+    "taina",
+    "Isso não é fome de bicho, Uirá. É um buraco. Alguém abriu um buraco nele."
+   ],
+   [
+    "mapinguari",
+    "Você tem cheiro de floresta viva. DÊ PARA MIM!"
+   ]
+  ],
+  "mapinguari_volta": [
+   [
+    "mapinguari",
+    "Voltou. A comida... voltou."
+   ]
+  ],
+  "mapinguari_fase2": [
+   [
+    "mapinguari",
+    "Não enche. NADA ENCHE!"
+   ]
+  ],
+  "mapinguari_depois": [
+   [
+    "mapinguari",
+    "Parou. A boca de dentro... parou."
+   ],
+   [
+    "mapinguari",
+    "Eu era o medo que protegia. Quem vinha matar mais do que precisava me encontrava, e ia embora."
+   ],
+   [
+    "uira",
+    "O medo ainda pode proteger."
+   ],
+   [
+    "mapinguari",
+    "Depois o Eclipse me ensinou a não parar de comer. E eu comi a minha própria mata."
+   ],
+   [
+    "mapinguari",
+    "Leve a minha força. Ela quebra o que endureceu demais. Use pouco. Força também dá fome."
+   ],
+   [
+    "mapinguari",
+    "Siga a fumaça. A serpente que espantava incêndios agora mora dentro de um."
+   ]
+  ],
+  "fim": [
+   [
+    "taina",
+    "Sente o cheiro? Ferro quente. Daqui para frente a mata é de chaminés."
+   ],
+   [
+    "uira",
+    "O Distrito Industrial."
+   ],
+   [
+    "taina",
+    "As máquinas pararam há muito tempo. Então... quem é que está ligando elas?"
+   ]
+  ]
+ },
+ "nomes": {
+  "yarai": "Yaraí",
+  "mapinguari": "Mapinguari"
+ },
+ "dicas": {
+  "camuflado": "Repare nas sombras: olhos parados demais podem ser um bote. Bater primeiro também vale",
+  "rachada": "Parede rachada: dois golpes pesados (K) derrubam",
+  "furia": "Segure K até a lança brilhar e solte: a FÚRIA ANCESTRAL quebra a muralha"
+ },
+ "memorias": {
+  "mem_floresta": [
+   "A Primeira Trilha",
+   "Quem abriu esta trilha não cortou nenhuma árvore. Pediu licença a cada uma. Levou anos. A trilha ainda está aqui."
+  ],
+  "mem_pegada": [
+   "O Passo Pesado",
+   "O caçador ganancioso ouviu um passo atrás de si. Parou. O passo parou. Devolveu o que tinha tirado a mais. O passo foi embora."
+  ],
+  "mem_fome": [
+   "Um Prato a Mais",
+   "Na mesa dos guardiões havia sempre comida para um a mais do que os que chegavam. Ninguém dizia para quem era. Todos sabiam."
+  ]
+ },
+ "bestiario": {
+  "jaguar": [
+   "Jaguar das Sombras",
+   "Espreita imóvel e salta quando você chega perto. O salto pode ser aparado; depois dele, fica de lado para você."
+  ],
+  "aranha": [
+   "Aranha Gigante",
+   "Desce pelo fio, cospe teia que deixa os pés lentos. Chegue perto: ela prefere longe."
+  ],
+  "macaco": [
+   "Macaco Espectral",
+   "Foge, sobe e atira pedras de luz. Pedra aparada volta para o dono."
+  ],
+  "besouro": [
+   "Besouro de Casco Negro",
+   "O casco aguenta quase tudo. Espere a investida terminar ou use golpes pesados."
+  ],
+  "gigante": [
+   "Raiz Gigante",
+   "Uma árvore que aprendeu a andar com raiva. Lenta: ande para trás dela."
+  ],
+  "mapinguari": [
+   "Mapinguari, o Devorador",
+   "Protetor feroz tomado por uma fome que não é dele. Fica preso ao chão depois de esmagar. O agarrão vermelho não se defende: esquive."
+  ]
+ }
+}

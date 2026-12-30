@@ -78,6 +78,10 @@ func _draw() -> void:
 		"feixe":
 			_risco(Vector2(0, -tam), Vector2(0, 0), 16 * f + 1, cor)
 			_risco(Vector2(0, -tam), Vector2(0, 0), 5 * f + 1, Color.WHITE)
+		"guarda":
+			var a := sin(minf(k * 3.0, 1.0) * PI * 0.5) * (1.0 - k * 0.6)
+			draw_arc(Vector2.ZERO, tam, -1.15 if lado > 0 else PI - 1.15, 1.15 if lado > 0 else PI + 1.15, 18, Color(cor, a), 3.0)
+			draw_arc(Vector2.ZERO, tam * 0.86, -0.8 if lado > 0 else PI - 0.8, 0.8 if lado > 0 else PI + 0.8, 14, Color(cor, a * 0.4), 2.0)
 		"alerta":
 			var s := tam * (1.3 - 0.5 * minf(k * 4.0, 1.0)); var a := sin(k * PI)
 			_risco(Vector2(-s, 0), Vector2(s, 0), 3, Color(cor, a)); _risco(Vector2(0, -s), Vector2(0, s), 3, Color(cor, a))

@@ -1,7 +1,7 @@
 extends Node
 ## Estado global: progresso, salvamento seguro, configuracoes e entradas.
 
-const VERSAO := 1
+const VERSAO := 3
 const ARQ := "user://uira_%d.save"
 const CFG := "user://config.cfg"
 
@@ -23,7 +23,29 @@ func novo() -> void:
 	dados = {"versao": VERSAO, "tempo": 0.0, "mortes": 0, "essencia": 0, "nivel": 1,
 		"atributos": {"vitalidade": 0, "forca": 0, "resistencia": 0, "espirito": 0},
 		"frascos": 3, "santuario": "", "santuarios": [], "poderes": [], "armadura": [],
-		"feitos": {}, "memorias": [], "bestiario": {}, "perdida": {}}
+		"feitos": {}, "memorias": [], "bestiario": {}, "perdida": {}, "mapa": "mindu", "chegou_por": "", "ativo": ""}
+
+var _reg := {}
+func regioes() -> Dictionary:
+	if _reg.is_empty():
+		_reg = JSON.parse_string(FileAccess.get_file_as_string("res://resources/regioes.json"))
+	return _reg
+
+## Textos (nomes, bestiario, memorias, dicas) de todas as regioes juntos.
+var _txt := {}
+func textos(qual: String) -> Dictionary:
+	if _txt.is_empty():
+		for r in regioes().ordem:
+			var c := "res://resources/dialogos/%s.json" % r
+			if not FileAccess.file_exists(c):
+				continue
+			var d: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(c))
+			for k in ["nomes", "bestiario", "memorias", "dicas"]:
+				_txt[k] = _txt.get(k, {}).merged(d.get(k, {}))
+	return _txt[qual]
+
+func mapa_de(r: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string("res://resources/mapas/%s.json" % r))
 
 # --- progresso ---
 func feito(id: String) -> bool:
@@ -38,6 +60,13 @@ func tem_poder(p: String) -> bool:
 
 func tem_peca(p: String) -> bool:
 	return p in dados.armadura
+
+func frascos_max() -> int:
+	var n := 3
+	for k in dados.feitos:
+		if k.begins_with("frasco_"):
+			n += 1
+	return n
 
 func ganha_essencia(n: int) -> void:
 	dados.essencia += n
@@ -63,7 +92,22 @@ func folego_max() -> float:
 func energia_max() -> float:
 	return 60.0 + 10.0 * dados.atributos.espirito
 func dano_mult() -> float:
-	return 1.0 + 0.11 * dados.atributos.forca
+	return (1.0 + 0.11 * dados.atributos.forca) * (1.12 if feito("lanca_forjada") else 1.0)
+func crit_mult() -> float:
+	return 1.2 if tem_peca("ombreiras") else 1.0
+func poder_mult() -> float:
+	return 1.25 if tem_peca("bracadeiras") else 1.0
+## Duas pecas da armadura reduzem o dano; quatro fazem o folego voltar mais depressa.
+func defesa_mult() -> float:
+	return (0.95 if tem_peca("elmo") else 1.0) * (0.95 if dados.armadura.size() >= 2 else 1.0)
+func folego_mult() -> float:
+	return 1.2 if dados.armadura.size() >= 4 else 1.0
+## Poderes que se usam com a mesma tecla.
+func ativos() -> Array:
+	return dados.poderes.filter(func(p): return p in ["chama", "reflexo"])
+func poder_ativo() -> String:
+	var a := ativos()
+	return "" if a.is_empty() else (dados.ativo if dados.ativo in a else a[0])
 
 # --- salvamento: grava num temporario, confere, guarda o anterior como .bak ---
 func salva() -> bool:
@@ -81,7 +125,7 @@ func salva() -> bool:
 	if _le(tmp).is_empty():
 		aviso.emit("Não consegui salvar o jogo!")
 		return false
-	if FileAccess.file_exists(alvo):
+	if not _le(alvo).is_empty():      # um arquivo estragado nunca substitui a copia boa
 		DirAccess.copy_absolute(alvo, alvo + ".bak")
 	return DirAccess.rename_absolute(tmp, alvo) == OK
 
@@ -98,6 +142,10 @@ func espia(n: int) -> Dictionary:
 	var d := _le(ARQ % n)
 	return d if not d.is_empty() else _le((ARQ % n) + ".bak")
 
+## Existe arquivo no espaco, mas nem ele nem a copia podem ser lidos.
+func estragado(n: int) -> bool:
+	return FileAccess.file_exists(ARQ % n) and espia(n).is_empty()
+
 func carrega(n: int) -> bool:
 	var d := espia(n)
 	if d.is_empty():
@@ -110,6 +158,12 @@ func carrega(n: int) -> bool:
 		dados[k] = int(dados[k])
 	for k in dados.atributos:
 		dados.atributos[k] = int(dados.atributos[k])
+	if feito("curupira") and not tem_poder("passo"):      # arquivos antigos podiam vencer o chefe sem receber o poder
+		dados.poderes.append("passo")
+	if int(dados.versao) < 2 and dados.perdida.has("x"):      # o parque cresceu em 29/12: a essencia caida acompanha o lugar onde ficou
+		var x: float = dados.perdida.x / 32.0
+		dados.perdida.x += (32.0 if x >= 40.0 else 0.0) * 32.0 + (56.0 if x >= 149.0 else 0.0) * 32.0
+	dados.versao = VERSAO
 	return true
 
 func apaga(n: int) -> void:
@@ -144,17 +198,35 @@ func _unhandled_key_input(e: InputEvent) -> void:
 		cfg.tela_cheia = not cfg.tela_cheia
 		salva_cfg()
 
+var _eixo_preso := {}
+
+## Aperto unico: o analogico e os gatilhos mandam varios eventos por empurrao, e so o primeiro conta.
+func apertou(e: InputEvent, a: String) -> bool:
+	if not e.is_action_pressed(a):
+		return false
+	if not e is InputEventJoypadMotion:
+		return true
+	if not Input.is_action_just_pressed(a) or _eixo_preso.has(a):
+		return false
+	_eixo_preso[a] = true
+	return true
+
+func _process(_d: float) -> void:
+	for a in _eixo_preso.keys():      # so vale de novo depois de o eixo voltar bem abaixo do ponto de apertar
+		if Input.get_action_raw_strength(a) < 0.25:
+			_eixo_preso.erase(a)
+
 # --- entradas: teclado, mouse e controle ---
 func _entradas() -> void:
 	var t := {
 		"esquerda": [KEY_A, KEY_LEFT], "direita": [KEY_D, KEY_RIGHT], "cima": [KEY_W, KEY_UP], "baixo": [KEY_S, KEY_DOWN],
 		"pular": [KEY_SPACE], "leve": [KEY_J], "pesado": [KEY_K], "defender": [KEY_L], "esquivar": [KEY_SHIFT, KEY_I],
-		"passo": [KEY_U, KEY_C], "curar": [KEY_Q, KEY_R], "interagir": [KEY_E], "andar": [KEY_CTRL],
+		"passo": [KEY_U, KEY_C], "curar": [KEY_Q, KEY_R], "interagir": [KEY_E], "andar": [KEY_CTRL], "poder": [KEY_F], "trocar": [KEY_TAB, KEY_G],
 		"pausar": [KEY_ESCAPE, KEY_P], "confirmar": [KEY_ENTER, KEY_SPACE, KEY_E, KEY_J], "voltar": [KEY_ESCAPE, KEY_BACKSPACE], "tela_cheia": [KEY_F11]}
 	var b := {
 		"esquerda": JOY_BUTTON_DPAD_LEFT, "direita": JOY_BUTTON_DPAD_RIGHT, "cima": JOY_BUTTON_DPAD_UP, "baixo": JOY_BUTTON_DPAD_DOWN,
 		"pular": JOY_BUTTON_A, "leve": JOY_BUTTON_X, "pesado": JOY_BUTTON_Y, "defender": JOY_BUTTON_LEFT_SHOULDER, "esquivar": JOY_BUTTON_B,
-		"passo": JOY_BUTTON_RIGHT_SHOULDER, "curar": JOY_BUTTON_LEFT_STICK, "interagir": JOY_BUTTON_RIGHT_STICK, "pausar": JOY_BUTTON_START,
+		"passo": JOY_BUTTON_RIGHT_SHOULDER, "curar": JOY_BUTTON_LEFT_STICK, "poder": JOY_BUTTON_RIGHT_STICK, "trocar": JOY_BUTTON_BACK, "pausar": JOY_BUTTON_START,
 		"confirmar": JOY_BUTTON_A, "voltar": JOY_BUTTON_B}
 	for a in t:
 		if not InputMap.has_action(a):

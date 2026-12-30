@@ -1,0 +1,180 @@
+{
+ "cenas": {
+  "taina_inicio": [
+   [
+    "taina",
+    "Cuidado onde encosta. Aqui até o chão tem febre."
+   ],
+   [
+    "uira",
+    "As prensas ainda batem. As esteiras ainda andam."
+   ],
+   [
+    "taina",
+    "E não há ninguém para receber o que elas fazem. Isso é o que mais me assusta."
+   ]
+  ],
+  "maira": [
+   [
+    "maira",
+    "Se veio roubar cobre, a fila é ali atrás. Se veio salvar o mundo, me passa essa lança."
+   ],
+   [
+    "uira",
+    "Quem é você?"
+   ],
+   [
+    "maira",
+    "Maíra. Conserto o que dá. O que não dá, vira outra coisa. Olha essa ponta... quem amolou isso, uma pedra?"
+   ],
+   [
+    "uira",
+    "Foi uma pedra."
+   ],
+   [
+    "maira",
+    "Dá para notar. Segura firme. Este metal eu guardei de antes do Eclipse. Ele estava esperando uma coisa que valesse a pena."
+   ]
+  ],
+  "maira2": [
+   [
+    "maira",
+    "Prensa tem ritmo, jato de fogo tem ritmo. Conte antes de correr. Quem corre antes de contar vira peça."
+   ]
+  ],
+  "maira3": [
+   [
+    "maira",
+    "O fogo lá dentro mudou de cor. Parece fogão de avó agora, não incêndio."
+   ],
+   [
+    "maira",
+    "Vou religar uma forja. Uma só. Para fazer panela, enxada, coisa assim. Coisa de quem pretende ficar."
+   ]
+  ],
+  "boitata_antes": [
+   [
+    "boitata",
+    "Eu era a luz que andava sobre a água, na noite sem lua. Quem queimava o campo me via... e apagava o fogo."
+   ],
+   [
+    "uira",
+    "Boitatá. Você protegia a mata dos incêndios."
+   ],
+   [
+    "boitata",
+    "E então me deram um incêndio que não apaga. Aqui. DENTRO."
+   ],
+   [
+    "taina",
+    "O coração dela, Uirá! Quando ela pousa, dá para ver brilhando."
+   ],
+   [
+    "boitata",
+    "Cinza não sente dor. Vire CINZA, e descanse!"
+   ]
+  ],
+  "boitata_volta": [
+   [
+    "boitata",
+    "Uma faísca teimosa. Eu apago faíscas."
+   ]
+  ],
+  "boitata_fase2": [
+   [
+    "boitata",
+    "O fogo antigo... o MEU fogo... ainda está aqui!"
+   ]
+  ],
+  "boitata_depois": [
+   [
+    "boitata",
+    "Frio. Que bom. Eu tinha esquecido o frio da água de noite."
+   ],
+   [
+    "boitata",
+    "Olhei para as chamas e vi todos os olhos que não consegui salvar. O Eclipse só precisou me dizer que a culpa era minha."
+   ],
+   [
+    "uira",
+    "Não era."
+   ],
+   [
+    "boitata",
+    "Talvez uma parte fosse. Carrego essa parte. O resto eu deixo aqui."
+   ],
+   [
+    "boitata",
+    "Leve a minha chama. Ela não queima o que é vivo. Ela acende o que foi esquecido."
+   ],
+   [
+    "boitata",
+    "E tenha cuidado no porto. Lá, quem canta não quer companhia. Quer silêncio."
+   ]
+  ],
+  "fim": [
+   [
+    "taina",
+    "Água. Muita água onde não devia ter."
+   ],
+   [
+    "uira",
+    "O porto afundou?"
+   ],
+   [
+    "taina",
+    "Metade dele. A outra metade está decidindo."
+   ]
+  ]
+ },
+ "nomes": {
+  "maira": "Maíra",
+  "boitata": "Boitatá"
+ },
+ "dicas": {
+  "jato": "O chão chia antes do jato de fogo. Espere apagar e passe",
+  "movel": "As plataformas têm ritmo. Espere que elas venham até você",
+  "prensa": "A prensa treme antes de descer. Passe assim que ela subir",
+  "braseiro": "Um braseiro antigo. F lança a CHAMA ESPIRITUAL: acenda-o"
+ },
+ "memorias": {
+  "mem_turno": [
+   "Fim do Turno",
+   "A sirene tocou e ninguém saiu. Do lado de fora, as famílias esperaram com a janta na mão. Algumas ainda esperam."
+  ],
+  "mem_chama": [
+   "Olhos na Noite",
+   "Um menino ia atear fogo no mato seco. Viu dois olhos de luz sobre o igarapé. Jogou o fósforo na água e nunca contou a ninguém."
+  ],
+  "mem_ferro": [
+   "O Que se Conserta",
+   "Uma artesã dizia: quebrado não é o contrário de inteiro. É o começo de outra forma."
+  ]
+ },
+ "bestiario": {
+  "operario": [
+   "Operário Corrompido",
+   "Ainda cumpre o turno. O golpe de cima é lento; o de lado alcança longe."
+  ],
+  "automato": [
+   "Autômato de Sucata",
+   "Arranca com a serra à frente e não sabe parar. Deixe passar e bata nas costas."
+  ],
+  "salamandra": [
+   "Salamandra de Cinzas",
+   "Cospe brasas em leque e recua. Aparar a brasa a devolve."
+  ],
+  "drone": [
+   "Drone Possuído",
+   "O olho fica vermelho antes do disparo. Pule e bata."
+  ],
+  "colosso": [
+   "Colosso Industrial",
+   "A chapa da frente segura quase tudo. Golpes pesados, aparos ou as costas."
+  ],
+  "boitata": [
+   "Boitatá, a Serpente das Cinzas",
+   "Antiga luz contra os incêndios. As escamas aparam os golpes; o núcleo aparece quando ela pousa."
+  ]
+ }
+}

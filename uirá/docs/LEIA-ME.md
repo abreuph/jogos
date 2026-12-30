@@ -1,36 +1,51 @@
-# UIRÁ — O Último Guardião · Fase 1 (Parque do Mindu)
+# UIRÁ — O Último Guardião · Fases 1 a 5
 
 **Jogar:** dois cliques em `JOGAR.bat`. Projeto Godot 4.8 (motor em `tools/godot`; fora do GitHub, veja o README).
 
-| Ação | Teclado / mouse |
-|---|---|
-| Mover / pular / descer da tábua | A D ou setas / ESPAÇO / BAIXO + ESPAÇO |
-| Ataque leve / pesado (segure) | J ou mouse esq. / K ou mouse dir. |
-| Golpe descendente | BAIXO + J no ar |
-| Defender e aparar | L (no instante do golpe apara) |
-| Esquivar / curar / interagir | SHIFT / Q / E |
-| Passo Fantasma (após o chefe) | U |
-| Pausa / tela cheia | ESC / F11 |
+| Ação | Teclado / mouse | Controle |
+|---|---|---|
+| Mover / pular / descer da tábua | A D ou setas / ESPAÇO / BAIXO + ESPAÇO | direcional / A |
+| **Correr** | **dois toques na direção** (segure o segundo) | dois toques no direcional |
+| Ataque leve / pesado (segure para carregar) | J ou mouse esq. / K ou mouse dir. | X / Y |
+| Golpe descendente | BAIXO + J no ar | baixo + X |
+| Defender e aparar | L (no instante do golpe apara) | LB |
+| Esquivar / curar / interagir | SHIFT / Q / E | B / LT / RT |
+| Passo Fantasma (Curupira) | U | RB |
+| Usar poder / trocar de poder | F / TAB | analógico direito / BACK |
+| Nadar (Iara) | direções dentro da água | direcional |
+| Pausa / tela cheia | ESC / F11 | START |
 
-## O que existe
-Menu com 3 arquivos, abertura ilustrada, parque com trilha, copas e caverna, 2 santuários (cura, evolução, viagem),
-5 inimigos, Curupira em 2 fases com purificação, Passo Fantasma, Elmo dos Ancestrais, atalho, passagem oculta,
-5 baús, 3 memórias, bestiário, essência perdida na morte, salvamento com cópia de segurança.
+## As fases
+| # | Região | Monstros | Guardião | O que ele devolve |
+|---|---|---|---|---|
+| 1 | Parque do Mindu | rastejante, vespa, caçador, flor, sentinela | **Curupira** | Passo Fantasma, Elmo |
+| 2 | Reserva Adolpho Ducke | jaguar, macaco, besouro, aranha, gigante | **Mapinguari** | Fúria Ancestral, Ombreiras |
+| 3 | Distrito Industrial | operário, salamandra, drone, autômato, colosso | **Boitatá** | Chama Espiritual, Braçadeiras |
+| 4 | Porto dos Afogados | afogado, caranguejo, sereia, piranha, enguia | **Iara** | Bênção das Águas, Máscara |
+| 5 | Ponta Negra | máscara, espectro, reflexo, metamorfo, guardião | **Boto** | Reflexo Espiritual, Luvas |
+
+Cada fase tem 3 ou 4 santuários em área segura, baús, 3 memórias, um personagem para conversar e mecânica própria:
+- **Ducke:** muralhas de raiz que só a Fúria quebra. O Mapinguari cai quando a boca do ventre é aparada.
+- **Distrito:** jatos, prensas, plataformas móveis e braseiros que só a Chama acende. O Boitatá luta em duas formas: serpente de fogo e fogo espiritual.
+- **Porto:** maré que sobe e desce, correnteza, boias e trechos submersos. O canto da Iara pesa as pernas por alguns segundos; a Máscara Espiritual encurta esse tempo.
+- **Ponta Negra:** espelhos que levam a outro cômodo, chão falso, pontes ocultas e placas para o reflexo. O Boto troca de lugar com os clones.
+
+Também há menu com 3 arquivos, abertura ilustrada, evolução, viagem entre santuários, bestiário, essência perdida na morte e salvamento com cópia de segurança.
 
 ## O que ainda não existe
-- Demais regiões, chefes, armas e peças da armadura. O portal final encerra a demonstração.
-- O Elmo tem efeito, mas não aparece desenhado no corpo de Uirá.
-- Versão `.exe` avulsa e versão Linux (exigem baixar os modelos de exportação do Godot).
+- Regiões e chefes depois da Ponta Negra, novas armas e as outras cinco peças da armadura.
+- A armadura tem efeito, mas não aparece desenhada no corpo de Uirá.
+- Não há ataque enquanto Uirá nada.
+- Não foi jogado com um controle físico, nem em outro computador.
 
 ## Decisões a confirmar com o autor
-- O roteiro narrativo aprovado citado no prompt mestre não veio junto: **os diálogos são uma primeira versão** (`resources/dialogos/mindu.json`).
-- Os pés do Curupira seguem a folha de referência enviada, que não os mostra virados para trás.
+- O roteiro narrativo aprovado citado no prompt mestre não veio junto: **os diálogos das cinco fases são uma primeira versão** (`resources/dialogos/*.json`).
 
 ## Arquitetura
-- `scripts/core` estado, salvamento, fluxo e consultas de combate · `player` Uirá · `ai` inimigos por tabela · `bosses` Curupira
+- `scripts/core` estado, salvamento, fluxo e consultas de combate · `player` Uirá · `ai` inimigos por tabela · `bosses` uma base comum e um arquivo por guardião
 - `scripts/world` mapa e objetos · `scripts/ui` telas e HUD · `resources` mapa e textos em JSON
 - `tools/arte` gera a arte (folhas do autor + FLUX.2 klein no ComfyUI local → recorte, animação e paleta) · `arte_fonte` originais e prévias
-- O terreno é desenhado em imagens prontas a partir do JSON; mudou o mapa, rode `python tools/arte/monta_cenario.py mapa` nessa pasta.
+- O terreno é desenhado em imagens prontas a partir do JSON; mudou o mapa, rode `python tools/mapas.py` (gera e confere se tudo é alcançável) e `python tools/arte/monta_cenario.py mapa <região>`.
 - Corrida e caminhada (Uirá, Curupira, Caçador, Sentinela) têm pernas articuladas; as outras animações usam poses-chave com deformação suave.
 
 ## Licenças

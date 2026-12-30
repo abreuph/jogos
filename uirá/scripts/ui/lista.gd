@@ -51,13 +51,13 @@ func _input(e: InputEvent) -> void:
 	if not is_visible_in_tree() or _trava > 0.0 or itens.is_empty():
 		return
 	var antes := i
-	if e.is_action_pressed("baixo"):
+	if Jogo.apertou(e, "baixo"):
 		i = (i + 1) % itens.size()
-	elif e.is_action_pressed("cima"):
+	elif Jogo.apertou(e, "cima"):
 		i = (i - 1 + itens.size()) % itens.size()
-	elif e.is_action_pressed("esquerda"):
+	elif Jogo.apertou(e, "esquerda"):
 		ajustou.emit(itens[i][0], -1)
-	elif e.is_action_pressed("direita"):
+	elif Jogo.apertou(e, "direita"):
 		ajustou.emit(itens[i][0], 1)
 	elif e is InputEventMouseMotion:
 		var k := _sob(e)

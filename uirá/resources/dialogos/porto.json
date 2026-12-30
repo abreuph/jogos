@@ -1,0 +1,180 @@
+{
+ "cenas": {
+  "taina_inicio": [
+   [
+    "taina",
+    "Escuta. Embaixo da chuva."
+   ],
+   [
+    "uira",
+    "Alguém está cantando."
+   ],
+   [
+    "taina",
+    "Não siga a voz. Siga o chão, enquanto houver chão. E não caia na água funda: ela puxa."
+   ]
+  ],
+  "bento": [
+   [
+    "bento",
+    "Freguês! De carne e osso! Espera, deixa eu conferir... sim, tem sombra. Pode chegar."
+   ],
+   [
+    "uira",
+    "Você vende coisas aqui?"
+   ],
+   [
+    "bento",
+    "Vendo, troco, empresto com cara feia. Bento, ao seu dispor. O ponto é ruim, mas a concorrência se afogou."
+   ],
+   [
+    "bento",
+    "Informação vai de brinde: as tábuas em cima dos barris aguentam você, mas não por muito tempo. E se a mulher do fundo começar a cantar, bata nela até ela parar. Ou corra."
+   ],
+   [
+    "bento",
+    "Agora, negócio sério. Tenho um frasco igual ao seu, sem uma lasca."
+   ]
+  ],
+  "bento2": [
+   [
+    "bento",
+    "Voltou! Eu sabia. Quem vai para lá sempre volta. Quer dizer, quase sempre. Quer dizer, você voltou."
+   ]
+  ],
+  "bento3": [
+   [
+    "bento",
+    "Ouviu? Nada. Nem um lá-lá-lá. Que maravilha de porto calmo."
+   ],
+   [
+    "bento",
+    "Vou pintar uma placa: \"Bento e Filhos\". Não tenho filhos, mas é bom pensar grande."
+   ]
+  ],
+  "iara_antes": [
+   [
+    "iara",
+    "Todos vieram me ouvir. Todos. E quando a água subiu, nenhum quis ficar."
+   ],
+   [
+    "uira",
+    "Você não os afogou por maldade, Iara. O rio adoeceu."
+   ],
+   [
+    "iara",
+    "O rio sou eu! Eu cantei para eles não terem medo. E eles fecharam os olhos... e não abriram mais."
+   ],
+   [
+    "taina",
+    "Uirá... ela está chorando. Dá para ver mesmo dentro da água?"
+   ],
+   [
+    "iara",
+    "Então feche os olhos também. Eu canto baixinho."
+   ]
+  ],
+  "iara_volta": [
+   [
+    "iara",
+    "Ainda acordado? Eu canto de novo."
+   ]
+  ],
+  "iara_fase2": [
+   [
+    "iara",
+    "Que o rio suba. Que o rio cubra tudo o que lembra!"
+   ]
+  ],
+  "iara_depois": [
+   [
+    "iara",
+    "Faz tanto tempo que ninguém fica até o fim da música."
+   ],
+   [
+    "iara",
+    "Eu achei que, se todos dormissem, ninguém mais ia sofrer. O Eclipse chamou isso de carinho. Eu acreditei."
+   ],
+   [
+    "uira",
+    "E agora?"
+   ],
+   [
+    "iara",
+    "Agora eu lembro os nomes deles. Um por um. Vou cantar cada nome até o rio devolver a paz a todos."
+   ],
+   [
+    "iara",
+    "Receba a bênção das águas. O fundo não vai mais fechar as mãos em você."
+   ],
+   [
+    "iara",
+    "Na praia adiante alguém dança para uma sala vazia. Não acredite em nada do que ele mostrar. Nem quando for bonito."
+   ]
+  ],
+  "fim": [
+   [
+    "uira",
+    "Névoa. E música."
+   ],
+   [
+    "taina",
+    "Ponta Negra. Antes, a cidade inteira vinha ver o pôr do sol aqui."
+   ],
+   [
+    "taina",
+    "Agora é o pôr do sol que vem ver quem ainda aparece."
+   ]
+  ]
+ },
+ "nomes": {
+  "bento": "Bento",
+  "iara": "Iara"
+ },
+ "dicas": {
+  "agua": "Água funda puxa para baixo: você perde vida e volta à margem. As jangadas afundam devagar",
+  "corrente": "A correnteza empurra. Corra (dois toques na direção) para vencê-la",
+  "mare": "A maré sobe e desce. Espere a água baixar ou vá por cima das tábuas",
+  "aguas": "Com a BÊNÇÃO DAS ÁGUAS você nada: use as direções, e PULO para sair"
+ },
+ "memorias": {
+  "mem_partida": [
+   "A Rede no Convés",
+   "No barco de recreio cabiam cem redes. Naquela noite armaram cento e sete. Ninguém quis deixar ninguém no cais."
+  ],
+  "mem_nome": [
+   "Lista de Passageiros",
+   "Alguém escreveu os nomes na parede do porão, com carvão, para que a água soubesse quem estava levando."
+  ],
+  "mem_canto": [
+   "Canção de Ninar",
+   "Antes de assustar os homens, a voz do rio fazia dormir as crianças das margens. As mais velhas ainda sabem a melodia."
+  ]
+ },
+ "bestiario": {
+  "afogado": [
+   "Afogado",
+   "Sai da poça quando você passa. Tenta agarrar com as duas mãos: dê um passo para trás."
+  ],
+  "piranha": [
+   "Piranha Espiritual",
+   "Salta da água em arco. Um golpe na hora do salto resolve."
+  ],
+  "caranguejo": [
+   "Caranguejo de Ferro",
+   "Casco fechado não abre com golpe leve. Use o pesado, ou espere a pinça descer."
+  ],
+  "sereia": [
+   "Sereia Menor",
+   "O canto dela pesa nas pernas. Interrompa ou saia de perto."
+  ],
+  "enguia": [
+   "Enguia da Tempestade",
+   "Eletrifica a água em volta. Fique na jangada até o brilho passar."
+  ],
+  "iara": [
+   "Iara, a Voz do Abismo",
+   "A voz do rio, presa no luto. Durante o canto, golpes seguidos a silenciam e abrem a guarda."
+  ]
+ }
+}

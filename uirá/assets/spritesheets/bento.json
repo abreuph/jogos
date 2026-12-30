@@ -1,0 +1,1 @@
+{"id": "bento", "celula": [70, 115], "pivo": [42, 113], "colunas": 10, "versao": 1, "origem": "folhas do autor + FLUX.2 klein local", "anims": {"parado": {"loop": true, "quadros": [[0, 9], [1, 9], [2, 9], [3, 9], [4, 9], [5, 9], [4, 9], [3, 9], [2, 9], [1, 9]]}, "fala": {"loop": true, "quadros": [[6, 7], [7, 7], [8, 7], [9, 7], [10, 7], [9, 7], [8, 7], [7, 7]]}}}

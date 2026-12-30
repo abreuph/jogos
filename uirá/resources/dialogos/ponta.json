@@ -1,0 +1,184 @@
+{
+ "cenas": {
+  "taina_inicio": [
+   [
+    "taina",
+    "Uirá, quantos de mim você está vendo?"
+   ],
+   [
+    "uira",
+    "Uma."
+   ],
+   [
+    "taina",
+    "Ótimo. Me avise se mudar. Aqui o chão mente, a parede mente, e o seu reflexo... não confie nele de jeito nenhum."
+   ]
+  ],
+  "raul": [
+   [
+    "raul",
+    "Alto. Diga alguma coisa que uma ilusão não diria."
+   ],
+   [
+    "uira",
+    "Estou cansado."
+   ],
+   [
+    "raul",
+    "...Serve. Raul. Eu guardava a porta do abrigo. O abrigo não existe mais. A porta, sim."
+   ],
+   [
+    "raul",
+    "Vou lhe ensinar o que mantém um homem de pé: não recue de todo golpe. Olhe a arma, não os olhos. Levante a guarda no instante em que ela chega."
+   ],
+   [
+    "raul",
+    "O aparo não é força. É hora. Treine com as máscaras: devolva a elas o que elas cospem."
+   ]
+  ],
+  "raul2": [
+   [
+    "raul",
+    "Quando houver três deles, procure o que tem sombra. Mentira não faz sombra."
+   ]
+  ],
+  "raul3": [
+   [
+    "raul",
+    "A névoa baixou. Vi o outro lado do rio hoje. Fiquei uma hora só olhando."
+   ],
+   [
+    "raul",
+    "Vou abrir a porta. Se alguém vier, vai encontrar a luz acesa."
+   ]
+  ],
+  "boto_antes": [
+   [
+    "boto",
+    "Um convidado! Finalmente alguém com sapatos... ah. Sem sapatos. Perdoado."
+   ],
+   [
+    "uira",
+    "Boto. A festa acabou faz tempo."
+   ],
+   [
+    "boto",
+    "A festa só acaba quando o último esquece que está dançando. Olhe em volta! Todos sorriem."
+   ],
+   [
+    "taina",
+    "Uirá, não tem ninguém aqui."
+   ],
+   [
+    "boto",
+    "Que indelicado da parte dela. Qual de mim você vai convidar primeiro?"
+   ]
+  ],
+  "boto_volta": [
+   [
+    "boto",
+    "De volta ao salão! Guardei a sua dança."
+   ]
+  ],
+  "boto_fase2": [
+   [
+    "boto",
+    "Você quer me ver SEM a máscara? Pois não. Só não grite."
+   ]
+  ],
+  "boto_depois": [
+   [
+    "boto",
+    "Ah. Então era este o meu rosto. Faz tanto tempo."
+   ],
+   [
+    "boto",
+    "Eu fazia as pessoas felizes por uma noite. O Eclipse perguntou: por que só uma? E eu tranquei as portas."
+   ],
+   [
+    "uira",
+    "E quando a música parou?"
+   ],
+   [
+    "boto",
+    "Fiquei dançando com espelhos. É triste ganhar todas as palmas quando as mãos são suas."
+   ],
+   [
+    "boto",
+    "Leve um reflexo meu. Ele é ótimo em ser olhado enquanto você trabalha."
+   ],
+   [
+    "boto",
+    "Depois daqui os dois rios se encontram e não se misturam. No fundo, algo muito grande e muito velho está acordando. E não é de festa."
+   ]
+  ],
+  "fim": [
+   [
+    "taina",
+    "O Encontro das Águas. Um rio escuro, um rio claro, lado a lado."
+   ],
+   [
+    "uira",
+    "Cinco guardiões livres."
+   ],
+   [
+    "taina",
+    "E cinco ainda no escuro. Mas olhe para trás, Uirá. Dá para ver luzes na cidade."
+   ]
+  ]
+ },
+ "nomes": {
+  "raul": "Raul",
+  "boto": "Boto"
+ },
+ "dicas": {
+  "falso": "Chão com brilho lilás não é chão. Pule por cima",
+  "oculta": "Há degraus que só aparecem quando você chega perto. Confie e salte",
+  "espelho": "Espelhos espirituais levam a outro cômodo",
+  "eco": "TAB escolhe o poder e F cria seu REFLEXO: deixe-o em cima da placa"
+ },
+ "memorias": {
+  "mem_danca": [
+   "A Última Valsa",
+   "Ela sabia que o moço de chapéu ia embora antes do sol. Dançou mesmo assim. Disse que foi a noite mais honesta da sua vida."
+  ],
+  "mem_mascara": [
+   "Quem Fez as Máscaras",
+   "Cada guardião ganhou uma máscara no dia do juramento. Não para se esconder. Para lembrar que o dever era maior que o rosto."
+  ],
+  "mem_eco": [
+   "O Passo Que Falta",
+   "Dez pares de pegadas entram na sala do selo. Nove saem."
+  ]
+ },
+ "bestiario": {
+  "reflexo": [
+   "Reflexo Perdido",
+   "Luta como você, até no jeito de esquivar. Fintas o enganam."
+  ],
+  "metamorfo": [
+   "Metamorfo",
+   "Fraco como homem. Quando cair, afaste-se: o que se levanta é outra coisa."
+  ],
+  "fera": [
+   "Metamorfo, forma de fera",
+   "Rápida e faminta. O salto é longo; o descanso depois dele, também."
+  ],
+  "espectro": [
+   "Espectro da Névoa",
+   "Some no ar. O anel no chão mostra onde ele volta."
+  ],
+  "mascara": [
+   "Máscara Flutuante",
+   "Chora luz e atira. Aparar devolve o disparo."
+  ],
+  "guardiao": [
+   "Guardião Ilusório",
+   "Mostra cópias e golpes de mentira. O verdadeiro tem sombra."
+  ],
+  "boto": [
+   "Boto, o Senhor das Máscaras",
+   "Encantador preso à própria festa. O verdadeiro tem sombra, olhos acesos e faz barulho ao surgir."
+  ]
+ }
+}

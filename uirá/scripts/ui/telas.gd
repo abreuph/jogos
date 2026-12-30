@@ -81,7 +81,7 @@ func _inicio() -> void:
 	var tem := false
 	for n in [1, 2, 3]:
 		tem = tem or not Jogo.espia(n).is_empty()
-	_lista([["continuar", "Continuar", tem], ["novo", "Novo jogo"], ["opcoes", "Opções"], ["fechar", "Sair"]], _menu_escolhe)
+	_lista([["continuar", "Continuar", tem], ["novo", "Novo jogo"], ["opcoes", "Opções"]] + ([] if OS.has_feature("web") else [["fechar", "Sair"]]), _menu_escolhe)
 	lista.i = 0 if tem else 1
 	lista.pode_voltar = false
 
@@ -99,7 +99,7 @@ func _espacos() -> Array:
 	var it := []
 	for n in [1, 2, 3]:
 		var d := Jogo.espia(n)
-		it.append([str(n), "%d.  vazio" % n if d.is_empty() else "%d.  Nível %d   %d min%s" % [n, int(d.nivel), int(d.tempo / 60.0), "   Mindu livre" if d.feitos.has("curupira") else ""], true])
+		it.append([str(n), ("%d.  arquivo ilegível" if Jogo.estragado(n) else "%d.  vazio") % n if d.is_empty() else "%d.  Nível %d   %d min%s" % [n, int(d.nivel), int(d.tempo / 60.0), "   " + Jogo.regioes()[d.get("mapa", "mindu")].curto], true])
 	it.append(["voltar", "Voltar"])
 	return it
 
@@ -136,7 +136,7 @@ func _novo(e: String) -> void:
 		_inicio()
 		return
 	var n := int(e)
-	if Jogo.espia(n).is_empty():
+	if Jogo.espia(n).is_empty() and not Jogo.estragado(n):
 		_comeca(n)
 	else:
 		_lista([["voltar", "Não, voltar"], ["sim", "Sim, apagar o arquivo %d" % n]], func(r):
@@ -209,14 +209,23 @@ func _fim() -> void:
 	f.color = Color(0, 0.02, 0.02, 0.62)
 	f.set_anchors_preset(Control.PRESET_FULL_RECT)
 	raiz.add_child(f)
-	_txt("PARQUE DO MINDU LIBERTADO", 46, 84, Estilo.OURO)
 	var d := Jogo.dados
+	var r := Jogo.regioes()
+	var livres: Array = r.ordem.filter(func(x): return Jogo.feito(r[x].chefe))
+	_txt("%s LIBERTADA" % r[d.mapa].nome.to_upper() if d.mapa in ["ducke", "ponta"] else "%s LIBERTADO" % r[d.mapa].nome.to_upper(), 46, 84, Estilo.OURO)
 	var b := 0
-	for k in ["bau_copas", "bau_coreto", "bau_oculto", "bau_elmo", "bau_ilusao"]:
-		b += 1 if Jogo.feito(k) else 0
+	var total := 0
+	var mem := 0
+	for x in r.ordem:
+		for o in Jogo.mapa_de(x).objetos:
+			if o.t == "bau":
+				total += 1
+				b += 1 if Jogo.feito(o.id) else 0
+			elif o.t == "memoria":
+				mem += 1
 	_txt("Tempo   %d min %02d s" % [int(d.tempo) / 60, int(d.tempo) % 60], 25, 176)
 	_txt("Mortes   %d" % d.mortes, 25, 212)
-	_txt("Baús   %d / 5          Memórias   %d / 3" % [b, d.memorias.size()], 25, 248)
-	_txt("Guardiões libertos   1 / 10          Armadura   %d / 10" % d.armadura.size(), 25, 284)
-	_txt("A jornada segue na Reserva Adolpho Ducke, ainda em construção.\nSeu progresso foi salvo: use Continuar para voltar ao parque.", 21, 360, Estilo.FRACO.lightened(0.25)).size.y = 70
+	_txt("Baús   %d / %d          Memórias   %d / %d" % [b, total, d.memorias.size(), mem], 25, 248)
+	_txt("Guardiões libertos   %d / 10          Armadura   %d / 10" % [livres.size(), d.armadura.size()], 25, 284)
+	_txt("A jornada segue no Encontro das Águas, ainda em construção.\nSeu progresso foi salvo: use Continuar para voltar e explorar o que ficou para trás.", 21, 360, Estilo.FRACO.lightened(0.25)).size.y = 70
 	_txt("ENTER  voltar ao menu", 17, 480, Estilo.FRACO)

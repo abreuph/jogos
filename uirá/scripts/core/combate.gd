@@ -24,6 +24,16 @@ static func alvos(no: Node2D, r: Rect2, camada: int) -> Array:
 			out.append(d)
 	return out
 
+## Ha parede ou barreira entre os dois? So conta se peito, cabeca e meio do corpo estiverem tapados (degrau e teto nao protegem).
+static func tapado(no: Node2D, alvo: Node2D) -> bool:
+	var de := no.global_position
+	var para := alvo.global_position
+	for r in [[de + Vector2(0, -44), para + Vector2(0, -44)], [de + Vector2(0, -80), para + Vector2(0, -80)], [no.centro(), alvo.centro()]]:
+		var q := PhysicsRayQueryParameters2D.create(r[0], r[1], C_TERRENO | C_BARREIRA)
+		if no.get_world_2d().direct_space_state.intersect_ray(q).is_empty():
+			return false
+	return true
+
 static func area_ferida(dono: Node2D, tam: Vector2, centro: Vector2, camada: int) -> Area2D:
 	var a := Area2D.new()
 	a.collision_layer = camada

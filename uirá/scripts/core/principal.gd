@@ -1,5 +1,5 @@
 extends Node
-## Fluxo do jogo: menu -> abertura -> mapa -> fim da fase.
+## Fluxo do jogo: menu -> abertura -> mapa (uma regiao emenda na outra) -> balanco.
 var atual: Node
 
 func _ready() -> void:

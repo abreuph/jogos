@@ -2,52 +2,50 @@
 
 Soulslike / Metroidvania 2D em pixel art, numa Manaus tomada pela floresta depois do Eclipse. Uirá, o último guardião, atravessa a cidade com uma lança antiga para libertar os guardiões corrompidos.
 
-**Estado:** fase 1, Parque do Mindu, com o Curupira como chefe. Em avaliação antes das próximas regiões.
+**Estado:** cinco fases em sequência, da entrada do Parque do Mindu ao casarão do Boto. Ao vencer um guardião, a passagem no fim da arena leva direto à fase seguinte.
 
-![Menu](docs/prints/menu.png)
+| # | Região | Monstros | Guardião | O que ele devolve |
+|---|---|---|---|---|
+| 1 | Parque do Mindu | rastejante, vespa, caçador, flor, sentinela | **Curupira** | Passo Fantasma, Elmo |
+| 2 | Reserva Adolpho Ducke | jaguar, macaco, besouro, aranha, gigante | **Mapinguari** | Fúria Ancestral, Ombreiras |
+| 3 | Distrito Industrial | operário, salamandra, drone, autômato, colosso | **Boitatá** | Chama Espiritual, Braçadeiras |
+| 4 | Porto dos Afogados | afogado, caranguejo, sereia, piranha, enguia | **Iara** | Bênção das Águas, Máscara |
+| 5 | Ponta Negra | máscara, espectro, reflexo, metamorfo, guardião | **Boto** | Reflexo Espiritual, Luvas |
 
-| Trilha | Caverna |
+| | |
 | --- | --- |
-| ![Santuário](docs/prints/santuario.png) | ![Caverna](docs/prints/caverna.png) |
-| ![Coreto](docs/prints/coreto.png) | ![Curupira](docs/prints/curupira.png) |
+| ![Mindu](docs/prints/santuario.png) | ![Ducke](docs/prints/ducke.png) |
+| ![Distrito](docs/prints/distrito.png) | ![Porto](docs/prints/porto.png) |
+| ![Ponta Negra](docs/prints/ponta.png) | ![Curupira](docs/prints/curupira.png) |
 
-## Como jogar (Windows)
+## Jogar agora
+
+**[Abrir no navegador](https://abreuph.github.io/jogos/uir%C3%A1/web/)**: computador com teclado. A primeira abertura baixa cerca de 140 MB. O progresso fica guardado no próprio navegador.
+
+## Como jogar baixando (Windows)
 
 1. Baixe o repositório.
 2. Baixe o **Godot 4.8 Standard, Windows 64-bit** em [godotengine.org](https://godotengine.org/download/archive/). É gratuito e não precisa instalar. Ele não vem junto porque passa do limite de 100 MB por arquivo do GitHub.
 3. Extraia `Godot_v4.8-stable_win64.exe` dentro de `tools/godot`.
 4. Dois cliques em `JOGAR.bat`. Na primeira vez ele prepara as imagens e os sons, o que pode levar cerca de um minuto.
 
-| Ação | Teclado / mouse |
-|---|---|
-| Mover / pular / descer da tábua | A D ou setas / ESPAÇO / BAIXO + ESPAÇO |
-| Ataque leve / pesado (segure) | J ou mouse esq. / K ou mouse dir. |
-| Golpe descendente | BAIXO + J no ar |
-| Defender e aparar | L (no instante do golpe apara) |
-| Esquivar / curar / interagir | SHIFT / Q / E |
-| Passo Fantasma (após o chefe) | U |
-| Pausa / tela cheia | ESC / F11 |
+| Ação | Teclado / mouse | Controle |
+|---|---|---|
+| Mover / pular / descer da tábua | A D ou setas / ESPAÇO / BAIXO + ESPAÇO | direcional / A |
+| **Correr** | **dois toques na direção** (segure o segundo) | dois toques no direcional |
+| Ataque leve / pesado (segure para carregar) | J ou mouse esq. / K ou mouse dir. | X / Y |
+| Golpe descendente | BAIXO + J no ar | baixo + X |
+| Defender e aparar | L (no instante do golpe apara) | LB |
+| Esquivar / curar / interagir | SHIFT / Q / E | B / LT / RT |
+| Passo Fantasma (Curupira) | U | RB |
+| Usar poder / trocar de poder | F / TAB | analógico direito / BACK |
+| Nadar (Iara) | direções dentro da água | direcional |
+| Pausa / tela cheia | ESC / F11 | START |
 
-## O que existe
-Menu com 3 arquivos, abertura ilustrada, parque com trilha, copas e caverna, 2 santuários (cura, evolução, viagem),
-5 inimigos, Curupira em 2 fases com purificação, Passo Fantasma, Elmo dos Ancestrais, atalho, passagem oculta,
-5 baús, 3 memórias, bestiário, essência perdida na morte, salvamento com cópia de segurança.
+Os guardiões vêm das lendas amazônicas. O Curupira, por exemplo, tem os pés virados para trás em todas as poses.
 
 ## O que ainda não existe
-- Demais regiões, chefes, armas e peças da armadura. O portal final encerra a demonstração.
-- O Elmo tem efeito, mas não aparece desenhado no corpo de Uirá.
-- Versão `.exe` avulsa e versão Linux (exigem baixar os modelos de exportação do Godot).
-
-## Arquitetura
-- `scripts/core` estado, salvamento, fluxo e consultas de combate · `player` Uirá · `ai` inimigos por tabela · `bosses` Curupira
-- `scripts/world` mapa e objetos · `scripts/ui` telas e HUD · `resources` mapa e textos em JSON
-- `tools/arte` gera a arte (folhas do autor + FLUX.2 klein no ComfyUI local → recorte, animação e paleta) · `arte_fonte` originais e prévias
-- O terreno é desenhado em imagens prontas a partir do JSON; mudou o mapa, rode `python tools/arte/monta_cenario.py mapa` nessa pasta.
-- Corrida e caminhada (Uirá, Curupira, Caçador, Sentinela) têm pernas articuladas; as outras animações usam poses-chave com deformação suave.
-
-## Testes
-
-`bash tests/roda.sh <caso>` abre o jogo e um robô usa os mesmos comandos do jogador. `python tests/animacoes.py` confere todos os quadros das animações. Os casos e resultados estão em [docs/TESTES.md](docs/TESTES.md).
-
-## Licenças
-Godot (MIT) · Cormorant Garamond (OFL, licença em `assets/fonts`) · sons e músicas sintetizados para o projeto · personagens do autor.
+- Regiões e chefes depois da Ponta Negra, novas armas e as outras cinco peças da armadura.
+- A armadura tem efeito, mas não aparece desenhada no corpo de Uirá.
+- Não há ataque enquanto Uirá nada.
+- Não foi jogado com um controle físico, nem em outro computador.

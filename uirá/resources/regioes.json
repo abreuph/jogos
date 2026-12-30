@@ -1,0 +1,18 @@
+{"ordem": ["mindu", "ducke", "distrito", "porto", "ponta"],
+ "mindu": {"nome": "Parque do Mindu", "curto": "Mindu", "chefe": "curupira", "nome_chefe": "Curupira", "titulo": "O Guardião Corrompido", "poder": "passo", "essencia": 350, "voz": "assobio"},
+ "ducke": {"nome": "Reserva Adolpho Ducke", "curto": "Reserva Ducke", "chefe": "mapinguari", "nome_chefe": "Mapinguari", "titulo": "O Devorador", "poder": "furia", "essencia": 520, "voz": "rugido"},
+ "distrito": {"nome": "Distrito Industrial", "curto": "Distrito", "chefe": "boitata", "nome_chefe": "Boitatá", "titulo": "A Serpente das Cinzas", "poder": "chama", "essencia": 720, "voz": "rugido"},
+ "porto": {"nome": "Porto dos Afogados", "curto": "Porto", "chefe": "iara", "nome_chefe": "Iara", "titulo": "A Voz do Abismo", "poder": "aguas", "essencia": 950, "voz": "canto"},
+ "ponta": {"nome": "Ponta Negra", "curto": "Ponta Negra", "chefe": "boto", "nome_chefe": "Boto", "titulo": "O Senhor das Máscaras", "poder": "reflexo", "essencia": 1200, "voz": "clone"},
+ "poderes": {
+  "passo": ["PASSO FANTASMA", "U  (ou RB no controle): avance como espírito.\nAtravessa barreiras espirituais e golpes inimigos."],
+  "furia": ["FÚRIA ANCESTRAL", "Segure K até a lança brilhar e solte: o golpe abre a terra.\nDestrói muralhas de raiz de pedra que nada mais quebra."],
+  "chama": ["CHAMA ESPIRITUAL", "F  (ou apertar o analógico direito): lança fogo espiritual.\nAcende braseiros antigos e fere de longe."],
+  "aguas": ["BÊNÇÃO DAS ÁGUAS", "A água funda não afoga mais você.\nNade com as direções e explore o que ficou submerso."],
+  "reflexo": ["REFLEXO ESPIRITUAL", "TAB troca o poder, F usa: um reflexo seu atrai os inimigos\ne fica parado sobre placas antigas."]},
+ "pecas": {
+  "elmo": ["ELMO DOS ANCESTRAIS", "Revela passagens ocultas. Algo no subterrâneo do parque não era parede."],
+  "ombreiras": ["OMBREIRAS DO JAGUAR", "Golpes críticos ferem 20% mais.\nDuas peças: você recebe 5% menos dano."],
+  "bracadeiras": ["BRAÇADEIRAS DO SOL", "Os poderes espirituais ferem 25% mais."],
+  "mascara": ["MÁSCARA ESPIRITUAL", "Encantos e maldições passam depressa.\nQuatro peças: o fôlego volta mais rápido."],
+  "luvas": ["LUVAS DO GUARDIÃO", "A janela do aparo fica mais longa."]}}
