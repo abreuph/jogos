@@ -8,11 +8,31 @@ func _init() -> void:
 	vida_total = 520.0
 	post_total = 110.0
 
+var cabelo: CPUParticles2D      # o fogo dos cabelos solta brasas
+var cometa: Sprite2D            # fogo que o envolve na investida
+
 func _ready() -> void:
 	monta("curupira", Vector2(40, 100), Vector2(58, 108), -90, 42.0)
+	cabelo = Vfx.brasas(Color(0.4, 0.6, 1.0) if clone else Color(1, 0.5, 0.15), 10 if clone else 18, Vector2(14, 9))
+	cabelo.position = Vector2(0, -104)
+	add_child(cabelo)
+	cometa = Vfx.quadro(Vfx.ORBE, Vector2(230, 116), Color(0.4, 0.55, 1.0) if clone else Color(1, 0.45, 0.12), "fogo")
+	cometa.position = Vector2(0, -58)
+	cometa.visible = false
+	add_child(cometa)
 	if clone:
 		spr.material.set_shader_parameter("tinta", Color(0.35, 0.45, 0.75, 0.55))
 		spr.modulate.a = 0.75
+
+func _process(d: float) -> void:
+	var on := estado == "investida" and velocity.x * lado > 500.0
+	cometa.modulate.a = move_toward(cometa.modulate.a, 0.42 if on else 0.0, d * 7.0)
+	cometa.visible = cometa.modulate.a > 0.02
+	cometa.position.x = -lado * 26.0
+	cometa.scale.x = absf(cometa.scale.x) * lado
+	Vfx.poe(cometa, "t", te)
+	cabelo.position.x = lado * 14.0
+	cabelo.emitting = spr.visible and area.collision_layer != 0 or estado == "livre"
 
 func _opcoes() -> Array:
 	var dx: float = absf(alvo.global_position.x - global_position.x)
@@ -24,6 +44,9 @@ func _opcoes() -> Array:
 	if fase == 2:
 		op = [["investida", "investida", "corte", "cansa"], ["clones", "investida", "cansa"], ["costas", "corte", "cansa"], ["salto", "salto", "corte", "cansa"], ["raizes", "costas", "cansa"], ["clones", "salto", "cansa"], ["assobio", "corte", "cansa"], ["brasas", "investida", "cansa"], ["pegadas", "salto", "cansa"]]
 	return op
+
+func _resposta() -> Array:
+	return ["recua", "brasas", "cansa"] if fase == 1 else ["costas", "cansa"]
 
 func _e_investida(d: float) -> void:
 	var pr := 0.62 * rapido()
@@ -40,10 +63,15 @@ func _e_investida(d: float) -> void:
 		anim("investe")
 		velocity.x = lado * (720.0 if fase == 1 else 840.0)
 		_risca(d)
+		if fmod(te, 0.05) < d:
+			Vfx.jorro(get_parent(), global_position + Vector2(-lado * 20, -3), "brasa", Color(1, 0.5, 0.15), 4, 130.0, {"dir": Vector2(-lado, -0.8), "abre": 40.0, "vida": 0.5, "g": -60.0, "ext": Vector2(16, 2)})
+			Vfx.jorro(get_parent(), global_position + Vector2(-lado * 30, -20), "folha", Color(0.5, 0.6, 0.25), 1, 150.0, {"dir": Vector2(-lado, -0.6), "abre": 50.0, "vida": 0.8, "g": 260.0, "soma": false, "gira": 360.0})
 		_bate([-6, -84, 74, 72], 20.0)
 	else:
+		if te - d < pr + 0.5:
+			Efeito.solta(get_parent(), global_position + Vector2(lado * 30, 0), "poeira", {"tam": 80.0, "dur": 0.45})
 		_para(d, 3000)
-		anim("cai_fim")
+		anim("freia")
 		if te > pr + 0.72:
 			_fim()
 
@@ -65,7 +93,7 @@ func _e_corte(d: float) -> void:
 			passo = 2; te = 0.0; bateu = false
 			Som.toca("garra")
 			velocity.x = lado * 300
-			Efeito.solta(self, Vector2(0, -60), "arco", {"lado": lado, "tam": 104.0, "ang": -1.7, "cor": Color(1, 0.5, 0.2), "dur": 0.2})
+			Efeito.solta(self, Vector2(0, -60), "garra", {"lado": lado, "tam": 104.0, "ang": -1.7, "cor": Color(1, 0.5, 0.2), "dur": 0.2})
 	elif passo == 2:
 		_para(d)
 		anim("corte1")
@@ -76,7 +104,7 @@ func _e_corte(d: float) -> void:
 			_olha()
 			Som.toca("garra", 0.0, 1.15)
 			velocity.x = lado * 340
-			Efeito.solta(self, Vector2(0, -60), "arco", {"lado": lado, "tam": 112.0, "ang": -1.0, "cor": Color(1, 0.7, 0.25), "dur": 0.2})
+			Efeito.solta(self, Vector2(0, -60), "garra", {"lado": lado, "tam": 112.0, "ang": -1.0, "cor": Color(1, 0.7, 0.25), "dur": 0.2})
 	else:
 		_para(d)
 		anim("corte2")
@@ -103,8 +131,8 @@ func _e_salto(d: float) -> void:
 			velocity.x = 0
 			mundo.treme(7.0)
 			Som.toca("impacto")
-			Efeito.solta(get_parent(), global_position, "poeira", {"tam": 80.0, "dur": 0.5})
-			Efeito.solta(get_parent(), global_position + Vector2(0, -4), "anel", {"tam": 80.0, "cor": Color(1, 0.5, 0.2), "dur": 0.25})
+			Vfx.impacto(get_parent(), global_position, Color(1, 0.5, 0.2))
+			Vfx.jorro(get_parent(), global_position, "folha", Color(0.45, 0.6, 0.25), 9, 300.0, {"abre": 60.0, "vida": 0.9, "g": 420.0, "soma": false, "gira": 360.0, "ext": Vector2(40, 2)})
 	else:
 		anim("cai_fim")
 		if te > 0.42 * rapido():
@@ -112,9 +140,13 @@ func _e_salto(d: float) -> void:
 
 func _e_raizes(d: float) -> void:
 	_para(d, 3000)
-	anim("raiz")
+	anim("raiz_prep" if te < 0.30 else "raiz")
 	if te - d <= 0.0:
 		Som.toca("rosna")
+	if _passou(0.30, d):      # os punhos batem no chao
+		mundo.treme(4.0)
+		Som.toca("impacto", -7.0, 1.2)
+		Vfx.impacto(get_parent(), global_position + Vector2(lado * 34, 0), Color(0.45, 1, 0.4), 0.7, "mata")
 	var n := 3 if fase == 1 else 5
 	var cada := 0.36
 	if passo < n and te > 0.35 + passo * cada:
@@ -128,11 +160,14 @@ func _e_raizes(d: float) -> void:
 ## O assobio: quem o escuta se perde. Dois caititus de espirito cruzam a clareira, um de cada vez; da para pular, aparar ou esquivar.
 func _e_assobio(d: float) -> void:
 	_para(d, 3000)
-	anim("ri" if passo == 0 else "raiz")
+	anim("assobia" if passo == 0 else "ri")
 	if passo == 0:
 		if te - d <= 0.0:
 			Som.toca("assobio", -2.0)
-			Efeito.solta(get_parent(), centro() + Vector2(0, -40), "anel", {"tam": 300.0, "cor": Color(0.45, 1, 0.55), "dur": 1.0})
+			_olha()
+		if fmod(te, 0.17) < d:      # ondas do som, finas, saindo da boca
+			Efeito.solta(get_parent(), global_position + Vector2(lado * 34, -96), "anel", {"tam": 44.0 + te * 60.0, "cor": Color(0.45, 1, 0.55, 0.8), "dur": 0.55, "materia": "mata"})
+			Vfx.jorro(get_parent(), global_position + Vector2(lado * 34, -96), "folha", Color(0.45, 0.65, 0.25), 2, 260.0, {"dir": Vector2(lado, -0.2), "abre": 35.0, "vida": 0.9, "g": 120.0, "soma": false, "gira": 360.0})
 		if te > 0.7:
 			passo = 1; te = 0.0
 			var s := signf(alvo.global_position.x - (esq + dir) * 0.5)
@@ -148,7 +183,8 @@ func _e_assobio(d: float) -> void:
 ## Fogo dos cabelos: tres brasas sobem e caem onde o chao brilha. Aparadas, voltam para ele.
 func _e_brasas(d: float) -> void:
 	_para(d, 3000)
-	anim("clone")
+	var nl := fmod(te - 0.5, 0.3)
+	anim("fogo1" if te > 0.5 and nl < 0.17 and te < 0.5 + (3 if fase == 1 else 4) * 0.3 else ("fogo0" if te < 0.5 + (2 if fase == 1 else 3) * 0.3 else "fogo1"))
 	if te - d <= 0.0:
 		_olha()
 		Som.toca("rosna", 0.0, 1.3)
@@ -156,10 +192,10 @@ func _e_brasas(d: float) -> void:
 	if passo < n and te > 0.5 + passo * 0.3:
 		var alvo_x := clampf(alvo.global_position.x + [0.0, 110.0, -110.0, 0.0][passo], esq + 30, dir - 30)
 		passo += 1
-		var de := centro() + Vector2(0, -62)
+		var de := global_position + Vector2(lado * 40, -128)
 		var t := 1.05
 		var p := Projetil.new()
-		p.setup("bola", de, Vector2((alvo_x - de.x) / t, (chao_y - 14 - de.y - 0.5 * 900.0 * t * t) / t), 14.0, false, {"g": 900.0, "tam": 11.0, "cor": Color(1, 0.5, 0.15), "marca": Vector2(alvo_x, chao_y), "voo": t})
+		p.setup("bola", de, Vector2((alvo_x - de.x) / t, (chao_y - 14 - de.y - 0.5 * 900.0 * t * t) / t), 14.0, false, {"g": 900.0, "tam": 13.0, "cor": Color(1, 0.5, 0.15), "marca": Vector2(alvo_x, chao_y), "voo": t})
 		get_parent().add_child(p)
 		Som.toca("investida", -8.0, 1.6)
 	if te > 0.5 + n * 0.3 + 0.7:
@@ -171,6 +207,8 @@ func _e_pegadas(d: float) -> void:
 		_para(d, 3000)
 		anim("clone")
 		spr.material.set_shader_parameter("some", clampf(te / 0.4, 0, 1))
+		if te - d <= 0.0:
+			Vfx.folhas(get_parent(), centro())
 		if te > 0.42:
 			passo = 1; te = 0.0
 			area.collision_layer = 0
@@ -190,6 +228,7 @@ func _e_pegadas(d: float) -> void:
 		if te > 0.95:
 			passo = 2; te = 0.0
 			Som.toca("clone", -3.0, 1.3)
+			Vfx.folhas(get_parent(), centro(), Color(0.7, 0.5, 0.18), 14)
 			Efeito.solta(get_parent(), centro(), "alerta", {"tam": 46.0, "dur": 0.5, "cor": Color(1, 0.4, 0.2)})
 	elif passo == 2:
 		velocity = Vector2.ZERO
@@ -203,7 +242,7 @@ func _e_pegadas(d: float) -> void:
 			spr.material.set_shader_parameter("some", 0.0)
 			Som.toca("garra")
 			velocity.x = lado * 480
-			Efeito.solta(self, Vector2(0, -60), "arco", {"lado": lado, "tam": 110.0, "ang": -1.0, "cor": Color(1, 0.55, 0.2), "dur": 0.2})
+			Efeito.solta(self, Vector2(0, -60), "garra", {"lado": lado, "tam": 110.0, "ang": -1.0, "cor": Color(1, 0.55, 0.2), "dur": 0.2})
 	else:
 		_para(d)
 		anim("corte2")
@@ -236,6 +275,7 @@ func _e_clones(d: float) -> void:
 			k.esq = esq; k.dir = dir; k.chao_y = chao_y
 			k.position = Vector2(xs[i], chao_y - 2)
 			get_parent().add_child(k)
+			Vfx.folhas(get_parent(), k.position + Vector2(0, -58), Color(0.3, 0.5, 0.6), 14)
 			k.fila = [["investida", "corte", "salto"].pick_random(), "some"]
 			k.muda("clone_nasce")
 			k.te = -0.4 * i
@@ -254,6 +294,8 @@ func _e_costas(d: float) -> void:
 		_para(d, 3000)
 		anim("clone")
 		spr.material.set_shader_parameter("some", clampf(te / 0.35, 0, 1))
+		if te - d <= 0.0:
+			Vfx.folhas(get_parent(), centro())
 		if te > 0.36:
 			passo = 1; te = 0.0
 			area.collision_layer = 0
@@ -263,6 +305,7 @@ func _e_costas(d: float) -> void:
 			global_position = Vector2(clampf(x, esq + 50, dir - 50), chao_y - 1)
 			reset_physics_interpolation()
 			Som.toca("clone", -3.0, 1.3)
+			Vfx.folhas(get_parent(), centro(), Color(0.7, 0.5, 0.18), 14)
 			Efeito.solta(get_parent(), centro(), "alerta", {"tam": 46.0, "dur": 0.5, "cor": Color(1, 0.4, 0.2)})
 	elif passo == 1:
 		velocity = Vector2.ZERO
@@ -276,7 +319,7 @@ func _e_costas(d: float) -> void:
 			passo = 2; te = 0.0; bateu = false
 			Som.toca("garra")
 			velocity.x = lado * 380
-			Efeito.solta(self, Vector2(0, -60), "arco", {"lado": lado, "tam": 110.0, "ang": -1.7, "cor": Color(1, 0.4, 0.2), "dur": 0.2})
+			Efeito.solta(self, Vector2(0, -60), "garra", {"lado": lado, "tam": 110.0, "ang": -1.7, "cor": Color(1, 0.4, 0.2), "dur": 0.2})
 	else:
 		_para(d)
 		anim("corte1")

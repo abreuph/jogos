@@ -597,7 +597,7 @@ func _fase2() -> void:
 	Efeito.solta(self, chefe.centro(), "anel", {"tam": 260.0, "cor": Color(1, 0.45, 0.15), "dur": 0.8})
 	Som.toca("rugido", 0.0, 1.15)
 	treme(10.0)
-	_cheia(0.85)
+	_cheia(0.75)
 	await dialogo(bid + "_fase2")
 	uira.invul = 0.8
 	Som.musica(bid + "2")

@@ -17,6 +17,9 @@ POSES = {
  'pula': [(410, 590, 165, 40, .9, .9, A, 1), (226, 636, 160, 36, 1.05, 1, A, 1)],
  'cai': [(172, 556, 135, 28, 1.15, .82, A, 1), (204, 636, 150, 28, 1.2, 1, A, 1)],
  'prepara': [(434, 602, 90, 0, 1.27, .86, C, 0)],
+ 'n_c_alto': [(474, 705, 90, 0, 1.10, .86, C, 1), (157, 684, 115, 0, 1.25, 1, C, 1)], 'n_c_meio': [(518, 713, 90, 0, 1.08, .86, C, 1), (157, 701, 115, 0, 1.22, 1, C, 1)],
+ 'n_c_fim': [(486, 680, 90, 0, 1.12, .86, C, 1), (140, 666, 118, 0, 1.25, 1, C, 1)], 'n_bate': [(497, 703, 90, 0, 1.08, .86, C, 1), (180, 700, 110, 0, 1.22, 1, C, 1)],
+ 'n_fogo0': [(469, 715, 90, 0, 1.05, .86, C, 1)], 'n_assobia': [(480, 705, 90, 0, 1.05, .86, C, 1)],
  'raiz': [(198, 638, 172, 52, 1.2, 1, A, 1)], 'purifica': [(262, 660, 175, 52, 1.2, 1, A, 1)], 'tonto': [(238, 640, 180, 62, 1.2, .9, A, 0)]}
 _pe = None
 def peca():
@@ -36,6 +39,7 @@ def vira(pose, im):
     chao = {'prepara': 672, 'livre': 788}.get(pose, chao)
     tras, frente = np.zeros_like(im), np.zeros_like(im)
     for x, y, d, giro, e, tom, solo, fr in POSES[pose]:
+        if pose[:2] == 'n_': y = chao - SOLA * e + 9      # corta a canela onde o tornozelo novo comeca
         r = np.radians(d); m = ((xx - x) * cos(r) + (yy - y) * sin(r) > 0) & (np.hypot(xx - x, yy - y) < 135)
         if pose == 'investe' and x > 300: m = (xx > 340) & (xx < 393) & (yy > 588) & (yy < 640)
         if pose == 'prepara': m = (xx > 368) & (xx < 530) & (yy < 690) & (yy > np.where(xx < 436, 606 - 20 * np.abs((xx - 372) % 26 / 13 - 1), 602))
@@ -47,6 +51,10 @@ def vira(pose, im):
         if fr: frente = sobre(frente, p)
         else: tras = sobre(tras, p)
     c = im.copy(); c[..., :3] *= c[..., 3:] / 255; o = sobre(sobre(tras, frente), c); a = np.maximum(o[..., 3:], 1) / 255; o[..., :3] = np.clip(o[..., :3] / a, 0, 255); return maior(o)
+def sem_ponta(n, im):
+    """Peito do pe antigo que sobrava na frente do tornozelo."""
+    if n == 'n_assobia': im[704:, 508:, 3] = 0
+    return im
 if __name__ == '__main__':
     from monta import PES, SEM, SO_MAIOR
     W = Image.new('RGB', (5 * 480, 3 * 480), (90, 104, 104))

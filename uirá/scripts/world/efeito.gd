@@ -9,6 +9,9 @@ var tam := 100.0
 var ang := 0.0
 var lado := 1.0
 var pts: Array = []
+var materia := ""
+var _q: Sprite2D
+var _t0 := 0.0
 
 static func solta(pai: Node, onde: Vector2, tp: String, op := {}) -> Efeito:
 	var e := Efeito.new()
@@ -21,21 +24,59 @@ static func solta(pai: Node, onde: Vector2, tp: String, op := {}) -> Efeito:
 	return e
 
 func _ready() -> void:
-	var m := CanvasItemMaterial.new()
-	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD if tipo != "poeira" else CanvasItemMaterial.BLEND_MODE_MIX
-	m.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED if tipo != "poeira" else CanvasItemMaterial.LIGHT_MODE_NORMAL
-	material = m
-	if tipo in ["faisca", "poeira", "essencia"]:
-		for i in (14 if tipo != "poeira" else 7):
-			var a := randf() * TAU
-			var v := randf_range(0.35, 1.0) * tam
-			pts.append([Vector2.from_angle(a) * v * (Vector2(1, 0.4) if tipo == "poeira" else Vector2.ONE), randf_range(1.0, 3.0)])
+	material = Util.aditivo()
+	_t0 = randf() * 10.0
+	match tipo:
+		"arco":
+			_q = Vfx.quadro(Vfx.ARCO, Vector2.ONE * tam * 2.2, cor, materia)
+			_q.scale.x *= lado
+			_q.rotation = (ang + 1.25) * lado
+			add_child(_q)
+			Vfx.jorro(get_parent(), position + Vector2(lado * tam * 0.55, 0), "brasa", cor, 9, tam * 2.4, {"dir": Vector2(lado, 0.2), "abre": 55.0, "vida": 0.35, "tam": 0.8, "freio": 160.0, "ext": Vector2(tam * 0.25, tam * 0.4)})
+		"garra":      # tres riscos de unha
+			_q = Vfx.quadro(Vfx.GARRA, Vector2.ONE * tam * 2.2, cor, materia)
+			_q.scale.x *= lado
+			_q.rotation = (ang + 1.25) * lado
+			add_child(_q)
+			Vfx.jorro(get_parent(), position + Vector2(lado * tam * 0.6, 0), "brasa", cor, 14, tam * 3.0, {"dir": Vector2(lado, 0.35), "abre": 42.0, "vida": 0.4, "tam": 0.9, "g": 300.0, "ext": Vector2(tam * 0.2, tam * 0.45)})
+		"onda_chao":      # anel visto de lado, deitado no piso
+			_q = Vfx.quadro(Vfx.ANEL, Vector2(tam * 2.4, tam * 2.4), cor, materia)
+			_q.scale.y *= 0.22
+			add_child(_q)
+		"anel":
+			_q = Vfx.quadro(Vfx.ANEL, Vector2.ONE * tam * 2.1, cor, materia)
+			add_child(_q)
+			if tam > 70.0:
+				Vfx.jorro(get_parent(), position, "brasa", cor, int(minf(tam * 0.14, 40.0)), tam * 2.6, {"vida": dur * 1.3, "freio": tam * 2.0, "ext": Vector2(8, 8)})
+		"faisca":
+			Vfx.jorro(get_parent(), position, "brasa", cor, 14, tam * 5.0, {"vida": 0.32, "freio": tam * 6.0, "g": 260.0})
+			Vfx.jorro(get_parent(), position, "estrela", Color(cor.lerp(Color.WHITE, 0.6), 1), 2, 6.0, {"vida": 0.16, "tam": clampf(tam / 26.0, 1.2, 4.5), "ext": Vector2(2, 2)})
+		"essencia":
+			Vfx.jorro(get_parent(), position, "brasa", cor, 22, tam * 1.9, {"vida": dur * 1.5, "freio": tam * 1.6, "g": -90.0, "tam": 0.8, "ext": Vector2(10, 10)})
+			Vfx.jorro(get_parent(), position, "estrela", cor, 5, tam * 1.2, {"vida": dur * 1.6, "freio": tam, "g": -60.0, "tam": 0.9})
+		"poeira":
+			Vfx.jorro(get_parent(), position, "fumaca", Color(0.46, 0.43, 0.35, 0.6), int(clampf(tam * 0.12, 4, 16)), tam * 1.5, {"dir": Vector2.UP, "abre": 82.0, "vida": dur * 1.5, "freio": tam * 2.2, "soma": false, "ext": Vector2(tam * 0.3, 2), "z": 11})
+			if tam > 60.0:
+				Vfx.jorro(get_parent(), position, "brasa", Color(0.32, 0.29, 0.24), int(tam * 0.1), tam * 3.2, {"dir": Vector2.UP, "abre": 50.0, "vida": 0.6, "g": 900.0, "soma": false, "ext": Vector2(tam * 0.3, 2), "z": 11})
+		"alerta":
+			Vfx.jorro(self, Vector2.ZERO, "estrela", Color(cor.lerp(Color.WHITE, 0.35), 1), 1, 0.0, {"vida": dur * 1.2, "tam": tam / 9.0, "ext": Vector2.ZERO})
+	if _q:
+		_atualiza()
+
+func _atualiza() -> void:
+	var k := clampf(t / dur, 0, 1)
+	Vfx.poe(_q, "k", k)
+	Vfx.poe(_q, "t", _t0 + t)
+	Vfx.poe(_q, "forca", 1.0 - smoothstep(0.55, 1.0, k))
 
 func _process(d: float) -> void:
 	t += d
-	if t >= dur:
+	if t >= dur and (tipo != "alerta" or t > dur * 1.6):
 		queue_free()
-	queue_redraw()
+	if _q:
+		_atualiza()
+	elif tipo in ["estocada", "feixe", "guarda", "alerta"]:
+		queue_redraw()
 
 func _draw() -> void:
 	var k := clampf(t / dur, 0, 1)
@@ -47,34 +88,6 @@ func _draw() -> void:
 				var c0 := tam * (0.15 + 0.3 * k) + absf(i - 2) * 8.0
 				var c1 := tam * (1.0 + 0.12 * k) - absf(i - 2) * tam * 0.16
 				_risco(Vector2(c0 * lado, y), Vector2(c1 * lado, y * 0.15), 5.0 * f, cor)
-		"arco":
-			var n := 18
-			for camada in 3:
-				var ext := PackedVector2Array(); var r := tam * (1.0 - camada * 0.07)
-				for i in n + 1:
-					var u := float(i) / n
-					ext.append(Vector2.from_angle(lerpf(ang, ang + 2.5, u)) * r)
-				for i in range(n, -1, -1):
-					var u := float(i) / n
-					ext.append(Vector2.from_angle(lerpf(ang, ang + 2.5, u)) * (r - sin(u * PI) * tam * 0.34 * f - 0.5))
-				for i in ext.size():
-					ext[i].x *= lado
-				draw_colored_polygon(ext, Color(cor, 0.32 * f)) if f > 0.06 else null
-		"faisca":
-			for p in pts:
-				var a: Vector2 = p[0] * (0.25 + 0.75 * sqrt(k))
-				_risco(a * 0.7, a, p[1] * f + 0.5, cor)
-		"essencia":
-			for p in pts:
-				var a: Vector2 = p[0] * sqrt(k) - Vector2(0, 40 * k)
-				draw_rect(Rect2(a.round(), Vector2(2, 2)), Color(cor, f))
-		"poeira":
-			for p in pts:
-				var a: Vector2 = p[0] * sqrt(k) - Vector2(0, 8 * k)
-				draw_circle(a.round(), (3.0 + p[1] * 2.0) * (0.5 + k * 0.6), Color(0.45, 0.42, 0.34, 0.35 * f))
-		"anel":
-			draw_arc(Vector2.ZERO, tam * sqrt(k), 0, TAU, 48, Color(cor, f), 6.0 * f + 1.0)
-			draw_arc(Vector2.ZERO, tam * sqrt(k) * 0.82, 0, TAU, 48, Color(cor, f * 0.4), 3.0 * f + 1.0)
 		"feixe":
 			_risco(Vector2(0, -tam), Vector2(0, 0), 16 * f + 1, cor)
 			_risco(Vector2(0, -tam), Vector2(0, 0), 5 * f + 1, Color.WHITE)

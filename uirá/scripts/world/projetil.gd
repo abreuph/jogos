@@ -23,9 +23,15 @@ var folha := ""
 var anim := ""
 var indefensavel := false
 var encanta := 0.0       # deixa as pernas pesadas por tantos segundos
+var forma := ""          # pedra ou carta: desenho proprio no lugar do orbe
 var falso := false       # ilusao: assusta e nao fere
 var spr: Node2D
 var post := 16.0
+var materia := ""        # fogo, agua, magia, mata ou terra; vazio: a cor decide
+var _q: Sprite2D
+var _m: Sprite2D         # marca do aviso no chao
+var _p: CPUParticles2D
+var _cor := Color.BLACK
 var _luz: PointLight2D
 
 func setup(tp: String, onde: Vector2, v: Vector2, dn: float, amigo := false, op := {}) -> void:
@@ -42,15 +48,25 @@ func setup(tp: String, onde: Vector2, v: Vector2, dn: float, amigo := false, op 
 		set(k, op[k])
 
 func _ready() -> void:
+	if materia == "":
+		materia = Vfx.materia_de(cor)
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	match tipo:
 		"raiz":
-			var s := Sprite2D.new()
-			s.texture = load("res://assets/environments/lanca_raiz.png")
-			s.centered = false
-			s.offset = Vector2(-s.texture.get_width() * 0.5, -s.texture.get_height() + 4)
-			s.scale = Vector2(1, 0)
-			spr = s
+			spr = Node2D.new()      # touceira: duas pontas tortas atras e a lanca no meio
+			spr.scale.y = 0
+			for r in [[-15.0, -0.34, 0.72], [16.0, 0.30, 0.82], [0.0, 0.0, 1.0]]:
+				var s := Sprite2D.new()
+				s.texture = load("res://assets/environments/lanca_raiz.png")
+				s.centered = false
+				s.offset = Vector2(-s.texture.get_width() * 0.5, -s.texture.get_height() + 4)
+				s.position.x = r[0]
+				s.rotation = r[1]
+				s.scale = Vector2.ONE * r[2] * 1.2
+				s.flip_h = r[1] > 0.0
+				if r[2] < 1.0:
+					s.modulate = Color(0.62, 0.62, 0.66)
+				spr.add_child(s)
 			add_child(spr)
 		"bicho":
 			var f := Folha.cria(folha)
@@ -63,16 +79,123 @@ func _ready() -> void:
 			_luz.position.y = -30
 			add_child(_luz)
 		"perfura":
+			_q = Vfx.quadro(Vfx.ORBE, Vector2(150, 54), cor, materia)
+			_q.scale.x *= signf(vel.x)
+			_q.position.x = -signf(vel.x) * 30.0
+			add_child(_q)
+			_rastro("brasa", 26)
 			add_child(Util.halo(cor, 120))
 			add_child(Util.luz(Color(0.4, 1, 0.65), 260))
 		"bola":
 			add_child(Util.halo(Color(cor, 0.8 if not falso else 0.35), tam * 7.0))
 			_luz = Util.luz(cor, 200, 0.8)
 			add_child(_luz)
+			_q = Vfx.quadro(Vfx.ORBE, Vector2(tam * 9.0, tam * 4.6), cor, materia)
+			_q.modulate.a = 0.42 if falso else 1.0
+			add_child(_q)
+			_rastro("gota" if materia == "agua" else ("estrela" if materia == "magia" else "brasa"), 14)
+			if forma != "":
+				_q.visible = false
+				_corpo = Sprite2D.new()
+				_corpo.texture = load("res://assets/environments/pedra.png") if forma == "pedra" else _carta()
+				_corpo.modulate = Color(1, 1, 1, 0.45) if falso else Color.WHITE
+				_corpo.z_index = 1
+				add_child(_corpo)
+			if marca.is_finite():
+				_m = Vfx.quadro(Vfx.MARCA, Vector2(74, 20), cor, materia)
+				_m.top_level = true
+				_m.z_index = 11
+				_m.global_position = marca + Vector2(0, -2)
+				add_child(_m)
+		"onda":
+			_q = Vfx.quadro(Vfx.ONDA, Vector2(tam * 2.5, tam * 1.5), cor, materia)
+			_q.scale.x *= signf(vel.x)
+			_q.position = Vector2(-signf(vel.x) * tam * 0.55, -tam * 0.75)
+			add_child(_q)
+			_luz = Util.luz(cor, tam * 5.0, 0.7)
+			_luz.position.y = -tam * 0.5
+			add_child(_luz)
+			_rastro("gota" if materia == "agua" else "brasa", 22)
+			_p.position.y = -tam * 0.4
+			_p.emission_rect_extents = Vector2(tam * 0.3, tam * 0.4)
+			_p.gravity.y = 500.0 if materia == "agua" else -140.0
 		"coluna":
 			_luz = Util.luz(cor, 300, 0.0)
 			_luz.position.y = -60
 			add_child(_luz)
+			_m = Vfx.quadro(Vfx.MARCA, Vector2(caixa.size.x * 1.5, 26), cor, materia)
+			_m.position.y = -2
+			add_child(_m)
+			var a := caixa.size.y * 1.22
+			_q = Vfx.quadro(Vfx.COLUNA, Vector2(caixa.size.x * 1.9, a), cor, materia)
+			_q.position = Vector2(caixa.get_center().x, -a * 0.5 + 4)
+			_q.modulate.a = 0.4 if falso else 1.0
+			_q.visible = false
+			add_child(_q)
+	if tipo == "raiz":
+		_m = Vfx.quadro(Vfx.MARCA, Vector2(78, 24), Color(1, 0.3, 0.15), "fogo")
+		_m.position.y = -2
+		add_child(_m)
+
+var _corpo: Sprite2D
+static var _tc: ImageTexture
+## Carta do Boto: branca, borda rosa e um losango no meio.
+static func _carta() -> ImageTexture:
+	if _tc == null:
+		var i := Image.create(16, 22, false, Image.FORMAT_RGBA8)
+		i.fill(Color(0.35, 0.05, 0.28))
+		i.fill_rect(Rect2i(1, 1, 14, 20), Color(1.0, 0.55, 0.85))
+		i.fill_rect(Rect2i(3, 3, 10, 16), Color(1.0, 0.95, 0.98))
+		for y in 9:
+			var w := 4 - absi(y - 4)
+			i.fill_rect(Rect2i(8 - w, 7 + y, maxi(w * 2, 1), 1), Color(0.85, 0.12, 0.45))
+		_tc = ImageTexture.create_from_image(i)
+	return _tc
+
+func _rastro(img: String, n: int) -> void:
+	_p = Vfx.particulas(img, cor, n, 0.45)
+	_p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	_p.emission_rect_extents = Vector2(tam * 0.4, tam * 0.4)
+	_p.initial_velocity_max = 34.0
+	_p.gravity = Vector2(0, 160.0 if materia == "agua" else -60.0)
+	_p.scale_amount_min = 0.4
+	_p.scale_amount_max = 1.0 if img != "estrela" else 0.8
+	add_child(_p)
+
+## Leva o tempo e a forca do golpe para o desenho.
+func _process(_d: float) -> void:
+	if _m:
+		var c := clampf(t / (voo if tipo == "bola" else espera), 0, 1)
+		_m.visible = t < (voo if tipo == "bola" else espera)
+		Vfx.poe(_m, "k", c)
+		Vfx.poe(_m, "t", t)
+	if _q == null:
+		return
+	if cor != _cor:
+		_cor = cor
+		Vfx.pinta(_q, cor, materia)
+		if _p:
+			_p.color = cor
+	Vfx.poe(_q, "t", t)
+	if _corpo:
+		_corpo.rotation = t * (3.0 if forma == "pedra" else 11.0) * (1.0 if vel.x >= 0.0 else -1.0)
+		if forma == "carta":
+			_corpo.scale.x = 0.35 + 0.65 * absf(cos(t * 9.0))
+	match tipo:
+		"coluna":
+			_q.visible = t >= espera
+			var k := smoothstep(0.0, 0.10, t - espera)
+			Vfx.poe(_q, "k", k)
+			Vfx.poe(_q, "forca", 1.0 - clampf((t - espera - dur) / 0.25, 0, 1))
+		"bola":
+			_q.rotation = vel.angle()
+			_q.position = -vel.normalized() * tam * 2.16
+			Vfx.poe(_q, "forca", minf((t + 0.02) / 0.08, 1.0))
+		"onda":
+			Vfx.poe(_q, "k", minf(t / 0.10, 1.0))
+			Vfx.poe(_q, "forca", clampf((dur - t) / 0.25, 0, 1))
+		"perfura":
+			Vfx.poe(_q, "forca", clampf((0.75 - t) / 0.2, 0, 1))
 
 func _physics_process(d: float) -> void:
 	t += d
@@ -84,7 +207,11 @@ func _p_raiz(d: float) -> void:
 		return
 	if t - d < espera:
 		Som.toca("raiz", -5.0)
-	var k := minf((t - espera) / 0.09, 1.0) * (1.0 - clampf((t - espera - 0.55) / 0.25, 0, 1))
+		Efeito.solta(get_parent(), position, "poeira", {"tam": 64.0, "dur": 0.4})
+		Vfx.jorro(get_parent(), position, "folha", Color(0.45, 0.6, 0.25), 7, 260.0, {"abre": 50.0, "vida": 0.8, "g": 520.0, "soma": false, "gira": 360.0})
+		Vfx.jorro(get_parent(), position, "brasa", Color(0.34, 0.27, 0.2), 10, 430.0, {"dir": Vector2.UP, "abre": 34.0, "vida": 0.7, "g": 1100.0, "tam": 1.8, "soma": false, "ext": Vector2(18, 2)})
+	var q := (t - espera) / 0.16      # brota com repique
+	var k := (1.0 + 0.16 * sin(clampf((q - 0.6) * 2.5, 0.0, 1.0) * PI)) * minf(q / 0.6, 1.0) * (1.0 - clampf((t - espera - 0.55) / 0.25, 0, 1))
 	spr.scale.y = k
 	if t < espera + 0.4:
 		_bate(Rect2(global_position + caixa.position, caixa.size), true)
@@ -97,6 +224,10 @@ func _p_coluna(d: float) -> void:
 		return
 	if t - d < espera:
 		Som.toca("raiz" if cor.b < 0.6 else "onda", -5.0)
+		if materia == "agua":
+			Vfx.espirro(get_parent(), position, 0.9)
+		else:
+			Vfx.jorro(get_parent(), position, "brasa", cor, 14, caixa.size.y * 2.2, {"abre": 22.0, "vida": 0.6, "g": 260.0, "ext": Vector2(caixa.size.x * 0.4, 3)})
 	_luz.energy = maxf(0.0, 1.0 - (t - espera - dur) * 4.0)
 	if t < espera + dur and not falso:
 		_bate(Rect2(global_position + caixa.position, caixa.size), true)
@@ -136,6 +267,10 @@ func _p_bola(d: float) -> void:
 
 func _estoura() -> void:
 	Efeito.solta(get_parent(), position, "faisca", {"tam": tam * 3.5, "cor": cor, "dur": 0.3})
+	if materia == "agua":
+		Vfx.espirro(get_parent(), position, 0.4)
+	if materia == "fogo" and marca.is_finite():      # a brasa que cai levanta labareda
+		Vfx.jorro(get_parent(), position, "brasa", cor, 16, 240.0, {"dir": Vector2.UP, "abre": 28.0, "vida": 0.55, "g": -120.0, "tam": 1.5, "ext": Vector2(10, 2)})
 	if tam > 9.0:
 		Som.toca("impacto", -16.0, 1.6)
 	queue_free()
@@ -210,49 +345,12 @@ func _bate(r: Rect2, firme := false) -> void:
 
 func _draw() -> void:
 	match tipo:
-		"raiz":
-			if t < espera:
-				_aviso(t / espera, 22.0, Color(1, 0.25, 0.15))
-		"coluna":
-			var meia := caixa.size.x * 0.5
-			if t < espera:
-				_aviso(t / espera, meia, cor)
-				return
-			var k := minf((t - espera) / 0.1, 1.0) * (1.0 - clampf((t - espera - dur) / 0.25, 0, 1))
-			var h := caixa.size.y * k
-			for i in 9:
-				var x := (i - 4) * meia / 4.5
-				var a := h * (1.0 - 0.45 * absf(i - 4) / 4.0) * (0.85 + 0.15 * sin(t * 30.0 + i * 2.1))
-				var w := meia * 0.42
-				draw_colored_polygon(PackedVector2Array([Vector2(x - w, 0), Vector2(x - w * 0.5, -a * 0.6), Vector2(x + sin(t * 20 + i) * 4, -a - 1), Vector2(x + w * 0.5, -a * 0.6), Vector2(x + w, 0)]), Color(cor.lerp(Color.WHITE, 0.55 - 0.13 * absf(i - 4)), 0.5 * k * (0.4 if falso else 1.0))) if a > 3.0 else null
 		"choque":
 			for k in 4:
 				var pts := PackedVector2Array()
 				for i in int(caixa.size.x / 12.0) + 1:
 					pts.append(Vector2(caixa.position.x + i * 12.0, -randf() * 22.0 + 6.0))
 				draw_polyline(pts, Color(cor.lerp(Color.WHITE, 0.4), 0.9), 2.0)
-		"perfura":
-			var s := signf(vel.x)
-			draw_colored_polygon(PackedVector2Array([Vector2(34 * s, 0), Vector2(-4 * s, -8), Vector2(-60 * s, 0), Vector2(-4 * s, 8)]), Color(0.6, 1, 0.8, 0.9 - t))
-		"bola":
-			if marca.is_finite():
-				var o := marca - position
-				var k := clampf(t / voo, 0, 1)
-				draw_rect(Rect2(o + Vector2(-26 * (1.2 - 0.6 * k), -3), Vector2(52 * (1.2 - 0.6 * k), 3)), Color(cor, 0.35 + 0.5 * absf(sin(t * 18))))
-			var a := vel.normalized() if vel.length() > 1.0 else Vector2.RIGHT
-			var n := a.orthogonal()
-			var op := 0.45 if falso else 1.0
-			draw_colored_polygon(PackedVector2Array([a * tam, n * tam * 0.8, -a * tam * (2.6 + 0.5 * sin(t * 40)), -n * tam * 0.8]), Color(cor, 0.75 * op))
-			draw_circle(Vector2.ZERO, tam * 0.75, Color(cor.lerp(Color.WHITE, 0.45), op))
-			draw_circle(a * tam * 0.2, tam * 0.4, Color(1, 1, 0.95, op))
-		"onda":
-			var s := signf(vel.x)
-			var f := clampf((dur - t) / 0.25, 0, 1) * minf(t / 0.08, 1.0)
-			for i in 4:
-				var h := tam * f * (1.0 - i * 0.2) * (0.9 + 0.1 * sin(t * 32 + i))
-				var x := -s * i * 15.0
-				if h > 2.0:
-					draw_colored_polygon(PackedVector2Array([Vector2(x - s * 26, 0), Vector2(x - s * 4, -h * 0.75), Vector2(x + s * 14, -h), Vector2(x + s * 8, -h * 0.5), Vector2(x + s * 17, 0)]), Color(cor.lerp(Color.WHITE, 0.3 - i * 0.08), 0.8 - i * 0.16))
 		"pegada":      # pe descalco em brasa: calcanhar atras, dedos na frente (vel.x)
 			if t < espera:
 				return
@@ -264,8 +362,3 @@ func _draw() -> void:
 			draw_circle(Vector2(6 * s, -4), 5.0, c)
 			for i in 4:
 				draw_circle(Vector2((13 - i * 0.8) * s, -7 + i * 2.2), 1.8, c)
-
-func _aviso(k: float, meia: float, c: Color) -> void:
-	draw_rect(Rect2(-meia * k, -3, 2 * meia * k, 3), Color(c, 0.4 + 0.5 * absf(sin(t * 22))))
-	for i in 4:
-		draw_rect(Rect2((randf() - 0.5) * 2 * meia, -randf() * 18, 2, 2), Color(c.lerp(Color(0.6, 0.4, 0.25), 0.5), k))

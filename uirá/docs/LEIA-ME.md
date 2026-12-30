@@ -29,6 +29,9 @@ Cada fase tem 3 ou 4 santuários em área segura, baús, 3 memórias, um persona
 - **Distrito:** jatos, prensas, plataformas móveis e braseiros que só a Chama acende. O Boitatá luta em duas formas: serpente de fogo e fogo espiritual.
 - **Porto:** maré que sobe e desce, correnteza, boias e trechos submersos. O canto da Iara pesa as pernas por alguns segundos; a Máscara Espiritual encurta esse tempo.
 - **Ponta Negra:** espelhos que levam a outro cômodo, chão falso, pontes ocultas e placas para o reflexo. O Boto troca de lugar com os clones.
+- **Arena da Iara:** rio raso que responde a passos e golpes. As vitórias-régias boiam e, quando uma onda passa por baixo, jogam Uirá para o alto sem ferir. Os sinos do barco calam o canto dela (11 s de descanso).
+- **Arena do Boto:** salão alagado. Um golpe derruba o lustre em cima de quem estiver embaixo (volta em 16 s). A água entrega o verdadeiro: as cópias não têm reflexo nem fazem onda.
+- **Revide dos chefes:** depois de 5 golpes seguidos (4 na segunda forma), o chefe responde com um golpe avisado, no máximo a cada 6 s.
 
 Também há menu com 3 arquivos, abertura ilustrada, evolução, viagem entre santuários, bestiário, essência perdida na morte e salvamento com cópia de segurança.
 

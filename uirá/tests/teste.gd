@@ -10,7 +10,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var a := OS.get_cmdline_user_args()
 	Jogo.teste = true
-	seed(11)
+	seed(int(OS.get_environment("SEM")) if OS.has_environment("SEM") else 11)
 	for x in a:
 		if x.begins_with("fotos="):
 			pasta = x.substr(6)
@@ -198,6 +198,9 @@ func anda_ate(x: float, briga := true, limite := 2400, pula_buraco := true) -> b
 		await quadros(1)
 	vai_dir(0)
 	print("  info parou em x=%.1f y=%.1f estado=%s" % [u.position.x / 32, u.position.y / 32, u.estado])
+	var am = ameaca()
+	if am != null:
+		print("  info ameaca: %s %s em x=%.1f y=%.1f vida %.0f" % [am.especie, am.estado, am.position.x / 32, am.position.y / 32, am.vida])
 	return false
 
 func fecha_dialogos(limite := 900) -> void:
@@ -503,6 +506,8 @@ func caso_combate() -> void:
 						i = q
 		vai_dir(0)
 		ok(visto.has("prepara") and visto.has("ataca"), "%s detecta e ataca %s" % [esp, visto.keys()])
+		if is_instance_valid(i) and i.estado != "morto":
+			print("  info %s sobrou: vida %.0f, estado %s, a %.0f x %.0f px; uira %s, vida %.0f, folego %.0f, n %d" % [esp, i.vida, i.estado, i.global_position.x - u.global_position.x, i.global_position.y - u.global_position.y, u.estado, u.vida, u.folego, n])
 		ok(u.estado != "morto" and Jogo.dados.essencia > e0, "%s derrotado (+%d), menor vida %.0f" % [esp, Jogo.dados.essencia - e0, menor])
 		if u.estado == "morto":
 			return
@@ -1988,6 +1993,14 @@ func caso_chefao() -> void:
 func _saida(r: String) -> void:
 	var a := float(mapa.m.arena[1])
 	match r:
+		"mindu":
+			ok(await anda_ate(297, false, 1500), "vai ate a barreira")
+			vai_dir(1)
+			await quadros(4)
+			await toque("passo", 2)
+			await quadros(40)
+			vai_dir(0)
+			ok(u.position.x > 300 * 32, "atravessa a barreira com o Passo (x=%.1f)" % (u.position.x / 32))
 		"ducke":
 			ok(await anda_ate(290, false, 1500), "chega a muralha")
 			vai_dir(1)
@@ -2163,7 +2176,7 @@ func caso_percurso() -> void:
 							break
 						await quadros(1)
 				"espelho":
-					foi = await anda_ate(k[1], true, 2400)
+					foi = await anda_ate(k[1], true, 1500) or await anda_ate(k[1], false, 900)      # bicho no andar de baixo prende a briga: segue andando
 					await toque("interagir")
 					await quadros(70)
 					foi = foi and u.position.distance_to(Vector2(k[1] * 32, u.position.y)) > 60
@@ -2187,3 +2200,244 @@ func caso_percurso() -> void:
 				continue
 			await foto("%s_%s_falha" % [r, arg(2, "0")])
 			return
+
+## Quem so anda e aperta ataque, sem defender, esquivar nem curar: quantas lutas vence. teimoso <regiao> <semente inicial>
+func caso_teimoso() -> void:
+	var r := arg(1, "mindu")
+	var s0 := int(arg(2, "500"))
+	var v := 0
+	var ls := []
+	for sem in 4:
+		seed(s0 + sem)
+		await abre_fase(r)
+		var st: Array = mapa.m.santuarios[-1]
+		await abre_fase(r, {"santuario": st[0], "santuarios": [st[0]]})
+		var c := mapa.chefe
+		vai_dir(1)
+		for i in 900:
+			await quadros(1)
+			if mapa.na_arena:
+				break
+		vai_dir(0)
+		var n := 0
+		while n < 9000 and c.estado not in ["purifica", "livre"] and u.estado != "morto":
+			n += 1
+			if mapa.ocupado:
+				await toque("confirmar", 2)
+				await quadros(5)
+				continue
+			var dx := c.global_position.x - u.global_position.x
+			vai_dir(signf(dx) if absf(dx) > 95 or u.lado != signf(dx) else 0.0)
+			if absf(dx) < 130 and n % 8 == 0:
+				await toque("leve", 2)
+			await quadros(1)
+		vai_dir(0)
+		v += 1 if c.estado in ["purifica", "livre"] else 0
+		ls.append("%s vida %.0f chefe %.0f%%" % ["MORREU" if u.estado == "morto" else c.estado, u.vida, 100 * c.vida / c.vida_total])
+		await quadros(150)
+	print("  info so ataque em %s: %d de 4 %s" % [r, v, ls])
+	ok(true, "mediu")
+
+## Filme de um chefao: forca cada golpe e guarda um quadro a cada <passo>. filme <regiao> <golpe> [fase] [quadros] [passo]
+func caso_filme() -> void:
+	var r := arg(1, "distrito")
+	var g := arg(2, "pensa")
+	seed(5)
+	await abre_fase(r)
+	var st: Array = mapa.m.santuarios[-1]
+	await abre_fase(r, {"santuario": st[0], "santuarios": [st[0]]})
+	var c := mapa.chefe
+	vai_dir(1)
+	for i in 900:
+		await quadros(1)
+		if mapa.na_arena:
+			break
+	vai_dir(0)
+	while c.estado in ["espera", "transforma"]:
+		await toque("confirmar", 2)
+		await quadros(6)
+	if arg(3, "1") == "2":
+		c.fase = 2
+		c.comeca()
+	await quadros(70)
+	for i in 120:      # espera pisar no chao: golpe forcado no ar nao e golpe de verdade
+		if c.flutua or c.is_on_floor():
+			break
+		await quadros(1)
+	c.velocity = Vector2.ZERO
+	c.fila = []
+	c.passo = 0
+	c.some(0.0)
+	c.bateu = false
+	c.muda(g)
+	u.invul = 99.0
+	var n := int(arg(4, "24"))
+	for i in n:
+		await foto("%s_%s%s_%02d" % [r, g, arg(3, "1"), i])
+		await quadros(int(arg(5, "6")))
+		u.invul = 99.0
+	ok(true, "filme")
+
+## Objetos vivos das arenas da Iara e do Boto: sino, vitoria-regia que protege da onda, lustre que cai e volta, copias sem reflexo.
+func caso_arena_viva() -> void:
+	for r in ["porto", "ponta"]:
+		await abre_fase(r)
+		var st: Array = mapa.m.santuarios[-1]
+		await abre_fase(r, {"santuario": st[0], "santuarios": [st[0]]})
+		var c := mapa.chefe
+		vai_dir(1)
+		for i in 900:
+			await quadros(1)
+			if mapa.na_arena:
+				break
+		vai_dir(0)
+		for i in 400:
+			if not mapa.ocupado and c.estado == "pensa":
+				break
+			await toque("confirmar", 2)
+			await quadros(4)
+		var a: AguaViva = mapa.get_tree().get_nodes_in_group("agua_viva")[-1]
+		var objs := mapa.objetos.get_children()
+		var piso: float = mapa.m.arena[2] * 32.0
+		u.invul = 99.0
+		var pe := a.nivel
+		for q in 60:
+			c.muda("espera")
+			vai_dir(1 if q < 30 else -1)
+			await quadros(1)
+		vai_dir(0)
+		var mexeu := 0.0
+		for h in a.h:
+			mexeu = maxf(mexeu, absf(h))
+		ok(mexeu > 0.8, "%s: correr na agua faz onda (%.1f px)" % [r, mexeu])
+		ok(u.estado != "nada" and u.vida > 0, "%s: agua rasa nao afoga nem poe a nadar (%s)" % [r, u.estado])
+		var reg: Objeto = objs.filter(func(o): return o.o.t == "regia")[0]
+		u.position = Vector2(reg.plat.global_position.x + reg.o.w * 16, reg.plat.global_position.y - 60)
+		u.velocity = Vector2.ZERO
+		for q in 50:
+			c.muda("espera")
+			await quadros(1)
+		ok(u.is_on_floor() and u.position.y < piso - 6.0, "%s: fica de pe na tabua (%.0f px acima do piso)" % [r, piso - u.position.y])
+		u.invul = 0.0
+		var vida := u.vida
+		c.global_position.x = u.position.x + 330.0
+		c.tiro("onda", Vector2(u.position.x + 220.0, piso), Vector2(-350, 0), 20.0, {"tam": 58.0, "dur": 2.2})
+		var alto := 0.0
+		for q in 70:
+			c.muda("espera")
+			await quadros(1)
+			alto = maxf(alto, piso - u.position.y)
+		ok(alto > 100.0 and u.vida == vida, "%s: a onda joga para o alto sem ferir (%.0f px, vida %.0f de %.0f)" % [r, alto, u.vida, vida])
+		u.invul = 99.0
+		if r == "porto":
+			var s: Objeto = objs.filter(func(o): return o.o.t == "sino")[0]
+			c.passo = 0
+			c.muda("canto")
+			u.position = Vector2(s.global_position.x - 62.0, piso - 1)
+			u.velocity = Vector2.ZERO
+			u.lado = 1.0
+			await quadros(20)
+			await toque("leve", 2)
+			await quadros(24)
+			ok(s.espera > 0.0, "a lanca alcanca o sino do chao")
+			ok(c.estado == "tonto", "o sino cala o canto (%s)" % c.estado)
+			c.muda("pensa")
+			s.recebe(1, 1, u)
+			ok(c.estado == "pensa", "sino descansando nao funciona de novo")
+			c.passo = 0
+			c.fila = []
+			c.muda("fundo")
+			var some_ := false
+			var viu := false
+			for q in 330:
+				await quadros(1)
+				some_ = some_ or c.area.collision_layer == 0
+				viu = viu or is_instance_valid(c._fin)
+				if c.estado != "fundo":
+					break
+			ok(some_ and viu and c.area.collision_layer != 0 and not is_instance_valid(c._fin) and c.spr.position.y == 0.0, "mergulha, nada por baixo e volta inteira (%s)" % c.estado)
+		else:
+			var l: Objeto = objs.filter(func(o): return o.o.t == "lustre")[1]
+			c.muda("espera")
+			c.global_position.x = l.global_position.x + 30.0
+			c.estado = "cansa"
+			c.te = 0.0
+			var v0 := c.vida
+			u.position = Vector2(l.global_position.x - 90.0, piso - 1)
+			u.velocity = Vector2.ZERO
+			u.lado = 1.0
+			await quadros(10)
+			ap("pular")
+			await quadros(12)
+			await toque("leve", 2)
+			ap("pular", false)
+			await quadros(50)
+			ok(l.espera > 0.0, "a lanca alcanca o lustre num salto")
+			ok(v0 - c.vida > 60.0, "o lustre fere o Boto (%.0f)" % (v0 - c.vida))
+			for q in 1200:
+				c.muda("espera")
+				await quadros(1)
+			ok(l.espera == 0.0 and l.queda == 0 and absf(l.spr.position.y - l.base.y) < 1.0 and l.spr.modulate.a > 0.95, "o lustre volta ao lugar")
+			c.passo = 0
+			c.fila = []
+			c.muda("mascaras")
+			await quadros(50)
+			var cp := mapa.get_children().filter(func(n): return n is Chefe and n.clone)
+			ok(cp.size() == 2 and cp.all(func(n): return n.z_index > 8) and c.z_index < 8, "copias ficam acima da agua: sem reflexo (%d)" % cp.size())
+		await quadros(5)
+
+## Quadros por segundo no meio da luta das arenas com agua viva.
+func caso_fps_arena() -> void:
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	for r in ["porto", "ponta"]:
+		await abre_fase(r)
+		mapa.set_physics_process(false)
+		poe(mapa.m.arena[0] + 14, mapa.m.arena[2])
+		u.invul = 99
+		mapa.chefe.fase = 2
+		mapa.chefe.comeca()
+		await quadros(60)
+		var t0 := Time.get_ticks_usec()
+		var q := 0
+		while Time.get_ticks_usec() - t0 < 5000000:
+			await get_tree().process_frame
+			q += 1
+		ok(q / 5.0 > 60, "%s: %.0f quadros/s na luta" % [r, q / 5.0])
+
+## Custo de CPU por quadro em cada regiao (media de 300 quadros parado no ultimo santuario), por parte desligada.
+func caso_custo() -> void:
+	var r := arg(1, "porto")
+	await abre_fase(r, {"santuario": mapa_ultimo(r), "santuarios": [mapa_ultimo(r)]})
+	await quadros(90)
+	var mede := func(nome: String):      # rode com --headless --fixed-fps 60: sem espera entre quadros, o tempo e so de CPU
+		var t0 := Time.get_ticks_usec()
+		await quadros(300)
+		print("  info %-26s %.2f ms por quadro" % [nome, (Time.get_ticks_usec() - t0) / 300000.0])
+	await mede.call("tudo")
+	var grupos := {}
+	for q in mapa.find_children("*", "", true, false):
+		var k: String = q.get_script().resource_path.get_file() if q.get_script() else q.get_class()
+		if not grupos.has(k):
+			grupos[k] = []
+		grupos[k].append(q)
+	for k in grupos:
+		var p := 0
+		for q in grupos[k]:
+			p += int(q.is_processing()) + int(q.is_physics_processing()) + int(q is CPUParticles2D) + int(q is PointLight2D)
+		if p == 0:
+			continue
+		for q in grupos[k]:
+			if is_instance_valid(q):
+				q.set_process(false)
+				q.set_physics_process(false)
+				if q is CPUParticles2D or q is PointLight2D:
+					q.visible = false
+					if q is CPUParticles2D:
+						q.set_process_internal(false)
+						q.set_physics_process_internal(false)
+		await mede.call("sem " + k + " (%d)" % grupos[k].size())
+	mapa.visible = false
+	await mede.call("mapa invisivel")
+
+func mapa_ultimo(r: String) -> String:
+	return Jogo.mapa_de(r).santuarios[-1][0]

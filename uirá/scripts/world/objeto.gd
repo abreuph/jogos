@@ -16,6 +16,10 @@ var base := Vector2.ZERO
 var area: Area2D
 var peso := 0.0          # quanto a boia afundou
 var afogou := 0.0
+var viva: AguaViva       # superficie da arena
+var espera := 0.0        # descanso do sino, do lustre e do salto da vitoria-regia
+var giro_v := 0.0
+var queda := 0
 
 func _ready() -> void:
 	call("_faz_" + o.t)
@@ -121,10 +125,18 @@ func centro() -> Vector2:
 	match o.t:
 		"quebra": return global_position + Vector2(o.w * B * 0.5, -minf(o.h * B * 0.5, 50.0))
 		"braseiro": return global_position + Vector2(0, -44)
+		"sino", "lustre": return global_position + spr.position + Vector2(0, 46)
 	return global_position + Vector2(0, -30)
 
 ## Golpe de Uira em algo que nao e inimigo.
 func recebe(_dano: float, _post: float, de: Node2D) -> bool:
+	if o.t == "sino":
+		_toca_sino(de)
+		return false
+	if o.t == "lustre":
+		if queda == 0 and espera <= 0.0:
+			_solta_lustre()
+		return false
 	if o.t == "braseiro":
 		if not usado and de is Projetil and de.tipo == "bola" and Jogo.tem_poder("chama"):
 			_acende()
@@ -194,6 +206,8 @@ func _physics_process(d: float) -> void:
 	if o.t == "movel":
 		var k := 0.5 - 0.5 * cos(TAU * (Time.get_ticks_msec() * 0.0 + mapa.relogio + o.get("fase", 0.0)) / o.per)
 		plat.position = Vector2(o.get("dx", 0), o.get("dy", 0)) * B * k
+	elif o.t == "regia":
+		_regia(d, em_cima, u)
 	elif o.t == "boia":
 		peso = move_toward(peso, 1.0 if em_cima else 0.0, d * (0.55 if em_cima else 0.8))
 		plat.position.y = peso * o.get("afunda", 0.6) * B + sin(mapa.relogio * 1.6 + o.x) * 3.0
@@ -224,6 +238,129 @@ func _faz_prensa() -> void:
 
 func _faz_agua() -> void:
 	z_index = 8
+	if o.get("id", "") == "arena":      # arena: agua rasa e viva; so o desenho e as ondas, ninguem se afoga
+		viva = AguaViva.new()
+		viva.larg = o.w * B
+		viva.mapa = mapa
+		viva.nivel = -_nivel()
+		add_child(viva)
+		if mapa.id == "ponta":
+			viva.cores(Color(0.24, 0.13, 0.36), Color(1.0, 0.78, 0.97))
+
+## Vitoria-regia e tabua do salao: boiam na agua da arena, cedem com o peso e protegem das ondas rasteiras.
+func _faz_regia() -> void:
+	_tabuleiro("regia" if mapa.id == "porto" else "mesa")
+	spr.position.y = -11.0 if mapa.id == "porto" else -9.0
+	spr.modulate = Color(0.62, 0.72, 0.66) if mapa.id == "porto" else Color(0.86, 0.72, 0.86)
+	z_index = 7      # dentro da agua (8), na frente do chefe
+	plat.process_priority = 5
+
+## Sino do barco e lustre do salao: pendurados, respondem a lanca.
+func _faz_sino() -> void:
+	_pendura(Vector2(64, 74), 44.0)
+func _faz_lustre() -> void:
+	_pendura(Vector2(140, 92), 124.0)
+
+func _pendura(ferida: Vector2, dy: float) -> void:
+	z_index = 1
+	spr = Node2D.new()      # gira no gancho, la em cima
+	spr.position.y = -o.h * B
+	add_child(spr)
+	var s := Sprite2D.new()
+	s.texture = load(mapa._arte(o.t))
+	s.centered = false
+	s.offset = Vector2(-s.texture.get_width() * 0.5, 0)
+	spr.add_child(s)
+	base = spr.position
+	area = Combate.area_ferida(self, ferida, spr.position + Vector2(0, dy), Combate.C_FERIDO_INIMIGO)
+	if o.t == "lustre":
+		luz_em(-o.h * B + 50, Color(1, 0.6, 0.95), 300, 0.3)
+
+func _balanca(d: float) -> void:
+	giro_v += (-spr.rotation * 22.0 - giro_v * 0.9) * d
+	spr.rotation += giro_v * d + sin(t * 0.9 + o.x) * 0.0006
+	espera = maxf(0.0, espera - d)
+	area.collision_layer = Combate.C_FERIDO_INIMIGO if espera <= 0.0 and queda == 0 else 0      # descansando nao da golpe nem energia
+
+func _toca_sino(de: Node2D) -> void:
+	giro_v = 5.0 * signf(global_position.x - de.global_position.x)
+	if espera > 0.0:
+		Som.toca("defesa", -8.0, 0.6)
+		return
+	espera = 11.0
+	Som.toca("segredo", 2.0, 0.55)
+	mapa.treme(4.0)
+	for k in 3:
+		Efeito.solta(mapa, centro(), "anel", {"tam": 90.0 + k * 90.0, "cor": Color(1.0, 0.86, 0.5), "dur": 0.5 + k * 0.16, "materia": "magia"})
+	for n in get_tree().get_nodes_in_group("agua_viva"):
+		n.toca(global_position.x, 220.0, 4)
+	if mapa.na_arena and is_instance_valid(mapa.chefe) and mapa.chefe.has_method("ouve_sino"):
+		mapa.chefe.ouve_sino()
+
+## Corta a corrente: o lustre despenca, fere quem estiver embaixo e volta a ser erguido depois.
+func _solta_lustre() -> void:
+	if espera > 0.0 or queda != 0:
+		return
+	queda = 1
+	area.set_deferred("collision_layer", 0)
+	giro_v = 0.0
+	Som.toca("quebra", -3.0, 1.3)
+	Vfx.jorro(mapa, global_position + base, "estrela", Color(1, 0.75, 0.95), 8, 160.0, {"vida": 0.5, "g": 300.0})
+
+func _cai_lustre(d: float) -> void:
+	if queda == 0:
+		_balanca(d)
+		if spr.position.y < base.y:      # subindo de volta
+			spr.position.y = minf(base.y, spr.position.y + 90.0 * d)
+		spr.modulate.a = move_toward(spr.modulate.a, 1.0 if espera <= 0.0 else 0.0, d * 2.0)
+		if espera > 0.0 and espera - d <= 0.0:
+			spr.position.y = base.y - 90.0
+		return
+	giro_v += 1500.0 * d
+	spr.position.y += giro_v * d
+	if spr.position.y >= -176.0:
+		spr.position.y = -176.0
+		queda = 0
+		giro_v = 0.0
+		espera = 16.0
+		var onde := global_position
+		Som.toca("quebra", 3.0)
+		Som.toca("impacto", 0.0, 1.2)
+		mapa.treme(11.0)
+		Vfx.impacto(mapa, onde, Color(1, 0.65, 0.95), 1.3, "magia")
+		Vfx.espirro(mapa, onde + Vector2(0, -14), 1.8)
+		Vfx.jorro(mapa, onde + Vector2(0, -60), "estrela", Color(1, 0.8, 1), 22, 420.0, {"vida": 0.9, "g": 700.0, "ext": Vector2(60, 26)})
+		for n in get_tree().get_nodes_in_group("agua_viva"):
+			n.toca(onde.x, 320.0, 4)
+		if mapa.na_arena:
+			for c in mapa.get_children():
+				if c is Chefe and absf(c.global_position.x - onde.x) < 105.0 and c.global_position.y > onde.y - 150.0 and c.area.collision_layer != 0:
+					c.leva_lustre()
+
+func _regia(d: float, em_cima: bool, u: Uira) -> void:
+	var a: AguaViva = null
+	for n in get_tree().get_nodes_in_group("agua_viva"):
+		a = n
+	if a == null:
+		return
+	var x: float = plat.global_position.x + o.w * B * 0.5
+	var antes := peso
+	peso = move_toward(peso, 1.0 if em_cima else 0.0, d * 3.0)
+	if em_cima and antes == 0.0:
+		a.toca(x, -120.0, 3)
+	espera = maxf(0.0, espera - d)
+	plat.position.y = lerpf(plat.position.y, -a.altura(x) - 7.0 + peso * 7.0, minf(1.0, d * 9.0))
+	spr.rotation = lerpf(spr.rotation, clampf((a.altura(x - 30) - a.altura(x + 30)) * 0.010, -0.14, 0.14), d * 7.0)
+	if em_cima and espera <= 0.0 and u.estado != "morto":      # a onda passa por baixo e joga para o alto em vez de ferir
+		for n in mapa.get_children():
+			if n is Projetil and n.tipo == "onda" and not n.do_uira and absf(n.global_position.x - u.global_position.x) < 74.0 and signf(u.global_position.x - n.global_position.x) == signf(n.vel.x):
+				espera = 0.7
+				u.velocity.y = -690.0
+				u.invul = maxf(u.invul, 0.45)
+				Som.toca("onda", 0.0, 1.3)
+				a.toca(x, 200.0, 3)
+				Vfx.espirro(mapa, Vector2(x, plat.global_position.y), 1.2)
+				break
 
 func _faz_corrente() -> void:
 	z_index = 7
@@ -375,7 +512,16 @@ func _process(d: float) -> void:
 				if u.recebe_golpe(26.0, self, {"indefensavel": true}) == "dano":
 					u.velocity.x = 300.0 * (1.0 if v.x > o.w * 16 else -1.0)
 		"agua":
-			_agua(d, u, v)
+			if viva:
+				viva.nivel = -_nivel()
+			else:
+				_agua(d, u, v)
+		"sino":
+			_balanca(d)
+			queue_redraw()
+		"lustre":
+			_cai_lustre(d)
+			queue_redraw()
 		"corrente":
 			if v.x > 0 and v.x < o.w * B and v.y > -o.h * B and v.y < 8 and u.estado != "passo":
 				u.empurra = o.forca
@@ -587,7 +733,18 @@ func _draw() -> void:
 					draw_colored_polygon(PackedVector2Array([Vector2(x - 8, -8), Vector2(x - 9, -h * 0.5), Vector2(x + sin(t * 21 + i) * 5, -h), Vector2(x + 9, -h * 0.5), Vector2(x + 8, -8)]), Color(1, 0.45 + 0.13 * (3 - absf(i - 3)), 0.15 + 0.12 * (3 - absf(i - 3)), 0.75))
 			elif c == 1:
 				draw_rect(Rect2(w * 0.5 - 8, -16, 16, 6), Color(1, 0.6, 0.2, 0.5 + 0.4 * sin(t * 30)))
+		"sino", "lustre":      # corrente ate o teto
+			if spr:
+				var topo := base.y - 520.0
+				var fim: Vector2 = base if queda == 0 and espera <= 0.0 else base + Vector2(0, -90)
+				var y := topo
+				while y < fim.y + 4.0:
+					draw_rect(Rect2(-2, y, 4, 7), Color(0.16, 0.12, 0.14))
+					draw_rect(Rect2(-1, y + 1, 2, 5), Color(0.52, 0.42, 0.34) if int(y / 9.0) % 2 == 0 else Color(0.36, 0.28, 0.25))
+					y += 9.0
 		"agua":
+			if viva:
+				return
 			var y := _nivel()
 			var w: float = o.w * B
 			var cl: Array = o.get("cor", [0.10, 0.34, 0.38])

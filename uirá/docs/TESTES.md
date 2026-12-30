@@ -63,4 +63,15 @@ O robô vence de metade a três quartos das lutas contra o Curupira, conforme a 
 - Um arquivo novo foi do menu à tela de fim pelos quatro portais, sem travar. Para caber no teste, houve teleporte entre santuários e chefes com vida reduzida: prova o fluxo, não a dificuldade.
 - Corrigido depois dela (caso `final`): viagem mostra todos os santuários; essência de quem se afoga fica na margem; o primeiro golpe e a Chama acertam bichos baixos; o Mapinguari corre trocando as pernas.
 - Bateria repetida após as correções: 23 de 23 casos.
-- **Em aberto:** Iara e Curupira podem ser vencidos às vezes só apertando ataque. Mudar a dificuldade é decisão do autor.
+- Iara e Curupira podiam ser vencidos só apertando ataque; ajustado em 30/12/2026, a pedido do autor (abaixo).
+
+## Chefes refeitos e arenas vivas (30/12/2026)
+- `filme <região> <golpe> [fase] [quadros] [passo]`: força um golpe e guarda os quadros. Foi assim que os golpes foram revistos.
+- `arena_viva`: a água responde e não afoga, a onda joga para o alto quem está na tábua, o sino cala o canto, o mergulho volta inteiro, o lustre fere e retorna, as cópias não têm reflexo.
+- `teimoso <região> <semente>` (só aperta ataque, 4 lutas): Iara 3 vitórias antes e 0 depois; Curupira 2 e 1; Mapinguari, Boitatá e Boto 0 e 0. Amostra pequena.
+- `chefao` com sementes 31 a 34 nas cinco regiões (Emul): o robô venceu 19 de 20 lutas. Perdeu uma para o Curupira (semente 33), com três frascos sem usar.
+- **Sunraku:** 160 interrupções no meio dos golpes sem resíduo. Os cinco defeitos achados e as duas melhorias foram feitos; a conferência depois disso foi minha, não do Emul.
+- **Não testado:** controle físico, som por uma pessoa, celular e dificuldade para uma pessoa.
+- **Limites do robô, iguais na versão anterior:** em `combate`, um bicho voador às vezes fica alto demais para ele e o tempo acaba; em `segura`, o controle sem proteção pode falhar por acaso.
+- **Velocidade no navegador:** dentro das fases a versão anterior rodava a cerca de 22 quadros/s (os 5 ms por quadro anotados acima valem só para cenas leves, como o menu). A causa eram as sombras de personagens fora da tela, recalculadas a cada quadro. Agora: Iara 61, Boto 55 a 58, Boitatá 57 quadros/s, na placa Intel integrada e na bateria.
+- `custo <região>` (com `X="--headless --fixed-fps 60"`): tempo de processador por quadro, desligando uma parte de cada vez. Porto foi de 10,3 para 4,1 ms; Mindu, de 13,5 para 4,4 ms.
