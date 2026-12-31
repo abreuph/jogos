@@ -191,7 +191,7 @@ func instavel(p: Vector2) -> bool:
 			return true
 		if o.t == "agua" and p.x > o.x * B and p.x < (o.x + o.w) * B and o.h + o.get("sobe", 0.0) > 1.2 and p.y > (o.y - o.h - o.get("sobe", 0.0)) * B + 20.0 and p.y < o.y * B + 8.0:
 			return true
-		if o.t in ["movel", "boia", "oculta", "falso", "jato", "prensa", "raio", "corrente"] and p.x > (o.x - 1.0 + minf(o.get("dx", 0.0), 0.0)) * B and p.x < (o.x + o.get("w", 1.0) + 1.0 + maxf(o.get("dx", 0.0), 0.0)) * B and absf(p.y - o.y * B) < (o.get("h", 1.0) + absf(o.get("dy", 0.0)) + 2.0) * B:
+		if o.t in ["movel", "boia", "regia", "oculta", "falso", "jato", "prensa", "raio", "corrente"] and p.x > (o.x - 1.0 + minf(o.get("dx", 0.0), 0.0)) * B and p.x < (o.x + o.get("w", 1.0) + 1.0 + maxf(o.get("dx", 0.0), 0.0)) * B and absf(p.y - o.y * B) < (o.get("h", 1.0) + absf(o.get("dy", 0.0)) + 2.0) * B:
 			return true
 	return false
 
@@ -199,6 +199,16 @@ func instavel(p: Vector2) -> bool:
 func agua_em(p: Vector2) -> Node2D:
 	for n in objetos.get_children():
 		if n is Objeto and n.o.t == "agua" and p.x > n.position.x and p.x < n.position.x + n.o.w * B and p.y < n.position.y + 8 and p.y > n.position.y - (n.o.h + 2) * B:
+			return n
+	return null
+
+func rio_x(x: float) -> bool:
+	return m.arena.size() > 1 and x > m.arena[0] and x < m.arena[1]
+
+## Agua funda da arena (Iara), ou null.
+func rio() -> Objeto:
+	for n in objetos.get_children():
+		if n is Objeto and n.o.t == "agua" and n.o.get("id", "") == "arena" and n.o.h > 1.2:
 			return n
 	return null
 
@@ -406,7 +416,11 @@ func _physics_process(d: float) -> void:
 	var alvo := uira.position + Vector2(uira.lado * 56 + uira.velocity.x * 0.16, -80.0 if fundo else -118.0)
 	if conversa:
 		alvo.y += 84.0
+	if na_arena and rio() and not conversa:      # mostra o rio inteiro, ate o leito
+		alvo.y = m.arena[2] * B - 56.0 + minf(0.0, uira.position.y - (m.arena[2] - 4) * B) * 0.7
 	if na_arena:
+		if is_instance_valid(chefe) and chefe.estado != "sumido" and not conversa:      # enquadra os dois: o golpe nunca comeca fora da tela
+			alvo.x = uira.position.x + clampf((chefe.global_position.x - uira.position.x) * 0.5, -330.0, 330.0)
 		alvo.x = clampf(alvo.x, m.arena[0] * B + 480 - 30, m.arena[1] * B - 480 + 30)
 	cam.position.x = lerpf(cam.position.x, alvo.x, 1.0 - exp(-5.0 * d))
 	cam.position.y = lerpf(cam.position.y, alvo.y, 1.0 - exp(-(7.0 if uira.is_on_floor() or uira.velocity.y > 300 else 2.5) * d))
@@ -525,7 +539,7 @@ func _morreu() -> void:
 	Som.toca("morte")
 	Som.musica("")
 	var onde := uira.position
-	if uira.position.y > (m.altura - 3) * B or not na_arena and agua_em(uira.position) and uira.seguro != Vector2.ZERO:      # quem se afoga deixa a essencia na margem
+	if uira.position.y > (m.altura - 3) * B or agua_em(uira.position) and uira.seguro != Vector2.ZERO:      # quem se afoga deixa a essencia na margem
 		onde = uira.seguro
 	if Jogo.dados.essencia > 0:
 		if na_arena:
@@ -607,6 +621,8 @@ func _fase2() -> void:
 func _cheia(n: float) -> void:
 	for o in objetos.get_children():
 		if o.o.get("id", "") == "arena":
+			if o.o.h > 1.2:      # o rio ja e fundo: so encosta nas tabuas
+				n = minf(n, 0.3)
 			o.create_tween().tween_property(o, "extra", n, 1.6)
 			Som.toca("onda")
 
@@ -620,7 +636,10 @@ func _purifica() -> void:
 	hud.esconde_chefe()
 	hud.faixas(true)
 	var meio: float = (m.arena[0] + m.arena[1]) * 0.5 * B      # abre espaco entre os dois para a cena
-	if absf(chefe.position.x - uira.position.x) < 120.0:
+	if rio():
+		if agua_em(uira.position):
+			uira.volta_ao_seguro()
+	elif absf(chefe.position.x - uira.position.x) < 120.0:
 		chefe.create_tween().tween_property(chefe, "position:x", uira.position.x + (130.0 if uira.position.x < meio else -130.0), 0.45)
 	for i in 5:
 		treme(6.0)

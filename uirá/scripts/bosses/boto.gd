@@ -11,6 +11,7 @@ func _init() -> void:
 	alto = 70.0
 	exposto = 1.2
 	materia = "magia"
+	margem = 46.0
 	dorso = Color(0.42, 0.25, 0.55)
 
 func _ready() -> void:
@@ -23,6 +24,56 @@ func _ready() -> void:
 	else:
 		monta("boto", Vector2(40, 124), Vector2(56, 134), -110, 44.0)
 		_olhos()
+
+## Pisos do salao entre os dois fossos: [x0, x1].
+func _pisos() -> Array:
+	var f: Array = []
+	for n in mundo.objetos.get_children():
+		if n is Objeto and n.o.t == "agua" and n.o.get("id", "") == "fosso":
+			f.append([n.global_position.x, n.global_position.x + n.o.w * 32.0])
+	f.sort_custom(func(a, b): return a[0] < b[0])
+	var s: Array = []
+	var x := esq
+	for q in f:
+		s.append([x, q[0]])
+		x = q[1]
+	s.append([x, dir])
+	return s
+
+func _piso(x: float) -> Array:
+	var m := INF
+	var r: Array = [esq, dir]
+	for p in _pisos():
+		var dist := maxf(maxf(p[0] - x, x - p[1]), 0.0)
+		if dist < m:
+			m = dist
+			r = p
+	return r
+
+## Leva x para cima do piso mais proximo.
+func _firme(x: float, folga := 0.0) -> float:
+	folga = folga if folga > 0.0 else (34.0 if fase == 1 else 58.0)
+	var p := _piso(x)
+	return clampf(x, maxf(p[0] + folga, esq + margem), minf(p[1] - folga, dir - margem))
+
+func _longe() -> bool:
+	return _piso(alvo.global_position.x) != _piso(global_position.x)
+
+func _move(d: float) -> void:
+	super._move(d)
+	if estado == "fundo":
+		return
+	if is_on_floor() and global_position.y < chao_y + 6.0:
+		var q := largura()      # os dois pes no piso, nunca sobre o fosso
+		var p := _piso(global_position.x)
+		if q.is_empty() or q[3] - q[2] > p[1] - p[0]:
+			q = [0, 0, -30, 30]
+		var x := _firme(global_position.x, 24.0)
+		global_position.x = move_toward(x, clampf(x, p[0] - minf(q[2], -24.0), p[1] - maxf(q[3], 24.0)), 700.0 * d)
+	elif global_position.y > chao_y + 10.0:      # nunca fica preso no fosso
+		global_position = Vector2(_firme(global_position.x), chao_y - 2.0)
+		velocity = Vector2.ZERO
+		reset_physics_interpolation()
 
 func _olhos() -> void:
 	var h := Util.halo(Color(1, 0.45, 0.85, 0.3), 40)
@@ -49,6 +100,10 @@ func comeca() -> void:
 	super.comeca()
 
 func _opcoes() -> Array:
+	if _longe():      # o salao tem fossos: para alcancar Uira ele troca de piso
+		if fase == 1:
+			return [["troca", "chute", "cansa"], ["cartas", "cansa_curto"], ["troca", "rodopio", "cansa"], ["mascaras", "cansa"], ["engano", "cansa"]]
+		return [["salto", "garras", "cansa"], ["fundo", "cansa"], ["cartas", "salto", "cansa"], ["mascaras", "salto", "cansa"], ["fundo", "garras", "cansa"]]
 	if fase == 1:
 		return [["chute", "cansa"], ["mascaras", "cansa"], ["cartas", "cansa_curto"], ["engano", "cansa"], ["rodopio", "cansa"], ["troca", "chute", "cansa"], ["troca", "cartas", "cansa_curto"]]
 	return [["garras", "cansa"], ["investida", "investida", "cansa"], ["mascaras", "investida", "cansa"], ["salto", "garras", "cansa"], ["troca", "garras", "cansa"], ["salto", "salto", "cansa"], ["cartas", "investida", "cansa"], ["fundo", "cansa"], ["fundo", "garras", "cansa"]]
@@ -87,7 +142,7 @@ func _e_rodopio(d: float) -> void:
 		if fmod(te, 0.08) < d:
 			Vfx.jorro(get_parent(), global_position + Vector2(0, -16), "gota", Color(1, 0.8, 0.96), 4, 260.0, {"dir": Vector2(-lado * 0.4, -1), "abre": 50.0, "g": 700.0, "vida": 0.6, "ext": Vector2(26, 2)})
 		_bate([-40, -78, 80, 70], 17.0)
-		if global_position.x < esq + 60 and lado < 0 or global_position.x > dir - 60 and lado > 0:
+		if absf(_firme(global_position.x + lado * 14.0) - global_position.x) < 4.0:
 			te = pr + 0.85
 	else:
 		_para(d, 1700)
@@ -96,11 +151,16 @@ func _e_rodopio(d: float) -> void:
 			_fim()
 
 func _e_transforma(d: float) -> void:
+	if _no_ar():
+		return
 	_para(d)
 	anim("ruge")
 
 func _e_purifica(d: float) -> void:
 	if fase == 2 and not spr.sprite_frames.has_animation("reverencia"):
+		if _no_ar():
+			te = 0.0
+			return
 		veste("boto")
 		alto = 70.0
 	super._e_purifica(d)
@@ -112,9 +172,9 @@ func _e_chute(d: float) -> void:
 	var k := rapido()
 	if passo == 0:
 		_olha()
-		anim("anda", 1.6)
+		anim("anda", 3.6)
 		velocity.x = lado * 230.0
-		if absf(alvo.global_position.x - global_position.x) < 190 or te > 0.9:
+		if absf(alvo.global_position.x - global_position.x) < 190 or te > 0.9 or te > 0.1 and absf(get_position_delta().x) < 0.5:      # chegou, cansou de andar ou parou na beira do fosso
 			passo = 1
 			te = 0.0
 		return
@@ -149,7 +209,10 @@ func _e_troca(d: float) -> void:
 		Som.toca("clone", -2.0)
 		_nuvem(centro())
 		var s := _lado_livre()
-		global_position.x = clampf(alvo.global_position.x + s * randf_range(170, 260), esq + 70, dir - 70)
+		var x := _firme(alvo.global_position.x + s * randf_range(150, 230))
+		if absf(x - alvo.global_position.x) < 90.0:
+			x = _firme(alvo.global_position.x - s * randf_range(150, 230))
+		global_position.x = x
 		reset_physics_interpolation()
 		Efeito.solta(get_parent(), centro(), "anel", {"tam": 90.0, "cor": ROSA, "dur": 0.55})
 		_nuvem(centro())
@@ -176,8 +239,9 @@ func _e_engano(d: float) -> void:
 		some(clampf(te / 0.15, 0, 1))
 		if _passou(0.3, d):
 			var x: float = alvo.global_position.x - alvo.lado * 130.0
-			if x < esq + 50 or x > dir - 50:
+			if absf(_firme(x) - x) > 30.0:
 				x = alvo.global_position.x + alvo.lado * 130.0
+			x = _firme(x)
 			global_position.x = x
 			reset_physics_interpolation()
 			_olha()
@@ -215,11 +279,11 @@ func _e_cartas(d: float) -> void:
 	else:
 		anim("garra_prep" if te < 0.55 else "garra1")
 	for i in n:
-		if _passou(0.55 + i * 0.22, d):
-			var v: Vector2 = (alvo.centro() - centro()).normalized().rotated((i - n * 0.5) * 0.1) * 330.0
-			tiro("bola", centro() + Vector2(lado * 50, -10), v, 14.0, {"cor": ROSA, "tam": 11.0, "dur": 2.0, "forma": "carta", "falso": i % 2 == 1 and i != 0})
+		if _passou(0.55 + i * 0.3, d):
+			var v: Vector2 = (alvo.centro() - centro()).normalized().rotated((i - n * 0.5) * 0.1) * 285.0
+			tiro("bola", centro() + Vector2(lado * 50, -10), v, 11.0, {"cor": ROSA, "tam": 11.0, "dur": 2.0, "forma": "carta", "falso": i % 2 == 1 and i != 0})
 			Som.toca("tiro", -6.0, 1.2)
-	if te > 0.8 + n * 0.22:
+	if te > 0.8 + n * 0.3:
 		_fim()
 
 func _e_mascaras(d: float) -> void:
@@ -231,8 +295,11 @@ func _e_mascaras(d: float) -> void:
 		Som.toca("clone", 2.0)
 		var onde: Array = [-1.0, 0.0, 1.0]
 		onde.shuffle()
-		var meio := clampf(alvo.global_position.x, esq + 330, dir - 330)
-		var xs: Array = onde.map(func(k): return meio + k * 250.0 + ((90.0 if k < 1.0 else -90.0) if absf(meio + k * 250.0 - alvo.global_position.x) < 100 else 0.0))      # abre espaco sempre para dentro da arena
+		var ps := _pisos()      # um mascarado em cada piso do salao
+		var xs: Array = onde.map(func(k):
+			var p: Array = ps[int(k) + 1] if ps.size() == 3 else [esq + (k + 1.0) * (dir - esq) / 3.0, esq + (k + 2.0) * (dir - esq) / 3.0]
+			var q := clampf(alvo.global_position.x + k * 200.0, p[0] + 50.0, p[1] - 50.0)
+			return p[1] - 50.0 if absf(q - alvo.global_position.x) < 80.0 and p[1] - 50.0 - alvo.global_position.x > 80.0 else (p[0] + 50.0 if absf(q - alvo.global_position.x) < 80.0 else q))
 		global_position.x = xs[0]
 		reset_physics_interpolation()
 		_olha()
@@ -276,7 +343,7 @@ func _e_garras(d: float) -> void:
 		_olha()
 		anim("corre" if spr.sprite_frames.has_animation("corre") else "anda", 1.1)
 		velocity.x = lado * 300.0
-		if absf(alvo.global_position.x - global_position.x) < 150 or te > 1.0:
+		if absf(alvo.global_position.x - global_position.x) < 150 or te > 1.0 or te > 0.1 and absf(get_position_delta().x) < 0.5:
 			passo = 1
 			te = 0.0
 		return
@@ -308,6 +375,7 @@ func _e_garras(d: float) -> void:
 		if te > t2 + 0.45:
 			_fim()
 
+var _vx := 0.0
 func _e_investida(d: float) -> void:
 	var pr := 0.62 * rapido() + 0.1
 	if te < pr:
@@ -318,10 +386,11 @@ func _e_investida(d: float) -> void:
 			_aviso(ROSA)
 		return
 	if _passou(pr, d):
-		velocity = Vector2(lado * 640, -330)
+		_vx = (_firme(global_position.x + lado * 300.0) - global_position.x) / 0.47
+		velocity = Vector2(_vx, -350)
 		Som.toca("onda", 0.0, 1.2)
 	anim("investe")
-	velocity.x = lado * 640
+	velocity.x = _vx
 	_risca(d, Color(1, 0.5, 0.85, 0.45))
 	_bate([-60, -110, 140, 84], 23.0)
 	if te > pr + 0.2 and is_on_floor():
@@ -339,7 +408,7 @@ func _e_salto(d: float) -> void:
 		if te > 0.45:
 			passo = 1
 			te = 0.0
-			velocity = Vector2(clampf((alvo.global_position.x - global_position.x) / 0.9, -520, 520), -680)
+			velocity = Vector2(clampf((_firme(alvo.global_position.x) - global_position.x) / 0.907, -720, 720), -680)
 			Som.toca("investida")
 	elif passo == 1:
 		anim("salta" if velocity.y < 60.0 else "cai")
@@ -359,3 +428,103 @@ func _e_salto(d: float) -> void:
 			_bate([-60, -120, 130, 120], 23.0)
 		if te > 0.45:
 			_fim()
+
+## Mergulha no fosso mais perto, corre por baixo do salao e salta do fosso vizinho a Uira.
+var _xf := 0.0
+func _fosso(x: float) -> float:
+	var m := INF
+	var r := global_position.x
+	var ps := _pisos()
+	for i in ps.size() - 1:
+		var c: float = (ps[i][1] + ps[i + 1][0]) * 0.5
+		if absf(c - x) < m:
+			m = absf(c - x)
+			r = c
+	return r
+
+func _e_fundo(d: float) -> void:
+	if _pisos().size() < 2:
+		super._e_fundo(d)
+		return
+	var a := _agua()
+	var topo := chao_y - 10.0
+	match passo:
+		0:
+			_para(d)
+			anim("investe_prep")
+			if _comecou(d):
+				_xf = _fosso(global_position.x)
+				lado = signf(_xf - global_position.x)
+				_aviso(ROSA)
+			if te > 0.45:
+				passo = 1
+				te = 0.0
+				velocity = Vector2((_xf - global_position.x) / 0.62, -465)
+				Som.toca("investida")
+		1:      # salto para dentro do fosso
+			anim("investe")
+			if te > 0.62:
+				_afunda(true)
+				Som.toca("onda", 2.0, 0.8)
+				Vfx.espirro(get_parent(), Vector2(_xf, topo), 2.4)
+				if a: a.toca(_xf, -340.0, 4)
+				area.collision_layer = 0
+				some(1.0)
+				flutua = true
+				collision_mask = 0
+				velocity = Vector2.ZERO
+				global_position = Vector2(_xf, chao_y)
+				_xf = _fosso(alvo.global_position.x)
+				passo = 2
+				te = 0.0
+		2:      # so a esteira aparece
+			var dx := _xf - global_position.x
+			velocity = Vector2(clampf(dx * 5.0, -520.0, 520.0), 0)
+			if a: a.toca(global_position.x, 50.0, 1)
+			if fmod(te, 0.05) < d:
+				Vfx.jorro(get_parent(), Vector2(global_position.x, topo), "gota", Color(1, 0.85, 0.97), 3, 130.0, {"abre": 40.0, "g": 720.0, "vida": 0.45, "ext": Vector2(26, 2)})
+			if absf(dx) < 20.0 and te > 0.35:
+				passo = 3
+				te = 0.0
+				global_position.x = _xf
+				Som.toca("alerta", -4.0)
+				Efeito.solta(get_parent(), Vector2(_xf, topo - 26.0), "alerta", {"tam": 32.0, "cor": ROSA})
+		3:
+			velocity = Vector2.ZERO
+			if a: a.toca(_xf + randf_range(-60, 60), randf_range(20.0, 120.0), 1)
+			if fmod(te, 0.06) < d:
+				Vfx.jorro(get_parent(), Vector2(_xf, topo), "gota", Color(1, 0.85, 0.97), 5, 190.0, {"abre": 30.0, "g": 720.0, "vida": 0.5, "ext": Vector2(60, 2)})
+			if te > 0.55:
+				_sai_do_fundo()
+				bateu = false
+				var x := _firme(alvo.global_position.x)
+				velocity = Vector2(clampf((x - global_position.x) / 0.8, -620, 620), -600)
+				lado = signf(x - global_position.x)
+				Som.toca("onda", 3.0, 1.25)
+				mundo.treme(6.0)
+				Vfx.espirro(get_parent(), Vector2(_xf, topo), 2.6)
+				if a: a.toca(_xf, 420.0, 4)
+				passo = 4
+				te = 0.0
+		4:
+			anim("investe" if te < 0.45 else "cai")
+			_bate([-50, -130, 120, 120], 21.0)
+			if te > 0.2 and (is_on_floor() or global_position.y > chao_y):
+				global_position = Vector2(_firme(global_position.x), minf(global_position.y, chao_y - 1.0))
+				velocity = Vector2.ZERO
+				mundo.treme(6.0)
+				Vfx.espirro(get_parent(), global_position + Vector2(0, -12), 1.8)
+				_fim()
+
+func _sai_do_fundo() -> void:
+	flutua = false
+	collision_mask = Combate.C_TERRENO | Combate.C_BARREIRA
+	_afunda(false)
+	some(0.0)
+	area.collision_layer = Combate.C_FERIDO_INIMIGO
+
+func muda(e: String) -> void:
+	if estado == "fundo" and flutua and e != "fundo":
+		_sai_do_fundo()
+		global_position = Vector2(_firme(global_position.x), chao_y - 2.0)
+	super.muda(e)

@@ -7,6 +7,8 @@ extends Chefe
 func _init() -> void:
 	vida_total = 520.0
 	post_total = 110.0
+	margem = 62.0
+	forca_luz = 0.3
 
 var cabelo: CPUParticles2D      # o fogo dos cabelos solta brasas
 var cometa: Sprite2D            # fogo que o envolve na investida
@@ -16,7 +18,7 @@ func _ready() -> void:
 	cabelo = Vfx.brasas(Color(0.4, 0.6, 1.0) if clone else Color(1, 0.5, 0.15), 10 if clone else 18, Vector2(14, 9))
 	cabelo.position = Vector2(0, -104)
 	add_child(cabelo)
-	cometa = Vfx.quadro(Vfx.ORBE, Vector2(230, 116), Color(0.4, 0.55, 1.0) if clone else Color(1, 0.45, 0.12), "fogo")
+	cometa = Vfx.quadro(Vfx.ORBE, Vector2(180, 72), Color(0.4, 0.55, 1.0) if clone else Color(1, 0.45, 0.12), "fogo")
 	cometa.position = Vector2(0, -58)
 	cometa.visible = false
 	add_child(cometa)
@@ -28,7 +30,7 @@ func _process(d: float) -> void:
 	var on := estado == "investida" and velocity.x * lado > 500.0
 	cometa.modulate.a = move_toward(cometa.modulate.a, 0.42 if on else 0.0, d * 7.0)
 	cometa.visible = cometa.modulate.a > 0.02
-	cometa.position.x = -lado * 26.0
+	cometa.position.x = -lado * 44.0
 	cometa.scale.x = absf(cometa.scale.x) * lado
 	Vfx.poe(cometa, "t", te)
 	cabelo.position.x = lado * 14.0
@@ -47,6 +49,10 @@ func _opcoes() -> Array:
 
 func _resposta() -> Array:
 	return ["recua", "brasas", "cansa"] if fase == 1 else ["costas", "cansa"]
+
+## Tres riscos finos que saem das unhas, na frente do corpo.
+func _unhas(ang: float, cor: Color) -> void:
+	Efeito.solta(self, Vector2(lado * 34, -66), "garra", {"lado": lado, "tam": 66.0, "ang": ang, "cor": cor, "dur": 0.16})
 
 func _e_investida(d: float) -> void:
 	var pr := 0.62 * rapido()
@@ -70,6 +76,7 @@ func _e_investida(d: float) -> void:
 	else:
 		if te - d < pr + 0.5:
 			Efeito.solta(get_parent(), global_position + Vector2(lado * 30, 0), "poeira", {"tam": 80.0, "dur": 0.45})
+			Efeito.solta(get_parent(), Vector2(global_position.x, chao_y), "sulco", {"tam": 120.0, "lado": lado, "cor": Color(1, 0.45, 0.12), "dur": 1.4})
 		_para(d, 3000)
 		anim("freia")
 		if te > pr + 0.72:
@@ -93,7 +100,7 @@ func _e_corte(d: float) -> void:
 			passo = 2; te = 0.0; bateu = false
 			Som.toca("garra")
 			velocity.x = lado * 300
-			Efeito.solta(self, Vector2(0, -60), "garra", {"lado": lado, "tam": 104.0, "ang": -1.7, "cor": Color(1, 0.5, 0.2), "dur": 0.2})
+			_unhas(-1.7, Color(1, 0.5, 0.2))
 	elif passo == 2:
 		_para(d)
 		anim("corte1")
@@ -104,7 +111,7 @@ func _e_corte(d: float) -> void:
 			_olha()
 			Som.toca("garra", 0.0, 1.15)
 			velocity.x = lado * 340
-			Efeito.solta(self, Vector2(0, -60), "garra", {"lado": lado, "tam": 112.0, "ang": -1.0, "cor": Color(1, 0.7, 0.25), "dur": 0.2})
+			_unhas(-1.0, Color(1, 0.7, 0.25))
 	else:
 		_para(d)
 		anim("corte2")
@@ -140,33 +147,37 @@ func _e_salto(d: float) -> void:
 
 func _e_raizes(d: float) -> void:
 	_para(d, 3000)
-	anim("raiz_prep" if te < 0.30 else "raiz")
+	var tem := spr.sprite_frames.has_animation("soca")
+	anim("raiz_prep" if te < (0.40 if tem else 0.5) else ("soca" if te < 0.72 and tem else "raiz"))
 	if te - d <= 0.0:
 		Som.toca("rosna")
-	if _passou(0.30, d):      # os punhos batem no chao
+	if _passou(0.52, d):      # os punhos batem no chao
 		mundo.treme(4.0)
 		Som.toca("impacto", -7.0, 1.2)
 		Vfx.impacto(get_parent(), global_position + Vector2(lado * 34, 0), Color(0.45, 1, 0.4), 0.7, "mata")
 	var n := 3 if fase == 1 else 5
 	var cada := 0.36
-	if passo < n and te > 0.35 + passo * cada:
+	if passo < n and te > 0.57 + passo * cada:
 		passo += 1
 		var p := Projetil.new()
-		p.setup("raiz", Vector2(clampf(alvo.global_position.x + alvo.velocity.x * 0.25, esq + 30, dir - 30), chao_y), Vector2.ZERO, 18.0)
+		var onde := clampf(alvo.global_position.x + alvo.velocity.x * 0.25 + (0.0 if passo == 1 else randf_range(-46, 46)), esq + 30, dir - 30)
+		p.setup("raiz", Vector2(onde, chao_y), Vector2.ZERO, 18.0)
+		var punho := Vector2(global_position.x + lado * 40.0, chao_y)      # a forca corre pela terra, do punho ate onde a raiz vai brotar
+		Efeito.solta(get_parent(), punho, "rachadura", {"pts": [Vector2(onde - punho.x, 0)], "cor": Color(0.45, 1, 0.4), "dur": 0.75})
 		get_parent().add_child(p)
-	if te > 0.35 + n * cada + 0.5:
+	if te > 0.57 + n * cada + 0.5:
 		_fim()
 
 ## O assobio: quem o escuta se perde. Dois caititus de espirito cruzam a clareira, um de cada vez; da para pular, aparar ou esquivar.
 func _e_assobio(d: float) -> void:
 	_para(d, 3000)
-	anim("assobia" if passo == 0 else "ri")
+	anim(("assobia" if te > 0.3 or not spr.sprite_frames.has_animation("assobia_prep") else "assobia_prep") if passo == 0 else "ri")
 	if passo == 0:
 		if te - d <= 0.0:
 			Som.toca("assobio", -2.0)
 			_olha()
 		if fmod(te, 0.17) < d:      # ondas do som, finas, saindo da boca
-			Efeito.solta(get_parent(), global_position + Vector2(lado * 34, -96), "anel", {"tam": 44.0 + te * 60.0, "cor": Color(0.45, 1, 0.55, 0.8), "dur": 0.55, "materia": "mata"})
+			Efeito.solta(get_parent(), global_position + Vector2(lado * 40, -100), "canto", {"tam": 70.0 + te * 70.0, "lado": lado, "cor": Color(0.5, 1, 0.55), "dur": 0.5})
 			Vfx.jorro(get_parent(), global_position + Vector2(lado * 34, -96), "folha", Color(0.45, 0.65, 0.25), 2, 260.0, {"dir": Vector2(lado, -0.2), "abre": 35.0, "vida": 0.9, "g": 120.0, "soma": false, "gira": 360.0})
 		if te > 0.7:
 			passo = 1; te = 0.0
@@ -192,7 +203,7 @@ func _e_brasas(d: float) -> void:
 	if passo < n and te > 0.5 + passo * 0.3:
 		var alvo_x := clampf(alvo.global_position.x + [0.0, 110.0, -110.0, 0.0][passo], esq + 30, dir - 30)
 		passo += 1
-		var de := global_position + Vector2(lado * 40, -128)
+		var de := global_position + Vector2(lado * 82, -112)
 		var t := 1.05
 		var p := Projetil.new()
 		p.setup("bola", de, Vector2((alvo_x - de.x) / t, (chao_y - 14 - de.y - 0.5 * 900.0 * t * t) / t), 14.0, false, {"g": 900.0, "tam": 13.0, "cor": Color(1, 0.5, 0.15), "marca": Vector2(alvo_x, chao_y), "voo": t})
@@ -242,7 +253,7 @@ func _e_pegadas(d: float) -> void:
 			spr.material.set_shader_parameter("some", 0.0)
 			Som.toca("garra")
 			velocity.x = lado * 480
-			Efeito.solta(self, Vector2(0, -60), "garra", {"lado": lado, "tam": 110.0, "ang": -1.0, "cor": Color(1, 0.55, 0.2), "dur": 0.2})
+			_unhas(-1.0, Color(1, 0.55, 0.2))
 	else:
 		_para(d)
 		anim("corte2")
@@ -319,7 +330,7 @@ func _e_costas(d: float) -> void:
 			passo = 2; te = 0.0; bateu = false
 			Som.toca("garra")
 			velocity.x = lado * 380
-			Efeito.solta(self, Vector2(0, -60), "garra", {"lado": lado, "tam": 110.0, "ang": -1.7, "cor": Color(1, 0.4, 0.2), "dur": 0.2})
+			_unhas(-1.7, Color(1, 0.4, 0.2))
 	else:
 		_para(d)
 		anim("corte1")

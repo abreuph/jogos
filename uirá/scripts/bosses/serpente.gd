@@ -13,6 +13,7 @@ const CAM := 0.42         # quanto a profundidade desce na tela
 const LADOS := 8          # faces da metade visivel
 const V0 := 0.43          # na textura, acima daqui sao chamas; abaixo, escamas do dorso ate a barriga
 var chao := 0.0
+var lim := Vector2(-INF, INF)      # portoes da arena
 var tex: Texture2D
 var g := Vector3.ZERO     # base: onde o pescoco deixa o chao
 var teta := PI            # para onde a base aponta (0 direita, PI esquerda, PI/2 para quem olha)
@@ -149,13 +150,25 @@ func passo(d: float) -> void:
 			de = cru[i2]
 			i2 += 1
 	m = p.size()
+	for k in range(1, m):      # no portao o corpo dobra e volta, como cobra num canto; nunca atravessa
+		var a0: float = p[k].x - lim.x
+		var a1: float = lim.y - p[k].x
+		if a0 < 300.0:
+			p[k].x = lim.x + sqrt(a0 * a0 + 400.0)
+			p[k].z -= clampf(-a0 * 0.5, 0.0, 26.0)
+		elif a1 < 300.0:
+			p[k].x = lim.y - sqrt(a1 * a1 + 400.0)
+			p[k].z -= clampf(-a1 * 0.5, 0.0, 26.0)
 	for v in 3:
 		var a := p.duplicate()
 		for k in range(1, m - 1):
 			p[k] = (a[k - 1] + a[k] * 2.0 + a[k + 1]) * 0.25
 	for k in range(1, m):
 		var s := k * PASSO
-		p[k] += Vector3(0, raio(s), sin(t * 2.2 - s * 0.016) * 7.0 * smoothstep(PESC, COMP, s))      # respira; a ponta do rabo nunca para
+		p[k] += Vector3(0, raio(s), sin(t * 2.2 - s * 0.016) * 7.0 * smoothstep(PESC, COMP, s))
+		if p[k].z > 0.0:      # a volta feita pela frente nao passa da beira do piso
+			p[k].z = 34.0 * (1.0 - exp(-p[k].z / 34.0))
+		# respira; a ponta do rabo nunca para
 	p[0].y += 0.0
 	_dorso(m)
 	queue_redraw()

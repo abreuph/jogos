@@ -10,13 +10,13 @@ signal aviso(texto: String)
 
 var dados: Dictionary = {}
 var espaco := 1
-var cfg := {"musica": 0.7, "efeitos": 0.8, "tremor": 1.0, "flashes": 1.0, "tela_cheia": false, "texto": 1.0}
+var cfg := {"musica": 0.7, "efeitos": 0.8, "tremor": 1.0, "flashes": 1.0, "tela_cheia": false, "texto": 1.0, "teclas": {}}
 var teste := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_entradas()
 	_le_cfg()
+	Teclas.aplica()
 	novo()
 
 func novo() -> void:
@@ -216,35 +216,6 @@ func _process(_d: float) -> void:
 		if Input.get_action_raw_strength(a) < 0.25:
 			_eixo_preso.erase(a)
 
-# --- entradas: teclado, mouse e controle ---
-func _entradas() -> void:
-	var t := {
-		"esquerda": [KEY_A, KEY_LEFT], "direita": [KEY_D, KEY_RIGHT], "cima": [KEY_W, KEY_UP], "baixo": [KEY_S, KEY_DOWN],
-		"pular": [KEY_SPACE], "leve": [KEY_J], "pesado": [KEY_K], "defender": [KEY_L], "esquivar": [KEY_SHIFT, KEY_I],
-		"passo": [KEY_U, KEY_C], "curar": [KEY_Q, KEY_R], "interagir": [KEY_E], "andar": [KEY_CTRL], "poder": [KEY_F], "trocar": [KEY_TAB, KEY_G],
-		"pausar": [KEY_ESCAPE, KEY_P], "confirmar": [KEY_ENTER, KEY_SPACE, KEY_E, KEY_J], "voltar": [KEY_ESCAPE, KEY_BACKSPACE], "tela_cheia": [KEY_F11]}
-	var b := {
-		"esquerda": JOY_BUTTON_DPAD_LEFT, "direita": JOY_BUTTON_DPAD_RIGHT, "cima": JOY_BUTTON_DPAD_UP, "baixo": JOY_BUTTON_DPAD_DOWN,
-		"pular": JOY_BUTTON_A, "leve": JOY_BUTTON_X, "pesado": JOY_BUTTON_Y, "defender": JOY_BUTTON_LEFT_SHOULDER, "esquivar": JOY_BUTTON_B,
-		"passo": JOY_BUTTON_RIGHT_SHOULDER, "curar": JOY_BUTTON_LEFT_STICK, "poder": JOY_BUTTON_RIGHT_STICK, "trocar": JOY_BUTTON_BACK, "pausar": JOY_BUTTON_START,
-		"confirmar": JOY_BUTTON_A, "voltar": JOY_BUTTON_B}
-	for a in t:
-		if not InputMap.has_action(a):
-			InputMap.add_action(a, 0.4)
-		for k in t[a]:
-			var e := InputEventKey.new()
-			e.physical_keycode = k
-			InputMap.action_add_event(a, e)
-		if b.has(a):
-			var j := InputEventJoypadButton.new()
-			j.button_index = b[a]
-			InputMap.action_add_event(a, j)
-	for par in [["leve", MOUSE_BUTTON_LEFT], ["pesado", MOUSE_BUTTON_RIGHT]]:
-		var m := InputEventMouseButton.new()
-		m.button_index = par[1]
-		InputMap.action_add_event(par[0], m)
-	for par in [["esquerda", JOY_AXIS_LEFT_X, -1.0], ["direita", JOY_AXIS_LEFT_X, 1.0], ["cima", JOY_AXIS_LEFT_Y, -1.0], ["baixo", JOY_AXIS_LEFT_Y, 1.0], ["curar", JOY_AXIS_TRIGGER_LEFT, 1.0], ["interagir", JOY_AXIS_TRIGGER_RIGHT, 1.0]]:
-		var m := InputEventJoypadMotion.new()
-		m.axis = par[1]
-		m.axis_value = par[2]
-		InputMap.action_add_event(par[0], m)
+# --- entradas: ver teclas.gd ---
+func _input(e: InputEvent) -> void:
+	Teclas.viu(e)

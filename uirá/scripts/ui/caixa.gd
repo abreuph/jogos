@@ -80,4 +80,4 @@ func _draw() -> void:
 	if _l and _l.visible_characters >= _l.text.length():
 		var y := CX.end.y - 18 + sin(_t * 5) * 2
 		draw_colored_polygon(PackedVector2Array([Vector2(fim - 12, y - 6), Vector2(fim, y - 6), Vector2(fim - 6, y + 2)]), Estilo.VERDE)
-	draw_string(Estilo.fonte(), Vector2(x, CX.end.y - 14), "ENTER  avançar      segure ESC  pular", HORIZONTAL_ALIGNMENT_RIGHT, fim - x - 24, 14, Color(Estilo.FRACO, 0.8))
+	draw_string(Estilo.fonte(), Vector2(x, CX.end.y - 14), Teclas.texto("{confirmar}  avançar      segure {voltar}  pular"), HORIZONTAL_ALIGNMENT_RIGHT, fim - x - 24, 14, Color(Estilo.FRACO, 0.8))

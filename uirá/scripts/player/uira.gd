@@ -58,6 +58,7 @@ var furioso := false     # este golpe pesado leva a Furia Ancestral?
 var encanto := 0.0       # canto da sereia: pernas pesadas
 var empurra := 0.0       # correnteza deste quadro (px/s)
 var agua_topo := 0.0
+var raso_so := false     # no rio da Iara, sem a Bencao: boia, cansa e sai pulando
 var molhado := 0.0       # ainda dentro da agua?
 var _seguro_t := 0.0
 var perfeita := false    # esta esquiva ja escapou por um triz?
@@ -82,6 +83,7 @@ func _ready() -> void:
 	Combate.corpo(self, Vector2(26, 86))
 	Combate.area_ferida(self, Vector2(28, 80), Vector2(0, -42), Combate.C_FERIDO_UIRA)
 	spr = Folha.cria("uira")
+	_pivo_x = spr.offset.x
 	spr.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF      # virar de lado e na hora, sem achatar
 	add_child(spr)
 	luz = PointLight2D.new()
@@ -108,9 +110,8 @@ func enche() -> void:
 
 func anim(n: String, vel := 1.0) -> void:
 	if spr.animation != n or not spr.is_playing() and spr.sprite_frames.get_animation_loop(n):
-		spr.play(n, vel)
-	else:
-		spr.speed_scale = vel
+		spr.play(n)
+	spr.speed_scale = vel
 
 func muda(e: String) -> void:
 	estado = e
@@ -178,6 +179,11 @@ func _physics_process(d: float) -> void:
 		esq_ar = true
 	coiote = COIOTE if no_chao else coiote - d
 	call("_e_" + estado, d)
+	if no_chao and is_zero_approx(empurra):
+		if estado in ["golpe", "solto_combo", "carrega", "defesa", "aparo", "cura", "poder", "dor", "quebrado", "aterra", "fim_desce", "morto"] and not (estado == "golpe" and golpe == "desce"):
+			_recolhe(34.0 if estado in ["poder", "morto", "quebrado"] else 20.0)
+		if estado == "golpe" and absf(velocity.x) > 50.0 and not _apoio(signf(velocity.x) * 22.0):      # o golpe avanca, mas nao joga Uira no vazio
+			velocity.x = 0.0
 	if estado not in ["passo", "nada"]:
 		velocity.y = minf(velocity.y + G * d, QUEDA_MAX if estado != "golpe" or golpe != "desce" else 900.0)
 	if not no_chao:
@@ -194,6 +200,7 @@ func _physics_process(d: float) -> void:
 		if estado == "livre" and vy_ant > 690.0:
 			muda("aterra")
 	spr.scale.x = lado
+	_sai_da_parede(d)
 	spr.modulate.a = 1.0 if invul <= 0.0 or estado in ["esquiva", "passo", "morto"] else (0.55 if int(invul * 18.0) % 2 == 0 else 1.0)
 
 func _anda(alvo: float, d: float, forca := 1900.0) -> void:
@@ -203,6 +210,10 @@ func _e_livre(d: float) -> void:
 	var x := _eixo()
 	if x != 0.0:
 		lado = x
+	if Input.is_action_pressed("correr") and x != 0.0:
+		correndo = true
+	elif Input.is_action_just_released("correr"):
+		correndo = false
 	if encanto > 0.0:
 		correndo = false
 	var v := CORRE if correndo else (LENTO if Input.is_action_pressed("andar") and not travado else ANDA)
@@ -285,12 +296,27 @@ func _apoio(dx: float) -> bool:
 	return not get_world_2d().direct_space_state.intersect_point(q, 1).is_empty()
 
 ## Parado com o corpo passando da ponta: da um passinho para dentro, ate os dois pes terem chao.
-func _recolhe() -> void:
-	if absf(velocity.x) > 50.0:
+func _recolhe(meio := 20.0) -> void:
+	if absf(velocity.x) > 95.0:
 		return
 	for s in [-1.0, 1.0]:
-		if not _apoio(14.0 * s) and _apoio(-14.0 * s):
-			velocity.x = -s * 50.0
+		if not _apoio(meio * s) and _apoio(-meio * s):
+			velocity.x = -s * 90.0
+
+## Encostada na parede, so o desenho recua: perna e braco nao entram na pedra, e a colisao (pulo, degrau) continua igual.
+const MEIO_CORPO := 29.0
+var _recuo := 0.0
+var _pivo_x := 0.0
+func _sai_da_parede(d: float) -> void:
+	var fundo := [0.0, 0.0]
+	for i in 2:
+		for y in [-12.0, -46.0]:
+			var o := global_position + Vector2(0, y)
+			var r := get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(o, o + Vector2((i * 2 - 1) * MEIO_CORPO, 0), Combate.C_TERRENO))
+			if not r.is_empty() and absf(r.normal.x) > 0.9:      # rampa nao conta
+				fundo[i] = maxf(fundo[i], MEIO_CORPO - absf(r.position.x - o.x))
+	_recuo = move_toward(_recuo, clampf(fundo[0] - fundo[1], -17.0, 17.0), 220.0 * d)
+	spr.offset.x = _pivo_x + _recuo * lado
 
 ## Ultimo chao firme: para onde a agua funda devolve quem nao sabe nadar.
 func _guarda_seguro(d: float) -> void:
@@ -320,7 +346,9 @@ func _e_nada(d: float) -> void:
 	var alvo := v.limit_length(1.0) * 200.0
 	if v == Vector2.ZERO:
 		alvo.y = -30.0 if not raso else sin(te * 2.0) * 10.0
-	if raso and alvo.y < 0.0:
+	if raso_so:      # sem a Bencao so da para boiar
+		alvo.y = clampf((agua_topo + 30.0 - global_position.y) * 6.0, -220.0, 160.0)
+	elif raso and alvo.y < 0.0:
 		alvo.y = 0.0
 	if _consome("esquivar") and gasta(12.0):
 		velocity = (v if v != Vector2.ZERO else Vector2(lado, 0)).normalized() * 460.0
@@ -328,7 +356,12 @@ func _e_nada(d: float) -> void:
 		Som.toca("onda", -8.0, 1.4)
 	velocity = velocity.move_toward(alvo, 620.0 * d)
 	anim("nado", 0.5 + velocity.length() / 220.0)
-	folego = minf(folego + 20.0 * d, Jogo.folego_max())
+	folego = minf(folego + 20.0 * d, Jogo.folego_max()) if not raso_so else maxf(0.0, folego - 17.0 * d)
+	if raso_so:      # boiando cansado o folego nao volta sozinho
+		folego_espera = 0.4
+	if not raso and not raso_so and not travado and _consome("pular"):      # no fundo, o pulo e uma bracada para cima
+		velocity.y = -380.0
+		Som.toca("onda", -12.0, 1.3)
 	if raso and not travado and _consome("pular"):
 		velocity.y = -PULO * 0.92
 		_soltou_pulo = true

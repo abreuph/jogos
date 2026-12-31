@@ -7,7 +7,7 @@ signal caiu(quem: Inimigo)
 
 const G := 1500.0
 const ESPECIES := {
-	"rastejante": {"vida": 30.0, "post": 18.0, "vel": 62.0, "passada": 62.0, "ve": 250.0, "alc": 135.0, "corpo": [44, 34], "ess": 9, "escala": 1.0,
+	"rastejante": {"vida": 30.0, "post": 18.0, "vel": 62.0, "passada": 22.0, "ve": 250.0, "alc": 135.0, "corpo": [44, 34], "ess": 9, "escala": 1.0,
 		"golpes": [{"n": "ataca", "prep": 0.48, "ativo": 0.42, "rec": 0.85, "dano": 13.0, "area": [-14, -36, 50, 34], "salto": [330.0, -260.0]}]},
 	"cacador": {"vida": 62.0, "post": 38.0, "vel": 74.0, "passada": 56.0, "ve": 330.0, "alc": 135.0, "corpo": [34, 88], "ess": 22, "escala": 1.0,
 		"golpes": [{"n": "ataca", "prep": 0.62, "ativo": 0.14, "rec": 0.72, "dano": 20.0, "area": [8, -76, 128, 34], "avanco": 260.0},
@@ -20,7 +20,7 @@ const ESPECIES := {
 		"golpes": [{"n": "ataca", "prep": 0.92, "ativo": 0.14, "rec": 1.05, "dano": 34.0, "area": [6, -90, 128, 90], "avanco": 60.0, "tremor": 9.0, "indef": true},
 			{"n": "varre", "prep": 0.7, "ativo": 0.16, "rec": 0.8, "dano": 24.0, "area": [-10, -120, 138, 80], "avanco": 160.0}]},
 	# ------------------------------------------------------------ Reserva Ducke
-	"jaguar": {"vida": 58.0, "post": 34.0, "vel": 88.0, "passada": 51.0, "ve": 360.0, "alc": 210.0, "corpo": [72, 48], "ess": 26, "escala": 1.0, "esconde": "espreita", "acorda": 185.0,
+	"jaguar": {"vida": 58.0, "post": 34.0, "vel": 88.0, "passada": 38.0, "ve": 360.0, "alc": 210.0, "corpo": [72, 48], "ess": 26, "escala": 1.0, "esconde": "espreita", "acorda": 185.0,
 		"golpes": [{"n": "ataca", "prep": 0.5, "ativo": 0.5, "rec": 0.8, "dano": 21.0, "area": [-6, -66, 72, 56], "salto": [430.0, -300.0]},
 			{"n": "garra", "prep": 0.42, "ativo": 0.16, "rec": 0.6, "dano": 16.0, "area": [10, -74, 78, 60], "avanco": 220.0, "ate": 120.0, "rep": 1}]},
 	"aranha": {"vida": 70.0, "post": 40.0, "vel": 66.0, "passada": 51.0, "ve": 330.0, "alc": 260.0, "corpo": [70, 56], "ess": 28, "escala": 1.0, "esconde": "pende", "acorda": 90.0,
@@ -63,7 +63,7 @@ const ESPECIES := {
 	"reflexo": {"vida": 86.0, "post": 44.0, "vel": 96.0, "passada": 150.0, "ve": 360.0, "alc": 135.0, "corpo": [34, 90], "ess": 40, "escala": 1.0, "imita": true,
 		"golpes": [{"n": "ataca", "prep": 0.42, "ativo": 0.14, "rec": 0.6, "dano": 20.0, "area": [8, -76, 122, 36], "avanco": 280.0},
 			{"n": "varre", "prep": 0.5, "ativo": 0.16, "rec": 0.7, "dano": 22.0, "area": [-10, -104, 104, 90], "avanco": 160.0}]},
-	"metamorfo": {"vida": 55.0, "post": 34.0, "vel": 78.0, "passada": 36.0, "ve": 330.0, "alc": 105.0, "corpo": [34, 84], "ess": 0, "escala": 1.0, "forma2": "fera",
+	"metamorfo": {"vida": 55.0, "post": 34.0, "vel": 78.0, "passada": 28.0, "ve": 330.0, "alc": 105.0, "corpo": [34, 84], "ess": 0, "escala": 1.0, "forma2": "fera",
 		"golpes": [{"n": "ataca", "prep": 0.45, "ativo": 0.14, "rec": 0.55, "dano": 16.0, "area": [6, -76, 80, 50], "avanco": 300.0, "rep": 1}]},
 	"fera": {"vida": 105.0, "post": 50.0, "vel": 104.0, "passada": 61.0, "ve": 420.0, "alc": 220.0, "corpo": [54, 98], "ess": 58, "escala": 1.0,
 		"golpes": [{"n": "ataca", "prep": 0.52, "ativo": 0.16, "rec": 0.7, "dano": 24.0, "area": [6, -96, 104, 84], "avanco": 260.0, "rep": 1, "ate": 140.0},
@@ -132,12 +132,12 @@ func anim(n: String, vel := 1.0) -> void:
 	if not spr.sprite_frames.has_animation(n):
 		n = "parado"
 	if spr.animation != n or (not spr.is_playing() and spr.sprite_frames.get_animation_loop(n)):
-		spr.play(n, vel)
+		spr.play(n)
 	spr.speed_scale = vel
 
 ## Passo no ritmo da velocidade real: o pe que apoia nao patina. passada = velocidade em que a animacao foi desenhada.
 func anda() -> void:
-	anim("anda", clampf(absf(velocity.x) / c.passada, 0.35, 2.2))
+	anim("anda", clampf(absf(velocity.x) / c.passada, 0.35, 3.6) * (-1.0 if velocity.x * lado < -4.0 else 1.0))      # recuando, as pernas andam para tras
 
 func muda(e: String) -> void:
 	estado = e
@@ -158,6 +158,7 @@ func _physics_process(d: float) -> void:
 	call("_e_" + estado, d)
 	if (not c.get("voa", false) and estado != "escondido") or estado == "morto" or arco:
 		velocity.y += G * d
+	_firma(d)
 	var antes := global_position
 	move_and_slide()
 	if not solto and mundo.area_segura(global_position) and not mundo.area_segura(antes):      # nem no embalo de um golpe ele entra na area segura
@@ -172,6 +173,43 @@ func _physics_process(d: float) -> void:
 		_morre(-lado)
 	spr.scale = Vector2(lado, 1.0)
 	queue_redraw()
+
+## O desenho e mais largo que a colisao: afasta da parede quem entraria nela, e puxa para dentro quem ficou parado com meio corpo no vazio.
+func _firma(d: float) -> void:
+	if c.get("voa", false) or poca or estado == "escondido" or absf(global_position.x - alvo.global_position.x) > 900.0:
+		return
+	var l: Dictionary = spr.sprite_frames.get_meta("larguras", {})
+	if l.has(spr.animation) and not c.get("fixa", false):
+		var q: Array = l[spr.animation][mini(spr.frame, l[spr.animation].size() - 1)]
+		var esq: float = minf(-q[0] if lado > 0.0 else q[1], 110.0) - 14.0
+		var dir: float = minf(q[1] if lado > 0.0 else -q[0], 110.0) - 14.0
+		var e := _parede(-esq)
+		var r := _parede(dir)
+		if (e > 0.0) != (r > 0.0) and not test_move(global_transform, Vector2(signf(e - r) * 4.0, 0)):
+			global_position.x += signf(e - r) * minf(maxf(e, r), 150.0 * d)
+	if is_on_floor() and estado in ["dor", "tonto", "morto", "recupera", "prepara"] and absf(velocity.x) < 80.0:
+		var pe := Vector2(-c.corpo[0] * 0.5, c.corpo[0] * 0.5)
+		if l.has(spr.animation):
+			var q: Array = l[spr.animation][mini(spr.frame, l[spr.animation].size() - 1)]
+			pe = Vector2(q[2] + 5, q[3] - 5) if lado > 0.0 else Vector2(-q[3] + 5, -q[2] - 5)
+		var a := _tem_chao(pe.x)
+		var b := _tem_chao(pe.y)
+		if a != b:
+			velocity.x = 70.0 if b else -70.0
+
+## Quanto o alcance dx entra na parede (0: livre).
+func _parede(dx: float) -> float:
+	var m := 0.0
+	for y in [-14.0, -c.corpo[1] * 0.5]:      # degrau e parede
+		var o := global_position + Vector2(0, y)
+		var r := get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(o, o + Vector2(dx, 0), Combate.C_TERRENO))
+		if not r.is_empty():
+			m = maxf(m, absf(dx) - absf(r.position.x - o.x))
+	return m
+
+func _tem_chao(dx: float) -> bool:
+	var q := PhysicsRayQueryParameters2D.create(global_position + Vector2(dx, -8), global_position + Vector2(dx, 14), Combate.C_TERRENO | Combate.C_PLATAFORMA)
+	return not get_world_2d().direct_space_state.intersect_ray(q).is_empty()
 
 func _dist() -> Vector2:
 	return alvo.centro() - centro()
@@ -388,7 +426,7 @@ func _e_recupera(d: float) -> void:
 	velocity.x = move_toward(velocity.x, 0, 900 * d)
 	if c.get("voa", false):
 		velocity.y = move_toward(velocity.y, 0, 900 * d)
-	if te > 0.28:
+	if te > 0.28 and (is_on_floor() or c.get("voa", false) or poca):
 		anim("tonto" if golpe.has("exposto") and te < golpe.rec - 0.15 else "parado", 0.6)
 	if te >= golpe.rec:
 		if c.get("some", false):

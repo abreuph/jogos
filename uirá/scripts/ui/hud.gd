@@ -56,10 +56,10 @@ func _process(d: float) -> void:
 	tela.queue_redraw()
 
 func dica(s: String) -> void:
-	_dica = s
+	_dica = Teclas.texto(s)
 	_dica_t = 0.25
 func convite(s: String) -> void:
-	_conv = s
+	_conv = Teclas.texto(s)
 	_conv_t = 0.1
 func mensagem(s: String) -> void:
 	_msg = s
@@ -109,12 +109,15 @@ func _desenha() -> void:
 		tela.draw_texture_rect(fr, Rect2(22, 82, 34, 34), false, Color.WHITE if cheio else Color(0.35, 0.35, 0.35))
 		_txt(Vector2(56, 112), str(Jogo.dados.frascos), 22, Estilo.CLARO if cheio else Estilo.FRACO)
 		var x := 84.0
-		for p in [["passo", "U", 12.0], ["furia", "K", 14.0], [Jogo.poder_ativo(), "F", 14.0 if Jogo.poder_ativo() == "chama" else 22.0], ["aguas", "", 0.0]]:
+		for p in [["passo", "passo", 12.0], ["furia", "pesado", 14.0], [Jogo.poder_ativo(), "poder", 14.0 if Jogo.poder_ativo() == "chama" else 22.0], ["aguas", "", 0.0]]:
 			if p[0] == "" or not Jogo.tem_poder(p[0]):
 				continue
 			tela.draw_texture_rect(Util.tex("res://assets/ui/poder_%s.png" % p[0]), Rect2(x, 80, 38, 38), false, Color.WHITE if uira.energia >= p[2] else Color(0.4, 0.4, 0.4))
 			tela.draw_rect(Rect2(x, 80, 38, 38), Color(Estilo.OURO, 0.8), false, 1.0)
-			_txt(Vector2(x + 24, 116), p[1], 15, Estilo.CLARO)
+			if p[1] != "":
+				var tc := Teclas.nome(p[1])
+				var tt := 15 if tc.length() < 3 else 10
+				_txt(Vector2(x + 36 - _f.get_string_size(tc, HORIZONTAL_ALIGNMENT_LEFT, -1, tt).x, 116), tc, tt, Estilo.CLARO)
 			x += 44.0
 		for p in Jogo.dados.armadura:      # pecas da armadura, menores, embaixo do frasco
 			var i: int = Jogo.dados.armadura.find(p)

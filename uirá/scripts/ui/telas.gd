@@ -167,7 +167,7 @@ func _abertura() -> void:
 	leg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	leg.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	raiz.add_child(leg)
-	_txt("ENTER  avançar      ESC  pular", 14, 514, Estilo.FRACO)
+	_txt(Teclas.texto("{confirmar}  avançar      {voltar}  pular"), 14, 514, Estilo.FRACO)
 	_prox()
 
 func _prox() -> void:
@@ -228,4 +228,4 @@ func _fim() -> void:
 	_txt("Baús   %d / %d          Memórias   %d / %d" % [b, total, d.memorias.size(), mem], 25, 248)
 	_txt("Guardiões libertos   %d / 10          Armadura   %d / 10" % [livres.size(), d.armadura.size()], 25, 284)
 	_txt("A jornada segue no Encontro das Águas, ainda em construção.\nSeu progresso foi salvo: use Continuar para voltar e explorar o que ficou para trás.", 21, 360, Estilo.FRACO.lightened(0.25)).size.y = 70
-	_txt("ENTER  voltar ao menu", 17, 480, Estilo.FRACO)
+	_txt(Teclas.texto("{confirmar}  voltar ao menu"), 17, 480, Estilo.FRACO)

@@ -75,3 +75,18 @@ O robô vence de metade a três quartos das lutas contra o Curupira, conforme a 
 - **Limites do robô, iguais na versão anterior:** em `combate`, um bicho voador às vezes fica alto demais para ele e o tempo acaba; em `segura`, o controle sem proteção pode falhar por acaso.
 - **Velocidade no navegador:** dentro das fases a versão anterior rodava a cerca de 22 quadros/s (os 5 ms por quadro anotados acima valem só para cenas leves, como o menu). A causa eram as sombras de personagens fora da tela, recalculadas a cada quadro. Agora: Iara 61, Boto 55 a 58, Boitatá 57 quadros/s, na placa Intel integrada e na bateria.
 - `custo <região>` (com `X="--headless --fixed-fps 60"`): tempo de processador por quadro, desligando uma parte de cada vez. Porto foi de 10,3 para 4,1 ms; Mindu, de 13,5 para 4,4 ms.
+
+## Chefes com quadros próprios, rio da Iara e chão firme (30/12/2026)
+- `chao_chefe <região> [fase] [golpe]`, `chao_bichos <região> [parte]` e `chao_uira <região> [parte]`: medem, quadro a quadro, se o desenho do corpo encosta no piso, passa da beirada, entra na parede ou atravessa o portão da arena. Usam o tamanho de cada quadro, gravado por `python tools/larguras.py <folha>`; rodar de novo sempre que uma folha mudar.
+- Antes havia corpos até 131 px dentro da parede. Sobraram casos de poucos quadros: pata da aranha até 7 px fora da beirada no golpe e pé levantado do Boto feroz ao fim da investida.
+- `controles`: 30 conferências da tela que troca teclas e botões.
+- `chefao`: o robô venceu as cinco regiões (8 de 8 lutas na última bateria). `teimoso` (só aperta ataque, 4 lutas por chefe, semente 1): venceu 2 de 4 contra o Curupira, terminando com 4 e 14 de vida, e 0 de 4 contra os outros quatro.
+- `percurso` (12 trechos, fases 2 a 5) e `rota` (fase 1): completos. O robô às vezes erra um pulo, volta à margem e refaz.
+- **Robô ajustado:** em `rota` ele ficava parado golpeando um bicho três blocos abaixo, porque o golpe não empurra mais Uirá para fora da beirada. Agora desce até o bicho.
+- **Conferência independente (Maki):** refutou a primeira versão desta rodada. Achou o Boitatá até 137 px além do portão em 2 de 13 lutas, cópias do Boto até 42 px e do Curupira até 24 px fora da arena, e Uirá com braço e perna dentro da pedra ao encostar na parede. Os três foram corrigidos; a repetição foi feita por quem corrigiu, não por ela.
+- `PORTAO=1 chefao <região> <semente>`: mede o corpo do chefe e das cópias contra o portão durante a luta inteira. 12 lutas depois da correção, incluindo as sementes do defeito: nenhum corpo do lado de fora.
+- `fosso`: com a Bênção das Águas, dá para sair dos dois fossos do salão do Boto pelos dois lados. O robô agora sobe e pula quando cai na água; antes só segurava para o lado.
+- **Fica como está:** encostada na parede e olhando para ela, a lança de Uirá cruza a pedra, assim como a arma do reflexo e da sentinela.
+- `custo`: Porto 1,35 ms, Mindu 1,50 ms e Ponta Negra 1,25 ms por quadro. A velocidade no navegador não foi medida de novo nesta rodada.
+- **Quadros recusados na revisão:** gigante, afogado, guardião e autômato ficaram com os golpes anteriores; colosso e metamorfo não foram gerados.
+- **Não testado:** controle físico, celular, som por uma pessoa e dificuldade para uma pessoa.

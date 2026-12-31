@@ -191,7 +191,18 @@ func _faz_movel() -> void:
 	_tabuleiro("movel")
 
 func _faz_boia() -> void:
-	_tabuleiro("boia")
+	_tabuleiro("boia" if mapa.id == "porto" else "mesa")
+	if mapa.rio_x(o.x):
+		z_index = 7
+
+## Barco meio afundado: nao cede, e quem esta nele fica acima da onda.
+func _faz_casco() -> void:
+	_tabuleiro("barco2")
+	var k: float = (o.w * B + 26.0) / spr.texture.get_width()
+	spr.scale = Vector2(k, k)
+	spr.position = Vector2(-10, -30.0 * k)
+	spr.modulate = Color(0.78, 0.84, 0.86)
+	z_index = 7
 
 func _faz_oculta() -> void:
 	_tabuleiro("oculta")
@@ -210,7 +221,8 @@ func _physics_process(d: float) -> void:
 		_regia(d, em_cima, u)
 	elif o.t == "boia":
 		peso = move_toward(peso, 1.0 if em_cima else 0.0, d * (0.55 if em_cima else 0.8))
-		plat.position.y = peso * o.get("afunda", 0.6) * B + sin(mapa.relogio * 1.6 + o.x) * 3.0
+		afunda = move_toward(afunda, 0.0, d * 0.55)
+		plat.position.y = peso * o.get("afunda", 0.6) * B + 74.0 * smoothstep(0.0, 0.4, afunda) + sin(mapa.relogio * 1.6 + o.x) * 3.0
 
 # ---------------------------------------------------------- perigos das maquinas e da agua
 func _faz_jato() -> void:
@@ -243,6 +255,7 @@ func _faz_agua() -> void:
 		viva.larg = o.w * B
 		viva.mapa = mapa
 		viva.nivel = -_nivel()
+		viva.funda = o.h > 1.2
 		add_child(viva)
 		if mapa.id == "ponta":
 			viva.cores(Color(0.24, 0.13, 0.36), Color(1.0, 0.78, 0.97))
@@ -251,7 +264,7 @@ func _faz_agua() -> void:
 func _faz_regia() -> void:
 	_tabuleiro("regia" if mapa.id == "porto" else "mesa")
 	spr.position.y = -11.0 if mapa.id == "porto" else -9.0
-	spr.modulate = Color(0.62, 0.72, 0.66) if mapa.id == "porto" else Color(0.86, 0.72, 0.86)
+	spr.modulate = Color(0.80, 0.86, 0.90) if mapa.id == "porto" else Color(0.86, 0.72, 0.86)
 	z_index = 7      # dentro da agua (8), na frente do chefe
 	plat.process_priority = 5
 
@@ -337,6 +350,10 @@ func _cai_lustre(d: float) -> void:
 				if c is Chefe and absf(c.global_position.x - onde.x) < 105.0 and c.global_position.y > onde.y - 150.0 and c.area.collision_layer != 0:
 					c.leva_lustre()
 
+var afunda := 0.0        # a cauda da Iara empurra a tabua para baixo por um instante
+func bate_tabua() -> void:
+	afunda = 1.0
+
 func _regia(d: float, em_cima: bool, u: Uira) -> void:
 	var a: AguaViva = null
 	for n in get_tree().get_nodes_in_group("agua_viva"):
@@ -349,7 +366,9 @@ func _regia(d: float, em_cima: bool, u: Uira) -> void:
 	if em_cima and antes == 0.0:
 		a.toca(x, -120.0, 3)
 	espera = maxf(0.0, espera - d)
-	plat.position.y = lerpf(plat.position.y, -a.altura(x) - 7.0 + peso * 7.0, minf(1.0, d * 9.0))
+	var sobre: float = (a.get_parent() as Node2D).global_position.y - global_position.y - a.altura(x)      # superficie, vista desta tabua
+	afunda = move_toward(afunda, 0.0, d * 0.55)
+	plat.position.y = lerpf(plat.position.y, sobre - (7.0 if not a.funda else 13.0) + peso * 7.0 + 74.0 * smoothstep(0.0, 0.4, afunda), minf(1.0, d * 9.0))
 	spr.rotation = lerpf(spr.rotation, clampf((a.altura(x - 30) - a.altura(x + 30)) * 0.010, -0.14, 0.14), d * 7.0)
 	if em_cima and espera <= 0.0 and u.estado != "morto":      # a onda passa por baixo e joga para o alto em vez de ferir
 		for n in mapa.get_children():
@@ -514,7 +533,7 @@ func _process(d: float) -> void:
 		"agua":
 			if viva:
 				viva.nivel = -_nivel()
-			else:
+			if o.h > 1.2:
 				_agua(d, u, v)
 		"sino":
 			_balanca(d)
@@ -588,15 +607,31 @@ func _nivel() -> float:
 func _agua(d: float, u: Uira, v: Vector2) -> void:
 	afogou -= d
 	var dentro: bool = v.x > 0 and v.x < o.w * B and v.y < 8 and v.y > _nivel() + (34.0 if u.estado != "nada" else 12.0)
-	if not dentro or u.estado == "morto" or mapa.ocupado:
+	if not dentro or u.estado == "morto" or mapa.ocupado and not mapa.na_arena:
 		return
 	if Jogo.tem_poder("aguas"):
+		u.raso_so = false
 		if u.estado != "nada":
 			Som.toca("onda", -6.0)
 			Efeito.solta(mapa, Vector2(u.global_position.x, global_position.y + _nivel()), "poeira", {"tam": 40.0, "dur": 0.4})
 			u.muda("nada")
 		u.agua_topo = global_position.y + _nivel()
 		u.molhado = 0.12
+	elif mapa.na_arena:      # no rio da Iara quem cai boia e volta pulando: cansa, mas so machuca se ficar
+		if u.estado in ["livre", "dor", "golpe", "defesa", "cura"]:
+			if u.estado == "livre":
+				Som.toca("onda", -6.0)
+			u.muda("nada")
+		u.agua_topo = global_position.y + _nivel()
+		u.molhado = 0.12
+		u.raso_so = true
+		if u.folego <= 0.5 and afogou <= 0.0:
+			afogou = 1.2
+			u.invul = 0.0
+			u.recebe_golpe(8.0, self, {"indefensavel": true})
+			if u.estado != "morto":
+				u.folego = Jogo.folego_max() * 0.6
+				u.volta_ao_seguro()
 	elif afogou <= 0.0:
 		afogou = 1.2
 		Som.toca("onda")

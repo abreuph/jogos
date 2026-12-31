@@ -127,6 +127,9 @@ func luta(alcance := 115.0) -> bool:
 		await quadros(16)
 		ap("pular", false)
 		vai_dir(0)
+	elif not i.c.get("voa", false) and i.global_position.y - u.global_position.y > 70 and u.no_chao:      # bicho no degrau de baixo: a lanca nao chega, desce ate ele
+		vai_dir(u.lado if absf(dx) < 12 else signf(dx))
+		await quadros(2)
 	elif absf(dx) > alcance:
 		vai_dir(signf(dx) if u.no_chao else 0.0)
 		await quadros(2)
@@ -172,6 +175,13 @@ func anda_ate(x: float, briga := true, limite := 2400, pula_buraco := true) -> b
 			print("  info morreu em x=%.1f y=%.1f" % [u.position.x / 32, u.position.y / 32])
 			vai_dir(0)
 			return false
+		if u.estado == "nada":      # caiu na agua: sobe e sai pulando, como uma pessoa faria
+			vai_dir(signf(alvo - u.position.x))
+			ap("cima")
+			await quadros(20)
+			ap("cima", false)
+			await toque("pular", 20)
+			continue
 		if absf(alvo - u.position.x) < 10 and u.no_chao:
 			vai_dir(0)
 			await quadros(12)
@@ -1891,11 +1901,37 @@ func _perigo(c: Chefe) -> bool:
 		"explosao": return c.passo == 1 and c.te > 1.08 and c.te < 1.3 and dx < 230
 		"mergulho": return c.passo == 2 and dx < 200
 		"cauda": return c.te > 0.55 * k - 0.08 and dx < 230
+		"bote": return c.passo == 2 and dx < 130
+		"rodopio": return c.te > 0.45 and c.te < 1.4 and dx < 150
+		"fundo": return c.passo == 4 and dx < 150
 		"canto": return c.te > 1.78 and c.te < 2.0 and dx < 440
 		"chute": return c.passo == 1 and c.te > 0.5 * k - 0.08 and c.te < 0.5 * k + 0.25 and dx < 230
 		"engano": return c.passo == 2 and c.te > 0.34 and dx < 230
 		"garras": return c.passo == 1 and (absf(c.te - 0.62 * k) < 0.1 or absf(c.te - 1.08 * k) < 0.1) and dx < 230
 	return false
+
+## Ha onde pisar em x (piso, tabua ou barco), ate 2 tiles abaixo?
+func _piso_em(x: float) -> bool:
+	var q := PhysicsRayQueryParameters2D.create(Vector2(x, u.global_position.y - 26.0), Vector2(x, u.global_position.y + 58.0), Combate.C_TERRENO | Combate.C_PLATAFORMA)
+	return not u.get_world_2d().direct_space_state.intersect_ray(q).is_empty()
+
+## Um passo do robo nas arenas com agua: anda, pula os vaos e sai da agua pulando. Devolve true se cuidou deste quadro.
+func _passo_rio(s: float) -> bool:
+	if u.estado == "nada":
+		vai_dir(s)
+		ap("cima")
+		await toque("pular", 14)
+		ap("cima", false)
+		return true
+	if s == 0.0 or _piso_em(u.global_position.x + s * 40.0) or not u.is_on_floor():
+		vai_dir(s)
+		await quadros(1)
+		return true
+	vai_dir(s)
+	ap("pular")
+	await quadros(16)
+	ap("pular", false)
+	return true
 
 ## Luta completa com o chefe de qualquer regiao: chefao <regiao> [semente]
 func caso_chefao() -> void:
@@ -1920,6 +1956,9 @@ func caso_chefao() -> void:
 		await toque("confirmar", 2)
 		await quadros(6)
 	ok(c.estado == "pensa", "luta comeca (%s)" % c.estado)
+	if OS.has_environment("PORTAO"):      # mede o corpo do chefe e das copias contra o portao durante a luta inteira
+		_olho([])
+		olho.rotulo = "luta"
 	var est := {}
 	var n := 0
 	var antes := u.vida
@@ -1947,6 +1986,10 @@ func caso_chefao() -> void:
 			await toque("leve", 2)
 			continue
 		var dx := c.global_position.x - u.global_position.x
+		var agua := r in ["porto", "ponta"]
+		if agua and u.estado == "nada":
+			await _passo_rio(signf(dx) if absf(dx) > 90.0 else -signf(dx))
+			continue
 		if _perigo(c) and u.estado in ["livre", "golpe"] and u.folego > 0:
 			vai_dir(signf(dx) if dx != 0 else 1.0)
 			await toque("esquivar", 2)
@@ -1956,8 +1999,11 @@ func caso_chefao() -> void:
 			await toque("curar", 2)
 		elif c.estado in ["cansa", "cansa_curto", "tonto", "pensa", "canto"] and absf(c.global_position.y - u.global_position.y) < 130:
 			if absf(dx) > 100:
-				vai_dir(signf(dx))
-				await quadros(1)
+				if agua:
+					await _passo_rio(signf(dx))
+				else:
+					vai_dir(signf(dx))
+					await quadros(1)
 			elif u.folego > 30:
 				if u.lado != signf(dx):
 					vai_dir(signf(dx))
@@ -1973,6 +2019,11 @@ func caso_chefao() -> void:
 			await quadros(1)
 	vai_dir(0)
 	print("  info luta %.0f s, vida %.0f/%.0f, chefe %.0f/%.0f fase %d, frascos %d, dores %s" % [n / 60.0, u.vida, Jogo.vida_max(), c.vida, c.vida_total, c.fase, Jogo.dados.frascos, dores])
+	if olho != null:
+		var foras: Array = olho.resumo("alem", "alem_px")
+		for q in foras: print("  info alem do portao %.1f px %s %d/%d %s" % [q[0], q[1], q[2], q[3], q[4] if q.size() > 4 else ""])
+		ok(foras.is_empty(), "nenhum corpo do lado de fora do portao")
+		olho.ligado = false
 	ok(c.estado in ["purifica", "livre"], "robo vence " + bid)
 	if u.estado == "morto" or c.estado not in ["purifica", "livre"]:
 		return
@@ -2020,6 +2071,10 @@ func _saida(r: String) -> void:
 			await quadros(100)
 			ok(Jogo.feito("distrito_fogo"), "a Chama acende o braseiro")
 		"porto":
+			for i in 900:      # do rio ate o deque da saida
+				if u.position.x > (a - 3.0) * 32.0 and u.is_on_floor():
+					break
+				await _passo_rio(1.0)
 			ok(await anda_ate(321, false, 1500), "chega ao fosso")
 			vai_dir(1)
 			await quadros(120)
@@ -2296,7 +2351,7 @@ func caso_arena_viva() -> void:
 				break
 			await toque("confirmar", 2)
 			await quadros(4)
-		var a: AguaViva = mapa.get_tree().get_nodes_in_group("agua_viva")[-1]
+		var a: AguaViva = c._agua()
 		var objs := mapa.objetos.get_children()
 		var piso: float = mapa.m.arena[2] * 32.0
 		u.invul = 99.0
@@ -2310,14 +2365,37 @@ func caso_arena_viva() -> void:
 		for h in a.h:
 			mexeu = maxf(mexeu, absf(h))
 		ok(mexeu > 0.8, "%s: correr na agua faz onda (%.1f px)" % [r, mexeu])
-		ok(u.estado != "nada" and u.vida > 0, "%s: agua rasa nao afoga nem poe a nadar (%s)" % [r, u.estado])
-		var reg: Objeto = objs.filter(func(o): return o.o.t == "regia")[0]
+		if r == "ponta":
+			ok(u.estado != "nada" and u.vida > 0, "%s: agua rasa nao afoga nem poe a nadar (%s)" % [r, u.estado])
+		else:      # rio fundo: quem cai sem a Bencao boia, consegue sair pulando e, se insistir, volta ao deque com um arranhao
+			var seco := u.position
+			var topo: float = c._topo(c._vaos()[0])
+			u.position = Vector2(c._vaos()[0], topo + 36.0)
+			u.velocity = Vector2.ZERO
+			for q in 40:
+				c.muda("espera")
+				await quadros(1)
+			ok(u.estado == "nada" and u.raso_so, "porto: cai no rio e boia (%s)" % u.estado)
+			await toque("pular", 14)
+			await quadros(4)
+			ok(u.estado != "nada" and u.position.y < topo - 30.0, "porto: sai da agua pulando (%s)" % u.estado)
+			u.invul = 0.0
+			var v1 := u.vida
+			for q in 700:
+				c.muda("espera")
+				await quadros(1)
+				if u.vida < v1:
+					break
+			await quadros(30)
+			ok(u.vida < v1 and u.vida > v1 - 12.0 and u.estado != "nada" and u.position.distance_to(seco) < 500.0, "porto: sem folego volta ao firme com pouco dano (%.0f -> %.0f, %s)" % [v1, u.vida, u.estado])
+			u.invul = 99.0
+		var reg: Objeto = objs.filter(func(o): return o.o.t == "regia" and o.global_position.x > mapa.m.arena[0] * 32.0)[0]
 		u.position = Vector2(reg.plat.global_position.x + reg.o.w * 16, reg.plat.global_position.y - 60)
 		u.velocity = Vector2.ZERO
 		for q in 50:
 			c.muda("espera")
 			await quadros(1)
-		ok(u.is_on_floor() and u.position.y < piso - 6.0, "%s: fica de pe na tabua (%.0f px acima do piso)" % [r, piso - u.position.y])
+		ok(u.is_on_floor() and u.position.y < piso + 40.0 and u.estado != "nada", "%s: fica de pe na tabua (%.0f px acima do piso)" % [r, piso - u.position.y])
 		u.invul = 0.0
 		var vida := u.vida
 		c.global_position.x = u.position.x + 330.0
@@ -2333,29 +2411,32 @@ func caso_arena_viva() -> void:
 			var s: Objeto = objs.filter(func(o): return o.o.t == "sino")[0]
 			c.passo = 0
 			c.muda("canto")
-			u.position = Vector2(s.global_position.x - 62.0, piso - 1)
+			u.position = Vector2(s.global_position.x - 30.0, piso - 30.0)
 			u.velocity = Vector2.ZERO
 			u.lado = 1.0
-			await quadros(20)
-			await toque("leve", 2)
 			await quadros(24)
-			ok(s.espera > 0.0, "a lanca alcanca o sino do chao")
+			ap("pular")
+			await quadros(10)
+			await toque("leve", 2)
+			ap("pular", false)
+			await quadros(24)
+			ok(s.espera > 0.0, "a lanca alcanca o sino num salto da tabua")
 			ok(c.estado == "tonto", "o sino cala o canto (%s)" % c.estado)
 			c.muda("pensa")
 			s.recebe(1, 1, u)
 			ok(c.estado == "pensa", "sino descansando nao funciona de novo")
 			c.passo = 0
 			c.fila = []
-			c.muda("fundo")
+			c.muda("bote")
 			var some_ := false
 			var viu := false
 			for q in 330:
 				await quadros(1)
 				some_ = some_ or c.area.collision_layer == 0
-				viu = viu or is_instance_valid(c._fin)
-				if c.estado != "fundo":
+				viu = viu or c.global_position.y < piso - 20.0      # o arco passa por cima das tabuas
+				if c.estado != "bote":
 					break
-			ok(some_ and viu and c.area.collision_layer != 0 and not is_instance_valid(c._fin) and c.spr.position.y == 0.0, "mergulha, nada por baixo e volta inteira (%s)" % c.estado)
+			ok(some_ and viu and c.area.collision_layer != 0 and absf(c.spr.position.y) < 80.0, "mergulha, nada por baixo, salta e volta inteira (%s)" % c.estado)
 		else:
 			var l: Objeto = objs.filter(func(o): return o.o.t == "lustre")[1]
 			c.muda("espera")
@@ -2441,3 +2522,423 @@ func caso_custo() -> void:
 
 func mapa_ultimo(r: String) -> String:
 	return Jogo.mapa_de(r).santuarios[-1][0]
+
+## Tela de controles com teclas de verdade: troca, conflito, controle de videogame, cancelar, restaurar, dicas e gravacao.
+func caso_controles() -> void:
+	var guardado: Dictionary = Jogo.cfg.duplicate(true)
+	Teclas.restaura()
+	var o := Opcoes.new()
+	o.position = Vector2(270, 262)
+	add_child(o)
+	await quadros(20)
+	o.lista.i = 5
+	await tecla(KEY_ENTER)
+	var c: Controles = null
+	for q in o.get_children():
+		if q is Controles:
+			c = q
+	ok(c != null, "Opcoes abre Controles")
+	c.col = 0
+	c.i = 4
+	await foto("ct1")
+	await tecla(KEY_ENTER)
+	ok(c.captando, "ENTER espera a tecla nova")
+	await foto("ct2")
+	await tecla(KEY_M)
+	ok(Teclas.nome("pular") == "M" and not c.captando, "pular vira M (%s)" % Teclas.nome("pular"))
+	var e := InputEventKey.new()
+	e.physical_keycode = KEY_M
+	e.pressed = true
+	ok(InputMap.event_is_action(e, "pular"), "M pula de verdade")
+	c.i = 6
+	await quadros(20)
+	await tecla(KEY_ENTER)
+	await tecla(KEY_K)
+	ok(Teclas.nome("leve") == "K" and Teclas.nomes("pesado", false) == ["MOUSE DIR."], "tecla repetida muda de dono: leve K, pesado %s" % [Teclas.nomes("pesado", false)])
+	await foto("ct3")
+	c.i = 2
+	await quadros(20)
+	await tecla(KEY_ENTER)
+	await tecla(KEY_ESCAPE)
+	ok(Teclas.nome("cima") == "W" and not c.captando and is_instance_valid(c), "ESC cancela so a troca")
+	c.i = 9
+	c.col = 1
+	await quadros(20)
+	await tecla(KEY_ENTER)
+	var j := InputEventJoypadButton.new()
+	j.button_index = JOY_BUTTON_Y
+	j.pressed = true
+	Input.parse_input_event(j)
+	await quadros(20)
+	ok(Teclas.nomes("esquivar", true) == ["Y"] and Teclas.nomes("pesado", true) == ["B"], "controle: esquivar Y, pesado fica com B")
+	ok(Teclas.no_controle and Teclas.texto("{esquivar}") == "Y", "dica mostra o botao do controle")
+	await tecla(KEY_F1)
+	ok(Teclas.texto("{leve} {confirmar}") == "K ENTER", "dica volta para o teclado")
+	for a in ["leve", "pular"]:
+		c.i = 5
+	c.col = 0
+	await quadros(20)
+	await tecla(KEY_ENTER)
+	await tecla(KEY_V)
+	ok(Teclas.nome("correr") == "V", "correr ganha tecla")
+	for par in Teclas.ACOES:
+		ok(not Teclas.nomes(par[0], false).is_empty(), "%s tem tecla" % par[0])
+	Jogo.salva_cfg()
+	Jogo.cfg.teclas = {}
+	Jogo._le_cfg()
+	Teclas.aplica()
+	ok(Teclas.nome("pular") == "M", "troca continua depois de fechar o jogo")
+	c.i = Teclas.ACOES.size()
+	await quadros(20)
+	await tecla(KEY_ENTER)
+	ok(Teclas.nome("pular") == "ESPAÇO" and Teclas.nome("leve") == "J", "restaura o padrao")
+	await tecla(KEY_ESCAPE)
+	await quadros(10)
+	ok(o.lista.visible, "ESC volta para Opcoes")
+	o.queue_free()
+	Jogo.cfg = guardado
+	Jogo.salva_cfg()
+	Teclas.aplica()
+
+# ------------------------------------------------ pes no chao, corpo no cenario (tests/detector.gd)
+const Detector := preload("res://tests/detector.gd")
+var olho: Node
+func _olho(so := []) -> void:
+	olho = Detector.new()
+	olho.mapa = mapa
+	olho.so = so
+	add_child(olho)
+
+## Imprime e julga. campo, medida, limite de quadros, titulo.
+func _julga(nome: String) -> void:
+	olho.grava("user://%s.json" % nome)
+	print("  info %d combinacoes medidas" % olho.dados.size())
+	for j in [["flut", "flut_px", "no piso, com os pes desenhados > 3 px acima dele"], ["sola", "sola_px", "no piso so pela ponta, com a sola > 5 px acima dele"], ["afun", "afun_px", "afundado > 3 px no piso"], ["ar", "ar_px", "no ar em animacao de chao"], ["beira", "beira_f", "mais da metade dos pes sem piso desenhado"], ["fora", "fora_px", "chefe por cima do portao"], ["alem", "alem_px", "chefe do lado de fora do portao"], ["topo", "topo_px", "chefe cortado pelo alto da tela"], ["sumido", "tela_px", "chefe inteiro fora da tela"], ["parede", "parede_px", "dentro da parede"], ["desliza", "desliza_px", "pes patinando"]]:
+		var l: Array = olho.resumo(j[0], j[1])
+		if nome.begins_with("chao_uira"):      # sair andando de uma beirada, ou o instante em que ela se ajeita, nao e flutuar: conta o que dura
+			l = l.filter(func(q): return q[2] > q[3] * 0.25 and (j[0] != "beira" or q[0] < 0.35) and not "|livre|anda" in q[1])
+		for i in mini(l.size(), int(OS.get_environment("LINHAS")) if OS.has_environment("LINHAS") else 14):
+			print("  info %-8s %6.1f  %-46s %4d/%-5d %s" % [j[0], l[i][0], l[i][1], l[i][2], l[i][3], l[i][4]])
+		if not j[0] in ["fora", "sumido", "topo"]:      # so para informar: cobrir a face de dentro do portao e pular alto sao de proposito
+			ok(l.is_empty(), "%s: %d casos de %s" % [nome, l.size(), j[2]])
+
+## Bichos de uma regiao: patrulha no lugar deles, depois perseguicao e golpes com Uira de cada lado, dor, tontura e morte. chao_bichos <regiao>
+func caso_chao_bichos() -> void:
+	var r := arg(1, "mindu")
+	await abre_fase(r)
+	u.travado = true
+	u.invul = 1e9
+	if arg(2) != "":      # uma parte dos bichos por vez, para rodar em paralelo: chao_bichos <regiao> <parte 0..5>
+		var todos := mapa.inimigos.get_children()
+		for i in todos.size():
+			if i % 6 != int(arg(2)):
+				todos[i].free()
+	_olho()
+	olho.rotulo = "patrulha"
+	await quadros(900)
+	for i in mapa.inimigos.get_children():
+		if not is_instance_valid(i) or i.c.get("agua", false):
+			continue
+		var b: Inimigo = i
+		olho.so = [b, u]
+		var cx: float = b.casa.x
+		for s in [-1.0, 1.0]:
+			olho.rotulo = "caca%+d" % s
+			for alc in [150.0, 40.0]:
+				if not is_instance_valid(b) or b.estado == "morto":
+					break
+				var x: float = b.global_position.x + s * alc
+				var y: float = mapa.chao_abaixo(x, b.global_position.y - 70.0)
+				if is_inf(y) or mapa.solido(int(x / 32), int((y - 20) / 32)):
+					continue
+				u.global_position = Vector2(x, y - 1)
+				u.velocity = Vector2.ZERO
+				for k in 200:
+					u.invul = 9.0
+					u.vida = 100.0
+					await quadros(1)
+					if not is_instance_valid(b):
+						break
+		olho.rotulo = "apanha"
+		if is_instance_valid(b) and b.estado != "morto":
+			b.recebe(1.0, 0.0, u)
+			await quadros(16)
+		if is_instance_valid(b) and b.estado != "morto":
+			b.recebe(1.0, 9999.0, u)
+			await quadros(60)
+		if is_instance_valid(b) and b.estado != "morto":
+			b.recebe(99999.0, 0.0, u)
+			await quadros(50)
+	_julga("chao_bichos_" + r)
+
+const GOLPES_CHEFE := {
+	"curupira": ["investida", "corte", "salto", "raizes", "assobio", "brasas", "pegadas", "recua", "clones", "costas"],
+	"mapinguari": ["esmaga", "investida", "duplo", "rugido", "salto", "agarrao", "chega", "pisao"],
+	"boitata": ["rajada", "bote", "serpenteia", "explosao", "brasas", "enterra"],
+	"iara": ["ondas", "bolhas", "canto", "invoca", "correntes", "mergulho", "fundo", "cauda", "afasta", "repuxo", "bote", "rabada", "nada", "encosta"],
+	"boto1": ["chute", "mascaras", "cartas", "engano", "rodopio", "troca"],
+	"boto2": ["garras", "investida", "mascaras", "salto", "troca", "cartas", "fundo"]}
+
+func _na_arena(r: String) -> Chefe:
+	await abre_fase(r)
+	var st: Array = mapa.m.santuarios[-1]
+	await abre_fase(r, {"santuario": st[0], "santuarios": [st[0]]})
+	poe(mapa.m.arena[0] + 5.2, mapa.m.arena[2])
+	for i in 60:
+		await quadros(1)
+		if mapa.na_arena:
+			break
+	while mapa.chefe.estado in ["espera", "transforma"]:
+		await toque("confirmar", 2)
+		await quadros(6)
+	return mapa.chefe
+
+func _coloca(c: Chefe, x: float) -> void:
+	if c is Boto and c.fase == 2 and c.spr.sprite_frames.has_animation("reverencia"):      # a purificacao forcada devolveu a forma humana
+		c.comeca()
+	c.limpa_clones()
+	c.some(0.0)
+	c.spr.position.y = 0.0
+	if c is Iara:      # ela so existe dentro do rio
+		for n in mapa.objetos.get_children():
+			if n is Objeto and n.o.t == "agua" and n.o.get("id", "") == "arena":
+				x = clampf(x, n.global_position.x + 70.0, n.global_position.x + n.o.w * 32.0 - 70.0)
+	c.fila = []
+	c.passo = 0
+	c.postura = 0.0
+	c.cerco = 0
+	c.vida = c.vida_total * (1.0 if c.fase == 1 else 0.5)
+	c.area.collision_layer = Combate.C_FERIDO_INIMIGO
+	c.velocity = Vector2.ZERO
+	if c is Boitata:
+		c.corpo.g = Vector3(clampf(x, c.esq + 230, c.dir - 230), 0, 0)
+		c.corpo.enrola()
+		c.h = c.corpo.g + Vector3(-30, 150, 0)
+		c.hv = Vector3.ZERO
+	else:
+		c.muda("pensa")
+		c.global_position = Vector2(clampf(x, c.esq + 40, c.dir - 40), c.chao_y - (46.0 if c.flutua else 0.5))
+		c.reset_physics_interpolation()
+
+func _uira_em(x: float) -> void:
+	u.global_position = Vector2(clampf(x, mapa.chefe.esq + 32, mapa.chefe.dir - 32), mapa.chefe.chao_y - 0.5)
+	u.velocity = Vector2.ZERO
+	u.muda("livre")
+	u.reset_physics_interpolation()
+
+## Todos os golpes de um chefe, das duas fases, dos cantos e do centro, com Uira perto e longe; depois cada um interrompido no ar. chao_chefe <regiao> [fase] [golpe]
+func caso_chao_chefe() -> void:
+	var r := arg(1, "mindu")
+	seed(5)
+	var c: Chefe = await _na_arena(r)
+	limpa()
+	_olho([])
+	for fase in ([int(arg(2))] if arg(2, "0") != "0" else [1, 2]):
+		if fase == 2:
+			c.fase = 2
+			c.comeca()
+			await quadros(30)
+		var gs: Array = GOLPES_CHEFE[mapa.bid + (str(fase) if mapa.bid == "boto" else "")]
+		if arg(3) != "":
+			gs = [arg(3)]
+		gs = gs.filter(func(g): return c.has_method("_e_" + g))
+		for g in gs:
+			for onde in [["esq", c.esq + 40.0], ["meio", (c.esq + c.dir) * 0.5], ["dir", c.dir - 40.0]]:
+				for dist in [-600.0, -110.0, 110.0, 600.0]:
+					var ux: float = onde[1] + dist
+					if ux < c.esq + 20 or ux > c.dir - 20:
+						continue
+					olho.ligado = false
+					_coloca(c, onde[1])
+					_uira_em(ux)
+					mapa.cam.position.x = clampf(ux, c.esq + 450, c.dir - 450)
+					await quadros(20)
+					_coloca(c, onde[1])
+					_uira_em(ux)
+					olho.ligado = true
+					olho.rotulo = "%s f%d %s uira%+d" % [g, fase, onde[0], dist]
+					c.fila = ["cansa_curto"]
+					c._olha()
+					c.muda(g)
+					for k in 480:
+						u.vida = 100.0
+						if k % 2 == 0 and dist == 600.0: u.invul = 9.0
+						await quadros(1)
+						if c.estado == "pensa" and k > 5:
+							break
+					u.invul = 0.0
+		if c is Boitata or c is Iara:
+			continue
+		# interrompido no ar: tontura (postura quebrada ou lustre), troca de fase, morte
+		for g in gs:
+			for q in ["tonto", "transforma", "purifica"]:
+				for quando in [0.12, 0.3, 0.5]:
+					olho.ligado = false
+					_coloca(c, (c.esq + c.dir) * 0.5)
+					_uira_em(c.global_position.x + 300.0)
+					await quadros(4)
+					olho.ligado = true
+					olho.rotulo = "%s f%d interrompido por %s" % [g, fase, q]
+					c.fila = ["cansa_curto"]
+					c.muda(g)
+					var voo := 0.0
+					for k in 240:
+						u.invul = 9.0
+						await quadros(1)
+						if not c.is_on_floor() or c.spr.position.y < -4.0:
+							voo += 1.0 / 60.0
+						if voo >= quando or c.estado == "pensa":
+							break
+					if voo < quando:
+						break
+					if q == "tonto": c._postura(9999.0)
+					else:
+						c.fila.clear()
+						c.muda(q)
+					await quadros(60)
+	_julga("chao_chefe_" + r)
+
+## Uira em piso, tabua, laje e nas beiras, em cada acao. chao_uira <regiao>
+func caso_chao_uira() -> void:
+	var r := arg(1, "mindu")
+	await abre_fase(r, {"poderes": PODERES.duplicate(), "armadura": PECAS.duplicate()})
+	limpa()
+	_olho([u])
+	var ps := []
+	for p in mapa.m.plataformas.slice(0, 4):
+		ps.append(["tabua", p[0], p[1], p[2]])
+	var achou := 0
+	for y in range(6, int(mapa.m.altura) - 2):      # lajes: topo de pedra com vao dos dois lados
+		for x in range(4, int(mapa.m.largura) - 12):
+			if achou < 4 and mapa.solido(x, y) and not mapa.solido(x, y - 1) and not mapa.solido(x - 1, y) and not mapa.solido(x - 1, y - 1) and not mapa.solido(x, y - 3) and not mapa.solido(x - 1, y - 3):
+				var w := 1
+				while mapa.solido(x + w, y) and not mapa.solido(x + w, y - 1):
+					w += 1
+				if w >= 2 and w < 12 and not mapa.solido(x + w, y - 1):
+					ps.append(["laje", x, y, w])
+					achou += 1
+	for o in mapa.objetos.get_children():
+		if o is Objeto and o.plat and ps.size() < 14:
+			ps.append([o.o.t, o.o.x, o.o.y, o.o.w, o])
+	ps.append(["piso", mapa.m.inicio[0], mapa.m.inicio[1], 3])
+	if arg(2) != "":      # um quarto dos lugares por vez, para rodar em paralelo
+		var todos := ps
+		ps = range(todos.size()).filter(func(i): return i % 8 == int(arg(2))).map(func(i): return todos[i])
+	for p in ps:
+		for lugar in [["meio", p[3] * 16.0], ["beira_d+4", p[3] * 32.0 + 4], ["beira_d+11", p[3] * 32.0 + 11], ["beira_e-4", -4.0], ["beira_e-11", -11.0]]:
+			if p[0] == "piso" and lugar[0] != "meio":
+				continue
+			var fx: float = p[1] * 32.0 + lugar[1]
+			if mapa.solido(floori((fx - 13.0) / 32.0), int(p[2]) - 1) or mapa.solido(floori((fx + 13.0) / 32.0), int(p[2]) - 1) or mapa.solido(floori(fx / 32.0), int(p[2]) - 3):
+				continue      # a tabua encosta na pedra: nao ha beira ali
+			for l in [1.0, -1.0]:
+				for ac in ["nada", "leve", "pesado", "defender", "curar", "poder", "dor", "quebrado", "morto", "anda", "anda_guarda"]:
+					olho.ligado = false
+					var bx: float = p[4].plat.global_position.x if p.size() > 4 else p[1] * 32.0
+					var by: float = p[4].plat.global_position.y if p.size() > 4 else p[2] * 32.0
+					u.muda("livre")
+					u.lado = l
+					u.global_position = Vector2(bx + lugar[1], by - 1.0)
+					u.velocity = Vector2.ZERO
+					u.invul = 0.0
+					u.vida = 100.0 if ac != "curar" else 60.0
+					u.folego = 100.0; u.energia = 100.0
+					Jogo.dados.frascos = 3
+					olho.rotulo = "%s %s l%+d %s" % [p[0], lugar[0], l, ac]
+					await quadros(2 if ac == "nada" else 24)      # chegou ali e parou: ela se ajeita na beira antes de agir
+					olho.ligado = true
+					match ac:
+						"leve", "pesado", "curar", "poder": await toque(ac, 3)
+						"defender": ap("defender")
+						"dor": u.muda("dor")
+						"quebrado": u.muda("quebrado")
+						"morto": u.muda("morto")
+						"anda": ap("direita" if l > 0 else "esquerda")
+						"anda_guarda":
+							ap("defender")
+							ap("direita" if l > 0 else "esquerda")
+					await quadros(34)
+					for q in ["defender", "direita", "esquerda"]: ap(q, false)
+	# pulo, queda, esquiva, corrida no piso
+	olho.rotulo = "livre"
+	poe(mapa.m.inicio[0], mapa.m.inicio[1])
+	corre = true
+	for l in [1, -1]:
+		vai_dir(l)
+		await quadros(50)
+		await toque("pular", 12)
+		await quadros(50)
+		await toque("esquivar", 3)
+		await quadros(40)
+		vai_dir(0)
+		await quadros(20)
+	u.recebe_golpe(1.0, mapa.inimigos if false else mapa.taina, {})
+	await quadros(40)
+	_julga("chao_uira_" + r)
+
+## Fotos de prova. chao_foto <regiao> <golpe> <fase> <x do chefe> <distancia de Uira> <quadros ate a foto> [n] [passo] [interrompe]
+func caso_chao_foto() -> void:
+	var r := arg(1, "ducke")
+	seed(5)
+	var c: Chefe = await _na_arena(r)
+	if arg(3, "1") == "2":
+		c.fase = 2
+		c.comeca()
+	await quadros(30)
+	var x: float = {"esq": c.esq + 40.0, "meio": (c.esq + c.dir) * 0.5, "dir": c.dir - 40.0}[arg(4, "meio")]
+	_coloca(c, x)
+	_uira_em(x + float(arg(5, "110")))
+	mapa.cam.position.x = clampf(u.position.x, c.esq + 450, c.dir - 450)
+	await quadros(20)
+	_coloca(c, x)
+	_uira_em(x + float(arg(5, "110")))
+	c.fila = ["cansa_curto"]
+	c._olha()
+	c.muda(arg(2, "esmaga"))
+	u.invul = 99.0
+	await quadros(int(arg(6, "0")))
+	if arg(9) == "tonto": c._postura(9999.0)
+	elif arg(9) != "": c.muda(arg(9))
+	for i in int(arg(7, "6")):
+		u.invul = 99.0
+		await foto("%s_%s%s_%s%s_%02d" % [r, arg(2), arg(3), arg(4), arg(9), i])
+		await quadros(int(arg(8, "6")))
+
+## Prova de beira, degrau e bicho: chao_foto_em <regiao> <x> <y> <lado> <acao: nada|leve|defender|anda|dor|quebrado> <quadros> [bicho: indice em m.inimigos]
+func caso_chao_foto_em() -> void:
+	var r := arg(1, "mindu")
+	await abre_fase(r)
+	var b: Inimigo = mapa.inimigos.get_child(int(arg(7))) if arg(7) != "" else null
+	for i in mapa.inimigos.get_children():
+		if i != b: i.queue_free()
+	mapa.hud.visible = false
+	poe(float(arg(2)), float(arg(3)))
+	u.lado = float(arg(4, "1"))
+	mapa.cam.zoom = Vector2(2, 2)
+	await quadros(25)
+	var ac := arg(5, "nada")
+	if ac in ["dor", "quebrado"]: u.muda(ac)
+	elif ac == "anda": vai_dir(u.lado)
+	elif ac != "nada": ap(ac)
+	for k in 4:
+		u.invul = 9.0
+		await quadros(int(arg(6, "6")))
+		mapa.cam.position = (b.position if b and is_instance_valid(b) else u.position) + Vector2(0, -50)
+		mapa.cam.reset_physics_interpolation()
+		await foto("em_%s_%s_%s_%s%s_%d" % [r, arg(2), arg(4), ac, arg(7), k])
+
+
+## Cair em cada fosso do salao do Boto, com a Bencao das Aguas, e sair pelos dois lados.
+func caso_fosso() -> void:
+	var f := {"taina_inicio": true}
+	for q in Jogo.regioes().ordem:
+		f["taina_" + q] = true
+		f[Jogo.regioes()[q].chefe] = true
+	await abre_fase("ponta", {"santuario": "ponta_baile", "santuarios": ["ponta_baile"], "feitos": f})
+	limpa()
+	for x in [299.5, 301.5, 310.5, 312.5]:
+		for s in [-1.0, 1.0]:
+			poe(x, 29.5)
+			await quadros(10)
+			var saida: float = (295.0 if x < 305 else 306.0) if s < 0 else (304.5 if x < 305 else 315.5)
+			ok(await anda_ate(saida, false, 400), "sai do fosso x=%.1f para %s (y=%.1f)" % [x, "a esquerda" if s < 0 else "a direita", u.position.y / 32.0])

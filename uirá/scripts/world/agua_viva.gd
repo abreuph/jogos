@@ -3,7 +3,8 @@ extends Sprite2D
 ## Superficie da agua nas arenas da Iara e do Boto: cada coluna e uma mola. Passos, golpes e chefes fazem onda.
 ## Fica por cima de quem esta na agua (z 8); as copias do Boto ficam acima dela e por isso nao tem reflexo.
 const N := 74
-const ALT := 160.0
+var ALT := 160.0
+var funda := false       # rio de verdade: corpo inteiro visivel debaixo da superficie
 var larg := 1152.0
 var nivel := 12.0
 var h := PackedFloat32Array()
@@ -15,6 +16,8 @@ var _gota := 0.0
 
 func _ready() -> void:
 	add_to_group("agua_viva")
+	if funda:
+		ALT = nivel + 60.0
 	h.resize(N)
 	v.resize(N)
 	var i := Image.create(4, 4, false, Image.FORMAT_RGBA8)
@@ -26,6 +29,24 @@ func _ready() -> void:
 	material = ShaderMaterial.new()
 	material.shader = load("res://scripts/world/agua_viva.gdshader")
 	material.set_shader_parameter("tam", Vector2(larg, ALT))
+	material.set_shader_parameter("funda", 1.0 if funda else 0.0)
+	if funda:
+		_vida()
+
+## Bolhas e poeira que boiam no fundo do rio.
+func _vida() -> void:
+	for q in [["fumaca", Color(0.7, 1, 0.95, 0.30), 26, 5.0, -9.0, 0.35], ["gota", Color(0.8, 1, 1, 0.55), 14, 3.4, -26.0, 0.5]]:
+		var p := Vfx.particulas(q[0], q[1], q[2], q[3], false)
+		p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		p.emission_rect_extents = Vector2(larg * 0.48, nivel * 0.42)
+		p.position = Vector2(larg * 0.5, -nivel * 0.45)
+		p.gravity = Vector2(0, q[4])
+		p.initial_velocity_max = 8.0
+		p.scale_amount_min = q[5] * 0.5
+		p.scale_amount_max = q[5]
+		p.preprocess = 4.0
+		p.z_index = 1
+		get_parent().add_child.call_deferred(p)
 
 func cores(c: Color, l: Color) -> void:
 	material.set_shader_parameter("cor", c)
@@ -58,7 +79,7 @@ func _physics_process(d: float) -> void:
 		var topo := chao - altura(pos.x)
 		var dentro := pos.y > topo
 		var pesa := 1.0 if q == mapa.uira else 1.7
-		if q == mapa.chefe and q.flutua and absf(pos.y - topo) < 70.0:
+		if q == mapa.chefe and q.flutua and absf(pos.y - topo) < (70.0 if not funda else 96.0):
 			dentro = true
 		var vx := (pos.x - ant.x) / d
 		if dentro and absf(vx) > 40.0 and absf(vx) < 2000.0:

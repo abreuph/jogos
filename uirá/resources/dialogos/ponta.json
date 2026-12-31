@@ -135,7 +135,7 @@
   "falso": "Chão com brilho lilás não é chão. Pule por cima",
   "oculta": "Há degraus que só aparecem quando você chega perto. Confie e salte",
   "espelho": "Espelhos espirituais levam a outro cômodo",
-  "eco": "TAB escolhe o poder e F cria seu REFLEXO: deixe-o em cima da placa"
+  "eco": "{trocar} escolhe o poder e {poder} cria seu REFLEXO: deixe-o em cima da placa"
  },
  "memorias": {
   "mem_danca": [

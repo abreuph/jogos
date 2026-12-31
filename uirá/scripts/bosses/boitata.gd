@@ -52,6 +52,7 @@ func _ready() -> void:
 func _corpo() -> void:
 	corpo = Serpente.new()
 	corpo.chao = chao_y
+	corpo.lim = Vector2(esq + 24.0, dir - 24.0)
 	corpo.tex = load("res://assets/environments/boitata_corpo%s.png" % ("x" if Jogo.feito("boitata") else ""))
 	get_parent().add_child(corpo)
 	centelhas = Vfx.brasas(fogo, 34, Vector2(6, 6))
@@ -159,7 +160,7 @@ func _process(_d: float) -> void:
 	spr.position.y = h.z * Serpente.CAM
 
 func _move(_d: float) -> void:
-	h.x = clampf(h.x, esq + 30, dir - 30)
+	h.x = clampf(h.x, esq + 76, dir - 76)      # focinho e chifres dentro do salao
 	if estado != "enterra":
 		h.y = maxf(h.y, 40.0)
 		corpo.g.x = clampf(corpo.g.x, esq + 60, dir - 60)
@@ -299,7 +300,7 @@ func _e_bote(d: float) -> void:
 			de = h
 			var a: Vector2 = alvo.centro()
 			var x := clampf(a.x + olha * 34.0, corpo.g.x - 470.0, corpo.g.x + 470.0)
-			ate = Vector3(x, clampf(chao_y - a.y, 48.0, 190.0), 0)
+			ate = Vector3(x, clampf(chao_y - a.y, 48.0, 190.0), -26.0)
 			Som.toca("investida", 2.0, 0.9)
 	elif passo == 2:
 		anim("boca")
@@ -319,9 +320,12 @@ func _e_bote(d: float) -> void:
 		if te < 0.06:
 			_bate([-46, -46, 96, 92], 24.0)
 		anim("boca" if te < 0.12 else "parado")
-		if te > 0.26:
+		if te < 0.42:      # os dentes ficam presos onde bateram: a cabeca treme, puxa e so depois solta
+			h.x = ate.x - olha * 7.0 * absf(sin(te * 26.0)) * minf(te * 5.0, 1.0)
+			hv = Vector3.ZERO
+		else:
 			cabeca(60, 140, d, 5.0, 0.4)
-		if te > 0.75:
+		if te > 0.9:
 			_fim()
 
 ## Rasante: vai para um canto, abaixa a cabeca e cruza a arena rastejando em S, deixando fogo no rastro.
@@ -356,7 +360,9 @@ func _e_serpenteia(d: float) -> void:
 		_bate([-46, -44, 96, 88], 23.0)
 		if fmod(te, 0.2) < d:
 			tiro("coluna", Vector2(corpo.g.x, chao_y), Vector2.ZERO, 11.0, {"espera": 0.3, "dur": 1.0, "cor": fogo, "caixa": Rect2(-20, -34, 40, 34)})
-		if h.x < esq + 60 and ponto > 0 or h.x > dir - 60 and ponto < 0 or te > 2.4:
+		if fmod(te, 0.05) < d:      # labaredas baixas marcam por onde ela passou
+			Vfx.jorro(get_parent(), Vector2(corpo.g.x + randf_range(-30, 30), chao_y - 2), "brasa", fogo, 2, 70.0, {"dir": Vector2.UP, "abre": 20.0, "vida": 0.7, "g": -60.0, "ext": Vector2(20, 1)})
+		if h.x < esq + 124 and ponto > 0 or h.x > dir - 124 and ponto < 0 or te > 2.4:
 			_fim()
 
 ## Enrola-se em volta do lugar, aperta a rodilha com a cabeca no alto e solta o fogo em roda.
@@ -392,7 +398,9 @@ func _e_explosao(d: float) -> void:
 		if _passou(1.35, d):
 			mundo.treme(12.0)
 			Som.toca("explosao", 2.0)
-			Efeito.solta(get_parent(), c, "anel", {"tam": 190.0, "cor": fogo, "dur": 0.45, "materia": "fogo"})
+			for i in 7:      # linguas de fogo que se abrem da rodilha, a do meio mais alta
+				var q := (i - 3) / 3.0
+				tiro("coluna", Vector2(ate.x + q * 138.0, chao_y), Vector2.ZERO, 0.0, {"espera": 0.03 * absf(i - 3), "dur": 0.42, "cor": fogo, "caixa": Rect2(-24, -190 + 96 * absf(q), 48, 190 - 96 * absf(q))})
 			Vfx.jorro(get_parent(), c, "brasa", fogo, 60, 520.0, {"vida": 0.8, "freio": 500.0, "tam": 1.4})
 			if alvo.centro().distance_to(c) < 175.0:
 				alvo.recebe_golpe(24.0, self, {"indefensavel": true})
@@ -452,12 +460,12 @@ func _e_enterra(d: float) -> void:
 			var q := Vector3(ponto, 0, 0) - corpo.g
 			corpo._poe_base(corpo.g + q.limit_length(900.0 * d))
 		else:
-			corpo.desce(1000.0, d)
+			corpo.desce(1350.0, d)
 		h = Vector3(ponto, minf(h.y, corpo.g.y - 250.0), 0) if te > 0.12 else Vector3(ponto, h.y - 900.0 * d, 0)
 		hv = Vector3.ZERO
 		if fmod(te, 0.1) < d and te < 0.9:
 			Efeito.solta(get_parent(), Vector2(ponto + randf_range(-20, 20), chao_y), "poeira", {"tam": 40.0, "dur": 0.35})
-		if te > 1.05:
+		if te > 0.8:
 			passo = 2
 			te = 0.0
 			ponto = clampf(alvo.global_position.x, esq + 100, dir - 100)
@@ -467,6 +475,7 @@ func _e_enterra(d: float) -> void:
 			ponto = move_toward(ponto, clampf(alvo.global_position.x, esq + 100, dir - 100), 430.0 * d)
 		if fmod(te, 0.08) < d:
 			Efeito.solta(get_parent(), Vector2(ponto + randf_range(-26, 26), chao_y), "poeira", {"tam": 46.0, "dur": 0.35})
+			Vfx.jorro(get_parent(), Vector2(ponto, chao_y - 2), "brasa", Color(0.40, 0.33, 0.26), 5, 230.0, {"dir": Vector2.UP, "abre": 45.0, "g": 900.0, "vida": 0.5, "tam": 1.8, "soma": false, "ext": Vector2(24, 1)})
 		if _passou(0.45, d):
 			tiro("coluna", Vector2(ponto, chao_y), Vector2.ZERO, 20.0, {"espera": 0.55 * rapido() + 0.05, "dur": 0.4, "cor": fogo, "caixa": Rect2(-46, -220, 92, 220)})
 		if te > 0.45 + 0.55 * rapido():

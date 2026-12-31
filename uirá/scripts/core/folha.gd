@@ -19,6 +19,11 @@ static func meta(nome: String) -> Dictionary:
 				var i := int(q[0])
 				at.region = Rect2((i % col) * cw, (i / col) * ch, cw, ch)
 				sf.add_frame(a, at, float(q[1]))
+		if m.has("larguras"):      # quanto o desenho ocupa em cada quadro (tools/larguras.py)
+			var l := {}
+			for a in m.anims:
+				l[a] = m.anims[a].quadros.map(func(q): return m.larguras[int(q[0])])
+			sf.set_meta("larguras", l)
 		m["frames"] = sf
 		_cache[nome] = m
 	return _cache[nome]

@@ -19,7 +19,7 @@ func _ready() -> void:
 	b.position = Vector2(220, y + 48)
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.size = Vector2(520, 100)
-	b.text = texto      # so depois da quebra de linha: senao o rotulo nasce largo e vaza do cartao
+	b.text = Teclas.texto(texto)      # so depois da quebra de linha: senao o rotulo nasce largo e vaza do cartao
 	add_child(b)
 
 func _process(d: float) -> void:
@@ -42,4 +42,4 @@ func _draw() -> void:
 		draw_texture_rect(Util.tex("res://assets/ui/%s.png" % icone), Rect2(420, 150, 120, 120), false)
 		draw_rect(Rect2(420, 150, 120, 120), Estilo.OURO, false, 2.0)
 	if _t > 0.7:
-		draw_string(Estilo.fonte(), Vector2(160, 458), "ENTER  continuar", HORIZONTAL_ALIGNMENT_CENTER, 640, 16, Estilo.FRACO)
+		draw_string(Estilo.fonte(), Vector2(160, 458), Teclas.texto("{confirmar}  continuar"), HORIZONTAL_ALIGNMENT_CENTER, 640, 16, Estilo.FRACO)

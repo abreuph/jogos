@@ -75,7 +75,7 @@ func _process(d: float) -> void:
 		queue_free()
 	if _q:
 		_atualiza()
-	elif tipo in ["estocada", "feixe", "guarda", "alerta"]:
+	elif tipo in ["estocada", "feixe", "guarda", "alerta", "canto", "rachadura", "sulco"]:
 		queue_redraw()
 
 func _draw() -> void:
@@ -95,6 +95,32 @@ func _draw() -> void:
 			var a := sin(minf(k * 3.0, 1.0) * PI * 0.5) * (1.0 - k * 0.6)
 			draw_arc(Vector2.ZERO, tam, -1.15 if lado > 0 else PI - 1.15, 1.15 if lado > 0 else PI + 1.15, 18, Color(cor, a), 3.0)
 			draw_arc(Vector2.ZERO, tam * 0.86, -0.8 if lado > 0 else PI - 0.8, 0.8 if lado > 0 else PI + 0.8, 14, Color(cor, a * 0.4), 2.0)
+		"rachadura":      # corre pelo chao de onde bateu ate pts[0].x (local), em ziguezague
+			var ate: float = pts[0].x
+			var li2 := PackedVector2Array()
+			var n2 := maxi(int(absf(ate) / 14.0), 2)
+			for j in n2 + 1:
+				if j / float(n2) > minf(k * 2.6, 1.0):
+					break
+				li2.append(Vector2(ate * j / n2, -2.0 + (3.0 if j % 2 == 0 else -2.0) * (1.0 + sin(j * 7.3))))
+			if li2.size() > 1:
+				var a2 := 1.0 - smoothstep(0.55, 1.0, k)
+				draw_polyline(li2, Color(cor, 0.35 * a2), 8.0)
+				draw_polyline(li2, Color(cor, a2), 4.0)
+				draw_polyline(li2, Color(1, 1, 0.9, a2), 1.5)
+		"sulco":      # rasto fumegante no piso depois da freada
+			for q in [-5.0, 4.0]:
+				draw_line(Vector2(0, q * 0.4 - 2), Vector2(tam * lado, q * 0.4 - 2), Color(cor, (1.0 - k) * 0.8), 3.0)
+		"canto":      # fitas de voz que se abrem para a frente, finas e tremidas
+			for i in 3:
+				var kk := clampf(k * 1.25 - i * 0.12, 0.0, 1.0)
+				var ab := 0.75 - 0.12 * i
+				var li := PackedVector2Array()
+				for j in 19:
+					var an := lerpf(-ab, ab, j / 18.0)
+					var ra := tam * (0.15 + 0.85 * sqrt(kk)) + sin(an * 9.0 + t * 22.0 + i * 2.0) * 4.0
+					li.append((Vector2(cos(an) * lado, sin(an) * 0.85) * ra).snapped(Vector2(2, 2)))
+				draw_polyline(li, Color(cor, sin(kk * PI) * (0.75 - i * 0.18)), 2.0)
 		"alerta":
 			var s := tam * (1.3 - 0.5 * minf(k * 4.0, 1.0)); var a := sin(k * PI)
 			_risco(Vector2(-s, 0), Vector2(s, 0), 3, Color(cor, a)); _risco(Vector2(0, -s), Vector2(0, s), 3, Color(cor, a))

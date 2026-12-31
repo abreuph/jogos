@@ -47,10 +47,13 @@ func _vai(p: String) -> void:
 				titulo.text = "Pausa"
 				it = [["voltar", "Continuar"], ["controles", "Controles"], ["bestiario", "Bestiário"], ["memorias", "Memórias"], ["opcoes", "Opções"], ["sair", "Voltar ao menu"]]
 			"controles":
-				titulo.text = "Controles"
-				texto.text = "Mover   A D  ou  setas          Correr   dois toques\nPular   ESPAÇO          Descer da tábua   BAIXO + ESPAÇO\nAtaque leve   J  ou  mouse esquerdo\nAtaque pesado   K  ou  mouse direito  (segure para carregar)\nGolpe descendente   BAIXO + J  no ar\nDefender e aparar   L\nEsquivar   SHIFT          Curar   Q\nPasso Fantasma   U          Interagir   E\nPoder   F          Trocar poder   TAB\nControle de videogame também funciona."
-				y = 420
-				it = [["", "Voltar"]]
+				titulo.text = ""
+				var o := Controles.new()
+				add_child(o)
+				extra = o
+				o.fechou.connect(func(): _vai(""))
+				lista = null
+				return
 			"bestiario", "memorias":
 				var d := {"bestiario": Jogo.textos("bestiario"), "memorias": Jogo.textos("memorias")}
 				var linhas := []

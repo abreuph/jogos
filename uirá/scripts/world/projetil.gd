@@ -94,12 +94,16 @@ func _ready() -> void:
 			_q.modulate.a = 0.42 if falso else 1.0
 			add_child(_q)
 			_rastro("gota" if materia == "agua" else ("estrela" if materia == "magia" else "brasa"), 14)
-			if forma != "":
+			if forma == "bolha":
+				_q.visible = false
+			elif forma != "":
 				_q.visible = false
 				_corpo = Sprite2D.new()
 				_corpo.texture = load("res://assets/environments/pedra.png") if forma == "pedra" else _carta()
 				_corpo.modulate = Color(1, 1, 1, 0.45) if falso else Color.WHITE
 				_corpo.z_index = 1
+				if forma == "carta":
+					_q.modulate.a = 0.3
 				add_child(_corpo)
 			if marca.is_finite():
 				_m = Vfx.quadro(Vfx.MARCA, Vector2(74, 20), cor, materia)
@@ -142,13 +146,15 @@ static var _tc: ImageTexture
 ## Carta do Boto: branca, borda rosa e um losango no meio.
 static func _carta() -> ImageTexture:
 	if _tc == null:
-		var i := Image.create(16, 22, false, Image.FORMAT_RGBA8)
-		i.fill(Color(0.35, 0.05, 0.28))
-		i.fill_rect(Rect2i(1, 1, 14, 20), Color(1.0, 0.55, 0.85))
-		i.fill_rect(Rect2i(3, 3, 10, 16), Color(1.0, 0.95, 0.98))
-		for y in 9:
-			var w := 4 - absi(y - 4)
-			i.fill_rect(Rect2i(8 - w, 7 + y, maxi(w * 2, 1), 1), Color(0.85, 0.12, 0.45))
+		var i := Image.create(24, 34, false, Image.FORMAT_RGBA8)      # carta de baralho: borda escura, friso de ouro e um boto no naipe
+		i.fill(Color(0.24, 0.04, 0.22))
+		i.fill_rect(Rect2i(1, 1, 22, 32), Color(0.95, 0.76, 0.32))
+		i.fill_rect(Rect2i(3, 3, 18, 28), Color(1.0, 0.96, 0.98))
+		for y in 13:
+			var w := 6 - absi(y - 6)
+			i.fill_rect(Rect2i(12 - w, 11 + y, maxi(w * 2, 1), 1), Color(0.85, 0.12, 0.45))
+		for q in [Vector2i(5, 5), Vector2i(17, 27)]:
+			i.fill_rect(Rect2i(q.x, q.y, 2, 2), Color(0.85, 0.12, 0.45))
 		_tc = ImageTexture.create_from_image(i)
 	return _tc
 
@@ -295,8 +301,14 @@ func _p_bicho(d: float) -> void:
 		Som.toca("investida", -6.0, 1.2)
 	spr.modulate.a = 0.95 * (1.0 - clampf((t - espera - dur + 0.3) / 0.3, 0, 1))
 	spr.position.x = 0.0
+	if g != 0.0:      # salta em arco
+		vel.y += g * d
+		position.y += vel.y * d
+		spr.rotation = clampf(atan2(vel.y, absf(vel.x) + 160.0), -1.1, 1.1) * s
+		if t - d < espera or vel.y > 0.0 and t > espera + dur - 0.12 and t - d <= espera + dur - 0.12:
+			Vfx.espirro(get_parent(), position, 0.8)
 	position.x += vel.x * d
-	if fmod(t, 0.09) < d:
+	if fmod(t, 0.09) < d and g == 0.0:
 		Efeito.solta(get_parent(), position + Vector2(-s * 30, 0), "poeira", {"tam": 22.0, "dur": 0.35})
 	if t < espera + dur - 0.2:
 		_bate(Rect2(global_position + caixa.position, caixa.size))
@@ -345,6 +357,16 @@ func _bate(r: Rect2, firme := false) -> void:
 
 func _draw() -> void:
 	match tipo:
+		"bola":      # bolha: pelicula transparente que treme, com brilho no alto
+			if forma == "bolha":
+				var pb := PackedVector2Array()
+				for i in 21:
+					var an := i / 20.0 * TAU
+					pb.append((Vector2(cos(an), sin(an)) * (tam * 1.25 + sin(an * 3.0 + t * 9.0) * 1.8)).snapped(Vector2.ONE))
+				draw_colored_polygon(pb.slice(0, 20), Color(cor, 0.16))
+				draw_polyline(pb, Color(cor.lerp(Color.WHITE, 0.45), 0.9), 2.0)
+				draw_arc(Vector2.ZERO, tam * 0.9, -2.6, -1.7, 6, Color(1, 1, 1, 0.95), 3.0)
+				draw_rect(Rect2(tam * 0.45, tam * 0.35, 3, 3), Color(1, 1, 1, 0.8))
 		"choque":
 			for k in 4:
 				var pts := PackedVector2Array()
@@ -356,9 +378,12 @@ func _draw() -> void:
 				return
 			var f := minf((t - espera) / 0.12, 1.0) * clampf((espera + dur - t) / 0.5, 0, 1)
 			var s := signf(vel.x)
-			var c := Color(1, 0.55, 0.2, f)
-			draw_circle(Vector2(-9 * s, -3), 4.0, c)
-			draw_rect(Rect2(Vector2(-9 if s > 0 else -7, -6), Vector2(16, 6)), c)
-			draw_circle(Vector2(6 * s, -4), 5.0, c)
-			for i in 4:
-				draw_circle(Vector2((13 - i * 0.8) * s, -7 + i * 2.2), 1.8, c)
+			# sola vista de lado e meio de cima: calcanhar, arco estreito, planta larga e cinco dedos
+			for cam in [[1.0, Color(0.55, 0.16, 0.05, f * 0.85), 2.0], [1.0, Color(1, 0.5, 0.15, f), 0.0], [0.62, Color(1, 0.88, 0.5, f * 0.9), 0.0]]:
+				draw_set_transform(Vector2(0, -4), 0.0, Vector2(s, 0.46))
+				draw_circle(Vector2(-13, 0), 7.0 * cam[0] + cam[2], cam[1])
+				draw_rect(Rect2(-13, -4.0 * cam[0] + 1.0, 20, 8.0 * cam[0]), cam[1])
+				draw_circle(Vector2(8, 0), 9.0 * cam[0] + cam[2], cam[1])
+				for i in 5:
+					draw_circle(Vector2(21.0 - absf(i - 1.2) * 1.6, -9.0 + i * 4.6), (3.4 - i * 0.35) * cam[0] + cam[2] * 0.6, cam[1])
+			draw_set_transform(Vector2.ZERO)

@@ -50,14 +50,15 @@ func _draw() -> void:
 func _input(e: InputEvent) -> void:
 	if not is_visible_in_tree() or _trava > 0.0 or itens.is_empty():
 		return
+	Teclas.viu(e)
 	var antes := i
-	if Jogo.apertou(e, "baixo"):
+	if (Jogo.apertou(e, "menu_baixo") or Jogo.apertou(e, "baixo")):
 		i = (i + 1) % itens.size()
-	elif Jogo.apertou(e, "cima"):
+	elif (Jogo.apertou(e, "menu_cima") or Jogo.apertou(e, "cima")):
 		i = (i - 1 + itens.size()) % itens.size()
-	elif Jogo.apertou(e, "esquerda"):
+	elif (Jogo.apertou(e, "menu_esquerda") or Jogo.apertou(e, "esquerda")):
 		ajustou.emit(itens[i][0], -1)
-	elif Jogo.apertou(e, "direita"):
+	elif (Jogo.apertou(e, "menu_direita") or Jogo.apertou(e, "direita")):
 		ajustou.emit(itens[i][0], 1)
 	elif e is InputEventMouseMotion:
 		var k := _sob(e)

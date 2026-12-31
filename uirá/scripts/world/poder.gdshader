@@ -89,14 +89,14 @@ void fragment() {
 	} else if (modo == 7) {      // garras: tres riscos paralelos, o de fora na frente
 		vec2 q = c * 2.0;
 		float a = atan(q.y, q.x);
-		float s = (a + 1.35) / 2.7;
+		float s = (a + 0.95) / 1.9;
 		float d = length(q);
 		for (int i = 0; i < 3; i++) {
 			float at = float(i) * 0.07;
 			float si = s + at;
-			float ra = 0.93 - float(i) * 0.20 + 0.05 * sin(s * 3.0);
+			float ra = 0.93 - float(i) * 0.125 + 0.05 * sin(s * 3.0);
 			float corpo = sin(clamp(si, 0.0, 1.0) * 3.1416);
-			float e = 0.085 * corpo * (1.0 - k * 0.75);
+			float e = 0.050 * corpo * (1.0 - k * 0.75);
 			float cab = clamp(k * 2.6, 0.0, 1.0);
 			float n = r(vec2(d * 1.4, s * 0.5 - t));
 			float w = (1.0 - abs(d - ra) / max(e, 0.004)) * 1.25 + (n - 0.5) * k * 1.6;

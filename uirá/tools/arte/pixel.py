@@ -62,7 +62,9 @@ def paleta(qs, n=48):
     _, _, c = cv2.kmeans(px, n, None, (3, 30, .5), 2, cv2.KMEANS_PP_CENTERS); return c
 
 def aplica(q, pal, duro=True):
-    h, w = q.shape[:2]; f = q[..., :3].reshape(-1, 3); d = ((f[:, None] - pal[None]) ** 2 * np.float32([.3, .59, .11])).sum(-1); o = pal[d.argmin(1)].reshape(h, w, 3)
+    h, w = q.shape[:2]; o = np.zeros((h * w, 3), np.float32); v = q[..., 3].reshape(-1) > 0; k = np.sqrt(np.float32([.3, .59, .11])); f = q[..., :3].reshape(-1, 3)[v].astype(np.float32) * k; p = pal.astype(np.float32) * k
+    if len(f): o[v] = pal[((p ** 2).sum(1) - 2 * f @ p.T).argmin(1)]
+    o = o.reshape(h, w, 3)
     a = np.where(q[..., 3] > 120, 255, 0) if duro else np.clip(q[..., 3], 0, 255); return np.dstack([o, a]).astype(np.uint8)
 
 def atlas(nome, quadros, anims, cel, piv, col=10):

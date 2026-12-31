@@ -135,7 +135,7 @@
   "jato": "O chão chia antes do jato de fogo. Espere apagar e passe",
   "movel": "As plataformas têm ritmo. Espere que elas venham até você",
   "prensa": "A prensa treme antes de descer. Passe assim que ela subir",
-  "braseiro": "Um braseiro antigo. F lança a CHAMA ESPIRITUAL: acenda-o"
+  "braseiro": "Um braseiro antigo. {poder} lança a CHAMA ESPIRITUAL: acenda-o"
  },
  "memorias": {
   "mem_turno": [

@@ -137,8 +137,8 @@
  },
  "dicas": {
   "camuflado": "Repare nas sombras: olhos parados demais podem ser um bote. Bater primeiro também vale",
-  "rachada": "Parede rachada: dois golpes pesados (K) derrubam",
-  "furia": "Segure K até a lança brilhar e solte: a FÚRIA ANCESTRAL quebra a muralha"
+  "rachada": "Parede rachada: dois golpes pesados ({pesado}) derrubam",
+  "furia": "Segure {pesado} até a lança brilhar e solte: a FÚRIA ANCESTRAL quebra a muralha"
  },
  "memorias": {
   "mem_floresta": [

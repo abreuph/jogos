@@ -35,6 +35,7 @@ var cor_luz := Color(1.0, 0.5, 0.2)
 var forca_luz := 0.8
 var _rastro := 0.0
 var flutua := false      # sem gravidade
+var margem := 40.0       # meia largura do corpo desenhado: nunca passa do portao
 var alto := 58.0         # altura do centro do corpo
 var materia := "fogo"    # do que sao feitos os poderes dele
 var exposto := 1.0       # multiplicador de dano enquanto cansado
@@ -72,8 +73,10 @@ func veste(folha: String) -> void:
 	add_child(spr)
 
 func anim(n: String, v := 1.0) -> void:
+	if not spr.sprite_frames.has_animation(n):
+		n = {"nada": "mergulho"}.get(n, "parado")
 	if spr.animation != n or (not spr.is_playing() and spr.sprite_frames.get_animation_loop(n)):
-		spr.play(n, v)
+		spr.play(n)
 	spr.speed_scale = v
 
 func muda(e: String) -> void:
@@ -85,6 +88,8 @@ func muda(e: String) -> void:
 	estado = e
 	te = 0.0
 	bateu = false
+	if e in ["cansa", "cansa_curto"] and not flutua and not clone and is_instance_valid(alvo) and absf(alvo.global_position.x - global_position.x) < 64.0:      # nao descansa em cima de Uira
+		velocity.x = -260.0 * (signf(alvo.global_position.x - global_position.x) if absf(alvo.global_position.x - global_position.x) > 2.0 else lado)
 
 func centro() -> Vector2:
 	return global_position + Vector2(0, -alto)
@@ -121,8 +126,31 @@ func _move(d: float) -> void:
 	if estado != "sumido" and not flutua:
 		velocity.y += G * d
 	move_and_slide()
-	if not clone:
-		global_position.x = clampf(global_position.x, esq + 40, dir - 40)
+	global_position.x = clampf(global_position.x, esq + margem, dir - margem)
+	_cabe(d)
+
+## Quanto o quadro atual ocupa para cada lado: [esquerda, direita, pe esquerdo, pe direito], ja virado para onde ele olha.
+func largura() -> Array:
+	var l: Dictionary = spr.sprite_frames.get_meta("larguras", {})
+	if not l.has(spr.animation):
+		return []
+	var q: Array = l[spr.animation][mini(spr.frame, l[spr.animation].size() - 1)]
+	return q if lado > 0.0 else [-q[1], -q[0], -q[3], -q[2]]
+
+## O corpo desenhado cabe na arena em qualquer pose: braco aberto nao atravessa o portao.
+func _cabe(d: float) -> void:
+	var q := largura()
+	if q.is_empty() or estado in ["sumido", "espera"]:
+		return
+	global_position.x = move_toward(global_position.x, clampf(global_position.x, esq - q[0], dir - q[1]), 900.0 * d)
+
+## Interrompido no meio de um salto: enquanto cai mostra a queda, e so ajoelha no chao.
+func _no_ar() -> bool:
+	if flutua or is_on_floor() or velocity.y < 0.0 and te > 0.6:
+		return false
+	velocity.y += 900.0 * get_physics_process_delta_time()
+	anim("cai" if spr.sprite_frames.has_animation("cai") else ("pula" if spr.sprite_frames.has_animation("pula") else "dor"))
+	return true
 
 func _olha() -> void:
 	var dx := alvo.global_position.x - global_position.x
@@ -221,19 +249,22 @@ func tiro(tp: String, onde: Vector2, v: Vector2, dano: float, op := {}) -> Proje
 	return p
 
 func _e_cansa(d: float) -> void:
-	_para(d)
+	_para(d, 900.0)
+	if _no_ar(): return
 	anim("cansado")
 	if te > (1.5 if fase == 1 else 1.3):
 		muda("pensa")
 
 func _e_cansa_curto(d: float) -> void:
-	_para(d)
+	_para(d, 900.0)
+	if _no_ar(): return
 	anim("cansado")
 	if te > 0.8:
 		muda("pensa")
 
 func _e_tonto(d: float) -> void:
 	_para(d)
+	if _no_ar(): return
 	anim("cansado", 0.7)
 	if te > 2.6:
 		postura = 0.0
@@ -241,10 +272,12 @@ func _e_tonto(d: float) -> void:
 
 func _e_transforma(d: float) -> void:
 	_para(d)
+	if _no_ar(): return
 	anim("ruge" if spr.sprite_frames.has_animation("ruge") else "raiz")
 
 func _e_purifica(d: float) -> void:
 	_para(d)
+	if _no_ar(): return
 	anim("purifica" if te > 0.6 else "dor")
 
 func _e_livre(d: float) -> void:

@@ -135,7 +135,7 @@
   "agua": "Água funda puxa para baixo: você perde vida e volta à margem. As jangadas afundam devagar",
   "corrente": "A correnteza empurra. Corra (dois toques na direção) para vencê-la",
   "mare": "A maré sobe e desce. Espere a água baixar ou vá por cima das tábuas",
-  "aguas": "Com a BÊNÇÃO DAS ÁGUAS você nada: use as direções, e PULO para sair"
+  "aguas": "Com a BÊNÇÃO DAS ÁGUAS você nada: use as direções, e {pular} para sair"
  },
  "memorias": {
   "mem_partida": [

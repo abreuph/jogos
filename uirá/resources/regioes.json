@@ -5,11 +5,11 @@
  "porto": {"nome": "Porto dos Afogados", "curto": "Porto", "chefe": "iara", "nome_chefe": "Iara", "titulo": "A Voz do Abismo", "poder": "aguas", "essencia": 950, "voz": "canto"},
  "ponta": {"nome": "Ponta Negra", "curto": "Ponta Negra", "chefe": "boto", "nome_chefe": "Boto", "titulo": "O Senhor das Máscaras", "poder": "reflexo", "essencia": 1200, "voz": "clone"},
  "poderes": {
-  "passo": ["PASSO FANTASMA", "U  (ou RB no controle): avance como espírito.\nAtravessa barreiras espirituais e golpes inimigos."],
-  "furia": ["FÚRIA ANCESTRAL", "Segure K até a lança brilhar e solte: o golpe abre a terra.\nDestrói muralhas de raiz de pedra que nada mais quebra."],
-  "chama": ["CHAMA ESPIRITUAL", "F  (ou apertar o analógico direito): lança fogo espiritual.\nAcende braseiros antigos e fere de longe."],
+  "passo": ["PASSO FANTASMA", "{passo}: avance como espírito.\nAtravessa barreiras espirituais e golpes inimigos."],
+  "furia": ["FÚRIA ANCESTRAL", "Segure {pesado} até a lança brilhar e solte: o golpe abre a terra.\nDestrói muralhas de raiz de pedra que nada mais quebra."],
+  "chama": ["CHAMA ESPIRITUAL", "{poder}: lança fogo espiritual.\nAcende braseiros antigos e fere de longe."],
   "aguas": ["BÊNÇÃO DAS ÁGUAS", "A água funda não afoga mais você.\nNade com as direções e explore o que ficou submerso."],
-  "reflexo": ["REFLEXO ESPIRITUAL", "TAB troca o poder, F usa: um reflexo seu atrai os inimigos\ne fica parado sobre placas antigas."]},
+  "reflexo": ["REFLEXO ESPIRITUAL", "{trocar} troca o poder, {poder} usa: um reflexo seu atrai os inimigos\ne fica parado sobre placas antigas."]},
  "pecas": {
   "elmo": ["ELMO DOS ANCESTRAIS", "Revela passagens ocultas. Algo no subterrâneo do parque não era parede."],
   "ombreiras": ["OMBREIRAS DO JAGUAR", "Golpes críticos ferem 20% mais.\nDuas peças: você recebe 5% menos dano."],
