@@ -109,3 +109,9 @@ Alvo: a versão publicada em 30/12. Dois Emuls jogaram (fases 1 a 3 com os contr
 - `segura`: o trecho sem proteção seguia com Uirá já derrotado no santuário anterior; agora recomeça de pé. 6 de 6.
 - **Validação:** as correções voltaram para os Emuls. Três foram rejeitadas na primeira volta (vencer a Iara no pulo, área da cauda maior que o desenho, cena no alto do pulo) e aceitas na segunda. A dos menus criou um defeito novo (andar com J ou E confirmava), corrigido depois e conferido só pelo caso `controles`.
 - **Em aberto:** com chefe e Uirá em cantos opostos na vitória (mais de 810 px), o chefe fica fora da tela em Mindu, Ducke e Ponta; bicho que caísse do alto sobre a área segura pararia no ar (só montado de propósito).
+
+## Duas melhorias aprovadas (31/12/2026)
+- **Raízes do Curupira, fase 2:** o ritmo passou a ser duas raízes, um respiro e três quase juntas. Parado no canto, Uirá levava 3 acertos; agora leva 2 (caso `raizes`, 3 pontos da arena, 8 vezes cada, sementes 11, 21, 22 e 23). A fase 1 não mudou.
+- **Vitória com os dois longe:** a mais de 740 px, o chefe se desfaz em luz e ressurge mais perto, em chão firme; a câmera o mantém na tela na purificação. Antes ele ficava fora da tela em Mindu, Ducke e Ponta (caso `longe`, cinco chefes, dois lados).
+- **Voadores altos demais:** drone, máscara e sereia subiam um pouco a cada tiro e chegavam a 308 px acima de Uirá, onde a lança não alcança. O caso `combate` acusava isso às vezes, e eu tinha atribuído ao robô. Agora ficam na altura da espécie (169 px no máximo, caso novo `altura`). `combate` passou em 7 sementes.
+- **Validação:** o Emul aceitou as raízes e a câmera, e rejeitou a primeira versão dos voadores (erro com o Reflexo Espiritual ativo); a segunda foi aceita. Resíduo baixo e antigo: no Porto, a sereia de x=224 pode atirar de cima de uma plataforma, 224 px acima, sem descer.

@@ -156,8 +156,9 @@ func _e_raizes(d: float) -> void:
 		Som.toca("impacto", -7.0, 1.2)
 		Vfx.impacto(get_parent(), global_position + Vector2(lado * 34, 0), Color(0.45, 1, 0.4), 0.7, "mata")
 	var n := 3 if fase == 1 else 5
-	var cada := 0.36
-	if passo < n and te > 0.57 + passo * cada:
+	# fase 2: duas raizes, um respiro, tres quase juntas. Cada grupo cabe na protecao de um golpe (0.75 s): no maximo 2 acertos
+	var quando: Array = [0.0, 0.36, 0.72] if fase == 1 else [0.0, 0.33, 1.05, 1.21, 1.37]
+	if passo < n and te > 0.57 + quando[passo]:
 		passo += 1
 		var p := Projetil.new()
 		var onde := clampf(alvo.global_position.x + alvo.velocity.x * 0.25 + (0.0 if passo == 1 else randf_range(-46, 46)), esq + 30, dir - 30)
@@ -165,7 +166,7 @@ func _e_raizes(d: float) -> void:
 		var punho := Vector2(global_position.x + lado * 40.0, chao_y)      # a forca corre pela terra, do punho ate onde a raiz vai brotar
 		Efeito.solta(get_parent(), punho, "rachadura", {"pts": [Vector2(onde - punho.x, 0)], "cor": Color(0.45, 1, 0.4), "dur": 0.75})
 		get_parent().add_child(p)
-	if te > 0.57 + n * cada + 0.5:
+	if te > 0.57 + quando[-1] + 0.86:
 		_fim()
 
 ## O assobio: quem o escuta se perde. Dois caititus de espirito cruzam a clareira, um de cada vez; da para pular, aparar ou esquivar.

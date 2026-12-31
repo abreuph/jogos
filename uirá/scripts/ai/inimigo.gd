@@ -280,7 +280,7 @@ func _e_persegue(d: float) -> void:
 		perto = absf(v.x) < c.alc
 	elif c.get("voa", false):
 		var dist: float = 190.0 if c.golpes[0].has("tiro") else 150.0
-		var q: Vector2 = alvo.centro() + Vector2(-lado * dist, (-c.baixo if c.has("baixo") else -115.0) + sin(mundo.relogio * 4.0 + fase) * 14)
+		var q: Vector2 = Vector2(alvo.centro().x, _altura_alvo()) + Vector2(-lado * dist, (-c.baixo if c.has("baixo") else -115.0) + sin(mundo.relogio * 4.0 + fase) * 14)
 		velocity = velocity.move_toward((q - global_position).limit_length(1.0) * c.vel * 1.3 if q.distance_to(global_position) > 12 else Vector2.ZERO, 500 * d)
 		anim("anda")
 		perto = v.length() < c.alc and (v.y > 30 or c.has("baixo") or c.golpes[0].has("tiro"))
@@ -347,8 +347,22 @@ func _comeca() -> void:
 	if golpe.get("indef", false):
 		Efeito.solta(self, Vector2(0, -c.corpo[1] - 14), "alerta", {"tam": 30.0, "dur": 0.45, "cor": Color(1, 0.25, 0.2)})
 
+var _piso := INF
+## Altura do peito de Uira contada do ultimo chao dele: quem voa nao sobe junto com o pulo. Se ele cai mais fundo, acompanha.
+func _altura_alvo() -> float:
+	var y: float = alvo.global_position.y
+	if not alvo is CharacterBody2D or alvo.is_on_floor() or _piso == INF or absf(y - _piso) > 170.0:
+		_piso = y
+	return maxf(_piso, y) + alvo.centro().y - y
+
+## Quem voa sobe um pouco ao armar o golpe, mas desce se ja passou da propria altura: sem isso subia a cada tiro ate a lanca nao alcancar.
+func _voo_y(sobe: float) -> float:
+	if poca:
+		return sobe
+	return 55.0 if _altura_alvo() - global_position.y > float(c.get("baixo", 115.0)) + 8.0 else sobe
+
 func _e_prepara(d: float) -> void:
-	velocity = velocity.move_toward(Vector2(-lado * 26, -30) if c.get("voa", false) else Vector2(0, velocity.y), 700 * d)
+	velocity = velocity.move_toward(Vector2(-lado * 26, _voo_y(-30.0)) if c.get("voa", false) else Vector2(0, velocity.y), 700 * d)
 	if te >= golpe.prep and golpe.has("finge"):      # ataque falso: comeca um golpe e solta outro
 		golpe = c.golpes[golpe.finge]
 		_comeca()
@@ -376,6 +390,8 @@ func _e_prepara(d: float) -> void:
 func _e_ataca(d: float) -> void:
 	if golpe.has("tiro"):
 		_atira()
+		if c.get("voa", false):
+			velocity.y = move_toward(velocity.y, _voo_y(minf(velocity.y, 0.0)), 700 * d)
 	if arco:
 		lado = signf(velocity.x) if absf(velocity.x) > 10.0 else lado
 		spr.rotation = clampf(velocity.y * 0.0015, -0.7, 0.7) * lado
@@ -425,7 +441,7 @@ func _e_ataca(d: float) -> void:
 func _e_recupera(d: float) -> void:
 	velocity.x = move_toward(velocity.x, 0, 900 * d)
 	if c.get("voa", false):
-		velocity.y = move_toward(velocity.y, 0, 900 * d)
+		velocity.y = move_toward(velocity.y, _voo_y(0.0), 900 * d)
 	if te > 0.28 and (is_on_floor() or c.get("voa", false) or poca):
 		anim("tonto" if golpe.has("exposto") and te < golpe.rec - 0.15 else "parado", 0.6)
 	if te >= golpe.rec:

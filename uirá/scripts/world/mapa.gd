@@ -421,6 +421,8 @@ func _physics_process(d: float) -> void:
 	if na_arena:
 		if is_instance_valid(chefe) and chefe.estado != "sumido":      # enquadra os dois, na luta e na conversa: o golpe nunca comeca fora da tela
 			alvo.x = uira.position.x + clampf((chefe.global_position.x - uira.position.x) * 0.5, -330.0, 330.0)
+			if chefe.estado == "purifica":      # a purificacao sempre acontece na tela, mesmo com Uira no canto oposto
+				alvo.x = clampf(alvo.x, chefe.global_position.x - 330.0, chefe.global_position.x + 330.0)
 		alvo.x = clampf(alvo.x, m.arena[0] * B + 480 - 30, m.arena[1] * B - 480 + 30)
 	cam.position.x = lerpf(cam.position.x, alvo.x, 1.0 - exp(-5.0 * d))
 	cam.position.y = lerpf(cam.position.y, alvo.y, 1.0 - exp(-(7.0 if uira.is_on_floor() or uira.velocity.y > 300 else 2.5) * d))
@@ -629,6 +631,16 @@ func _cheia(n: float) -> void:
 			o.create_tween().tween_property(o, "extra", n, 1.6)
 			Som.toca("onda")
 
+## Lugar firme para o chefe purificado, a uma distancia em que ele e Uira cabem na tela.
+func _perto_de_uira() -> float:
+	var s := signf(chefe.position.x - uira.position.x)
+	var chao: float = m.arena[2] * B
+	for dist in range(640, 180, -20):
+		var x := uira.position.x + s * dist
+		if [-60.0, 0.0, 60.0].all(func(q): return absf(chao_abaixo(x + q, chao - 20.0) - chao) < 4.0):
+			return x
+	return chefe.position.x
+
 func _purifica() -> void:
 	_cheia(0.0)
 	trava(true)
@@ -653,6 +665,12 @@ func _purifica() -> void:
 		Efeito.solta(self, chefe.centro(), "essencia", {"tam": 120.0, "cor": Color(1, 0.3, 0.2), "dur": 0.8})
 		await espera(0.25)
 	Som.toca("purifica")
+	if absf(chefe.position.x - uira.position.x) > 740.0 and not chefe.flutua:      # longe demais para caberem os dois: ele se desfaz em luz e ressurge mais perto
+		Efeito.solta(self, chefe.position, "feixe", {"tam": 700.0, "cor": Color(0.5, 1, 0.65), "dur": 0.9})
+		await chefe.create_tween().tween_property(chefe, "modulate:a", 0.0, 0.3).finished
+		chefe.position.x = _perto_de_uira()
+		chefe.reset_physics_interpolation()
+		chefe.create_tween().tween_property(chefe, "modulate:a", 1.0, 0.5)
 	Efeito.solta(self, chefe.position, "feixe", {"tam": 700.0, "cor": Color(0.5, 1, 0.65), "dur": 1.6})
 	Efeito.solta(self, chefe.centro(), "anel", {"tam": 420.0, "dur": 1.4})
 	hud.clarao(Color(0.8, 1, 0.85))

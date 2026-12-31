@@ -509,6 +509,9 @@ func caso_combate() -> void:
 					await quadros(1)
 				n += 6
 			menor = minf(menor, u.vida)
+			if u.no_chao and u.global_position.y > 26 * 32 + 200:      # caiu no buraco do lado: volta para a luta, com o bicho como estava
+				print("  info Uira caiu em x %.0f contra %s" % [u.global_position.x / 32, esp])
+				poe(95, 26)
 			if OS.has_environment("TRACO") and n > 2400 and n < 2700 and is_instance_valid(i):
 				print("  info %d %s dx %.0f dy %.0f ux %.0f uy %.0f %s v %.0f" % [n, i.estado, i.global_position.x - u.global_position.x, i.global_position.y - u.global_position.y, u.global_position.x, u.global_position.y, u.estado, i.vida])
 			if not is_instance_valid(i) or i.estado == "forma" and i.te > 0.9:      # virou outra criatura
@@ -3099,7 +3102,7 @@ func _beira_agua() -> void:
 	await _fecha_mapa()
 
 func _beira_arena(r: String) -> void:
-	seed(11)
+	seed(int(OS.get_environment("SEM")) if OS.has_environment("SEM") else 11)
 	await abre_fase(r)
 	var st: Array = mapa.m.santuarios[-1]
 	await _fecha_mapa()
@@ -3114,3 +3117,119 @@ func _beira_arena(r: String) -> void:
 		await toque("confirmar", 2)
 		await quadros(6)
 	u.invul = 99.0
+
+## Raizes da fase 2 contra quem fica parado: no canto e no meio. raizes
+func caso_raizes() -> void:
+	await _beira_arena("mindu")
+	var c := mapa.chefe
+	c.fase = 2
+	c.comeca()
+	var pior := 0
+	for onde in [0.0, 0.5, 1.0]:
+		var l := []
+		for k in 8:
+			c.fila.clear()
+			c.passo = 0
+			c.global_position.x = lerpf(c.esq + 80.0, c.dir - 80.0, 0.5 if onde != 0.5 else 0.15)
+			u.global_position = Vector2(lerpf(c.esq + 24.0, c.dir - 24.0, onde), c.chao_y - 2.0)
+			u.muda("livre")
+			u.velocity = Vector2.ZERO
+			u.vida = Jogo.vida_max()
+			u.invul = 0.0
+			await quadros(4)
+			var v := u.vida
+			c.muda("raizes")
+			var n := 0
+			for q in 190:
+				await quadros(1)
+				if c.estado != "raizes" and q > 5:
+					c.fila.clear()
+					c.muda("cansa")
+				if u.vida < v:
+					n += 1
+				v = u.vida
+			l.append(n)
+		pior = maxi(pior, l.max())
+		print("  info parado em %.0f%% da arena: acertos %s" % [onde * 100.0, l])
+	ok(pior <= 2, "quem fica parado leva no maximo 2 raizes (%d)" % pior)
+
+## Vitoria com Uira e o chefe em cantos opostos: os dois aparecem na conversa. longe <regiao>
+func caso_longe() -> void:
+	for lado_u in [0.0, 1.0]:
+		await _beira_arena(arg(1, "mindu"))
+		var c := mapa.chefe
+		u.global_position.x = lerpf(c.esq + 40.0, c.dir - 40.0, lado_u)
+		c.global_position.x = lerpf(c.dir - 90.0, c.esq + 90.0, lado_u)
+		await quadros(30)
+		var d0 := absf(c.global_position.x - u.global_position.x)
+		c.muda("purifica")
+		mapa._purifica()
+		var fora_c := 0
+		var fora_u := 0
+		var antes := 0
+		var falando := 0
+		for k in 420:
+			await quadros(1)
+			var m: float = mapa.cam.get_screen_center_position().x
+			if k > 40 and not mapa.conversa and absf(c.global_position.x - m) > 470.0:
+				antes += 1
+			if mapa.conversa:
+				falando += 1
+				if falando > 40:
+					fora_c += int(absf(c.global_position.x - m) > 450.0)
+					fora_u += int(absf(u.global_position.x - m) > 465.0)
+				if falando == 90:
+					await foto("longe_%s_%d" % [arg(1, "mindu"), int(lado_u)])
+			if falando > 130:
+				break
+		ok(falando > 100 and fora_c + fora_u == 0, "de %.0f px: na conversa a %.0f px, chefe fora %d, Uira fora %d quadros" % [d0, absf(c.global_position.x - u.global_position.x), fora_c, fora_u])
+		ok(antes == 0, "a purificacao acontece na tela (%d quadros fora)" % antes)
+		ok(absf(mapa.chao_abaixo(c.global_position.x, c.chao_y - 20.0) - c.chao_y) < 4.0 or c.flutua, "o chefe esta em chao firme")
+		await _fecha_mapa()
+
+## Quem voa nao foge para o alto: Uira pulando e parado, a altura fica na da especie. altura
+func caso_altura() -> void:
+	await abre()
+	for esp in ["vespa", "drone", "sereia", "espectro", "mascara"]:
+		limpa()
+		await quadros(3)
+		var i := Inimigo.new()
+		i.especie = esp
+		i.alvo = u
+		i.mundo = mapa
+		i.position = Vector2(98 * 32, 26 * 32 - 160)
+		mapa.inimigos.add_child(i)
+		poe(95, 26)
+		var alto := 0.0
+		var golpes := 0
+		var ant := ""
+		for k in 1500:
+			u.invul = 99.0
+			ap("pular", k % 70 < 20)
+			await quadros(1)
+			if not is_instance_valid(i):
+				break
+			if i.estado == "ataca" and ant != "ataca":
+				golpes += 1
+			ant = i.estado
+			if k > 240 and u.no_chao:
+				alto = maxf(alto, u.global_position.y - i.global_position.y)
+		ap("pular", false)
+		if is_instance_valid(i):      # o reflexo tambem e alvo, e nao e um corpo com piso
+			u.global_position = Vector2(95 * 32, 26 * 32 - 2)
+			await quadros(40)
+			Jogo.dados.poderes = ["reflexo"]
+			Jogo.dados.ativo = "reflexo"
+			u.energia = 100.0
+			await toque("poder", 2)
+			var viu := false
+			var longe := 0.0
+			for k in 300:
+				await quadros(1)
+				if not is_instance_valid(i):
+					break
+				if i.alvo != u and is_instance_valid(i.alvo):
+					viu = true
+					longe = maxf(longe, i.global_position.distance_to(i.alvo.global_position))
+			ok(viu and longe < 400.0, "%s: atras do reflexo, no maximo a %.0f px" % [esp, longe])
+		ok(alto < 215.0 and golpes >= 3, "%s: no maximo %.0f px acima de Uira no chao, %d golpes" % [esp, alto, golpes])
