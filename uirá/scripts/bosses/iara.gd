@@ -11,6 +11,7 @@ var fundo_y := 150.0       # profundidade do nado
 var vao := 0.0             # x do vao para onde ela vai
 var _emerso := true
 var _gira := 0.0
+var _sobe := 0.0         # quanto ela sai da agua para dar a rabada
 
 func _init() -> void:
 	vida_total = 1450.0
@@ -53,7 +54,8 @@ func _vaos() -> Array:
 		if p[0] - ant > 40.0:
 			s.append((ant + p[0]) * 0.5)
 		ant = p[1]
-	return s
+	var cabe := s.filter(func(x): return x > x0 + 80.0 and x < x1 - 80.0)      # colada no cais, a cauda entraria na pedra
+	return cabe if cabe.size() > 1 else s
 
 func _perto(x: float, menos := INF) -> float:
 	var m := INF
@@ -75,7 +77,10 @@ func _move(d: float) -> void:
 		var baixa := CINTURA + (26.0 if estado in ["cansa", "cansa_curto", "tonto"] else 0.0) * -0.5 + sin(mundo.relogio * 2.2) * 4.0
 		velocity.y = clampf((_topo() + baixa - global_position.y) * 6.0, -420.0, 420.0)
 		velocity.x = clampf((vao - global_position.x) * 5.0, -160.0, 160.0)
-		_gira = lerpf(_gira, 0.0, minf(1.0, d * 10.0))
+		if estado in ["cauda", "rabada"]:
+			velocity.y = clampf((_topo() + baixa - _sobe - global_position.y) * 14.0, -520.0, 520.0)
+		else:
+			_gira = lerpf(_gira, 0.0, minf(1.0, d * 10.0))
 	super._move(d)
 	spr.rotation = _gira * lado
 	spr.position = Vector2(0, -alto).rotated(0.0) - Vector2(0, -alto).rotated(spr.rotation)      # gira pela cintura, nao pela cauda
@@ -108,7 +113,7 @@ func _nada_ate(x: float, d: float, vel: float) -> bool:
 
 # ---------------------------------------------------------- escolhas
 func _opcoes() -> Array:
-	var perto := absf(alvo.global_position.x - global_position.x) < 190
+	var perto := absf(alvo.global_position.x - global_position.x) < 125
 	if fase == 1:
 		return [["ondas", "encosta", "cansa"], ["bolhas", "encosta", "cansa"], ["encosta", "canto", "cansa"], ["invoca", "encosta", "cansa"], ["correntes", "encosta", "cansa"], ["bote", "encosta", "cansa"], ["encosta", "rabada", "cansa"]] + ([["cauda", "cansa"]] if perto else [])
 	return [["ondas", "bolhas", "encosta", "cansa"], ["bote", "bote", "encosta", "cansa"], ["correntes", "bote", "encosta", "cansa"], ["encosta", "canto", "cansa"], ["invoca", "ondas", "encosta", "cansa"], ["encosta", "cauda", "bote", "encosta", "cansa"], ["encosta", "rabada", "correntes", "encosta", "cansa"]]
@@ -372,12 +377,29 @@ func _e_correntes(d: float) -> void:
 	if te > (1.7 if fase == 1 else 2.7):
 		_fim()
 
-## Giro com a cauda: varre quem esta ao lado do vao.
+## Tomba para tras pela cintura e a cauda passa pela frente: k de 0 (armada) a 1 (fim do golpe).
+func _chicote(k: float, alto_: float, d: float) -> void:
+	anim("parado")
+	var a := lerpf(0.35, -2.1, smoothstep(0.0, 0.3, k)) if k < 0.3 else lerpf(-2.1, -1.35, smoothstep(0.3, 0.62, k))
+	if k > 0.7:
+		a = lerpf(-1.35, 0.0, smoothstep(0.7, 1.0, k))
+	_gira = lerpf(_gira, a, minf(1.0, d * 30.0))
+	_sobe = alto_ * smoothstep(0.0, 0.25, k) * (1.0 - smoothstep(0.65, 1.0, k))
+
+func _arma(d: float) -> void:
+	anim("cauda_prep")
+	_gira = lerpf(_gira, 0.35, minf(1.0, d * 6.0))
+	_sobe = lerpf(_sobe, -14.0, minf(1.0, d * 6.0))
+
+## Rabada de lado: a cauda sai da agua e varre quem esta perto do vao.
 func _e_cauda(d: float) -> void:
+	if te < 0.05 and absf(alvo.global_position.x - global_position.x) > 140.0:      # longe demais para a cauda: manda ondas
+		muda("ondas")
+		return
 	var pr := 0.58 * rapido()
 	if te < pr:
 		_olha()
-		anim("cauda_prep")
+		_arma(d)
 		if _comecou(d):
 			_aviso()
 		return
@@ -386,9 +408,9 @@ func _e_cauda(d: float) -> void:
 		var a := _agua()
 		if a: a.toca(global_position.x + lado * 60.0, 360.0, 4)
 		Vfx.espirro(get_parent(), Vector2(global_position.x + lado * 70, _topo()), 2.0)
-	anim("cauda")
-	if te > pr + 0.06 and te < pr + 0.26:
-		_bate([-10, -150, 175, 130], 20.0)
+	_chicote((te - pr) / 0.62, 34.0, d)
+	if te > pr + 0.10 and te < pr + 0.34:
+		_bate([-10, -150, 104, 120], 20.0)
 		if fmod(te, 0.03) < d:
 			Vfx.jorro(get_parent(), global_position + Vector2(lado * randf_range(60, 150), randf_range(-130, -70)), "gota", Color(0.7, 0.95, 1), 4, 190.0, {"dir": Vector2(lado, -0.6), "abre": 40.0, "g": 760.0, "vida": 0.6})
 	if te > pr + 0.62:
@@ -402,7 +424,7 @@ func _e_rabada(d: float) -> void:
 		muda("cauda")
 		return
 	if te < pr:
-		anim("cauda_prep")
+		_arma(d)
 		if _comecou(d):
 			_aviso()
 			passo = 1
@@ -412,8 +434,8 @@ func _e_rabada(d: float) -> void:
 		if fmod(te, 0.08) < d:
 			Vfx.jorro(get_parent(), Vector2(_de, _topo(_de)), "gota", Color(0.8, 0.96, 1), 4, 130.0, {"abre": 40.0, "g": 720.0, "vida": 0.5, "ext": Vector2(48, 2)})
 		return
-	anim("cauda")
-	if _passou(pr, d):
+	_chicote((te - pr) / 0.7, -30.0, d)
+	if _passou(pr + 0.1, d):
 		Som.toca("onda", 3.0, 0.8)
 		mundo.treme(6.0)
 		var q := _tabua_de(_de)

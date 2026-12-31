@@ -122,7 +122,7 @@ func luta(alcance := 115.0) -> bool:
 	elif i.c.get("voa", false) and u.global_position.y - i.global_position.y > 70 and u.no_chao and absf(dx) < 130 and u.folego > 25:      # voa alto: pula e corta no ar
 		vai_dir(signf(dx))
 		ap("pular")
-		await quadros(15)
+		await quadros(21 if u.global_position.y - i.global_position.y > 180 else 15)      # alvo alto: so alcanca no topo do pulo
 		await toque("leve", 2)
 		await quadros(16)
 		ap("pular", false)
@@ -509,6 +509,8 @@ func caso_combate() -> void:
 					await quadros(1)
 				n += 6
 			menor = minf(menor, u.vida)
+			if OS.has_environment("TRACO") and n > 2400 and n < 2700 and is_instance_valid(i):
+				print("  info %d %s dx %.0f dy %.0f ux %.0f uy %.0f %s v %.0f" % [n, i.estado, i.global_position.x - u.global_position.x, i.global_position.y - u.global_position.y, u.global_position.x, u.global_position.y, u.estado, i.vida])
 			if not is_instance_valid(i) or i.estado == "forma" and i.te > 0.9:      # virou outra criatura
 				await quadros(8)
 				for q in mapa.inimigos.get_children():
@@ -1603,7 +1605,11 @@ func caso_segura() -> void:
 		await abre({})
 		if not protege:
 			mapa.segura = Vector2.ZERO
-		for s in mapa.m.santuarios:
+		for s in mapa.m.santuarios.duplicate(true):
+			if u.estado == "morto":      # sem protecao os bichos matam mesmo: o proximo santuario comeca de pe
+				await _fecha_mapa()
+				await abre({})
+				mapa.segura = Vector2.ZERO
 			limpa()
 			await quadros(2)
 			var x0: float = s[1]
@@ -1944,6 +1950,10 @@ func caso_chefao() -> void:
 	vai_dir(1)
 	for i in 900:
 		await quadros(1)
+		if i % 90 == 89 and not mapa.na_arena:      # na primeira cena do processo o comando as vezes se perde
+			vai_dir(0)
+			await quadros(2)
+			vai_dir(1)
 		if mapa.na_arena:
 			break
 	vai_dir(0)
@@ -2588,6 +2598,57 @@ func caso_controles() -> void:
 	Jogo._le_cfg()
 	Teclas.aplica()
 	ok(Teclas.nome("pular") == "M", "troca continua depois de fechar o jogo")
+	c.i = 5      # tomar a unica tecla de Pular deixaria Pular sem nada: a tela recusa
+	c.col = 0
+	Teclas.restaura()
+	await quadros(20)
+	await tecla(KEY_ENTER)
+	await tecla(KEY_SPACE)
+	ok(Teclas.nome("pular") == "ESPAÇO" and Teclas.nomes("correr", false).is_empty(), "nao deixa Pular sem tecla")
+	var sorte := RandomNumberGenerator.new()
+	sorte.seed = 3
+	var vazias := {}
+	for k in 400:
+		if k % 20 == 0:
+			Teclas.restaura()
+		var a0: String = Teclas.ACOES[sorte.randi() % Teclas.ACOES.size()][0]
+		var usadas: Array = []
+		for par in Teclas.ACOES:
+			usadas.append_array(Teclas.de(par[0]))
+		var c0: String = usadas[sorte.randi() % usadas.size()]
+		if Teclas.orfa(a0, c0) == "":
+			Teclas.troca(a0, c0)
+		for par in Teclas.ACOES:
+			for pad in [false, true]:
+				if Teclas.nomes(par[0], pad).is_empty() and not par[0] in ["correr", "andar"]:
+					vazias[par[0]] = true
+	ok(vazias.is_empty(), "400 trocas sorteadas: nenhuma acao sem tecla %s" % [vazias.keys()])
+	Teclas.restaura()
+	Teclas.troca("cima", "b0")      # Cima no botao A: nos menus A continua confirmando
+	c.i = 4
+	c.col = 1
+	await quadros(20)
+	await botao(JOY_BUTTON_A)
+	ok(c.captando and c.i == 4, "com Cima no botao A, A ainda confirma")
+	c.captando = false
+	c.col = 0
+	await quadros(20)
+	await botao(JOY_BUTTON_A)
+	await quadros(20)
+	await botao(JOY_BUTTON_B)
+	ok(not c.captando and o.get_children().has(c), "B cancela a espera na coluna do teclado")
+	Teclas.troca("baixo", "k74")      # quem anda com J: a tecla move, ENTER continua confirmando
+	Teclas.troca("cima", "k4194309")
+	c.i = 4
+	c.col = 0
+	await quadros(20)
+	await tecla(KEY_J)
+	ok(c.i == 5 and not c.captando, "com Baixo no J, J desce e nao confirma")
+	await quadros(20)
+	await tecla(KEY_ENTER)
+	ok(c.i == 5 and c.captando, "com Cima no ENTER, ENTER ainda confirma")
+	c.captando = false
+	Teclas.troca("pular", "k77")
 	c.i = Teclas.ACOES.size()
 	await quadros(20)
 	await tecla(KEY_ENTER)
@@ -2599,6 +2660,14 @@ func caso_controles() -> void:
 	Jogo.cfg = guardado
 	Jogo.salva_cfg()
 	Teclas.aplica()
+
+func botao(b: JoyButton) -> void:
+	for p in [true, false]:
+		var j := InputEventJoypadButton.new()
+		j.button_index = b
+		j.pressed = p
+		Input.parse_input_event(j)
+		await quadros(3)
 
 # ------------------------------------------------ pes no chao, corpo no cenario (tests/detector.gd)
 const Detector := preload("res://tests/detector.gd")
@@ -2942,3 +3011,106 @@ func caso_fosso() -> void:
 			await quadros(10)
 			var saida: float = (295.0 if x < 305 else 306.0) if s < 0 else (304.5 if x < 305 else 315.5)
 			ok(await anda_ate(saida, false, 400), "sai do fosso x=%.1f para %s (y=%.1f)" % [x, "a esquerda" if s < 0 else "a direita", u.position.y / 32.0])
+
+## Achados da Sunraku de 31/12: vencer em cima da tabua, morrer no alto sobre a agua, Iara colada no cais, mascarado em cima de Uira.
+func caso_beiradas() -> void:
+	var so := arg(1)      # vitoria, agua, boto ou tudo
+	for t in [["regia", 292.6], ["casco", 298.0], ["regia da direita", 303.4], ["regia, no alto do pulo", 292.6], ["regia da direita, no pulo", 303.4], ["agua, no alto do pulo", 295.0]] if so in ["", "vitoria"] else []:
+		await _beira_arena("porto")
+		var c := mapa.chefe
+		poe(t[1], 24)
+		await quadros(50)
+		var x0 := u.global_position.x
+		var agua: bool = t[0].begins_with("agua")
+		if "pulo" in t[0]:
+			u.global_position.y -= 120.0 if agua else 0.0
+			ap("pular")
+			await quadros(18 if not agua else 1)
+			ap("pular", false)
+			ok(not u.no_chao, "esta no ar")
+		c.muda("purifica")
+		mapa._purifica()
+		var preta := 0.0
+		var dor := false
+		var fora := 0
+		for k in 170:
+			await quadros(1)
+			preta = maxf(preta, mapa.hud.fade.color.a)
+			dor = dor or u.estado == "dor"
+			if k > 90 and absf(c.global_position.x - mapa.cam.get_screen_center_position().x) > 470.0:
+				fora += 1
+		if agua:
+			ok(u.no_chao and u.estado != "nada", "quem cai na agua assiste da margem (%s)" % u.estado)
+			await _fecha_mapa()
+			continue
+		ok(preta < 0.1 and not dor and absf(u.global_position.x - x0) < 40.0, "vence em cima de %s sem corte (tela %.2f, andou %.0f px)" % [t[0], preta, absf(u.global_position.x - x0)])
+		ok(fora == 0, "a Iara fica na tela na cena da vitoria (%d quadros fora)" % fora)
+		await _fecha_mapa()
+	if so == "vitoria":
+		return
+	if so != "boto":
+		await _beira_agua()
+	if so == "agua":
+		return
+	await _beira_arena("ponta")
+	for x in [289.0, 293.0, 303.6, 305.0, 306.5, 316.0, 321.0, 291.5, 292.5, 305.0, 317.5, 318.5]:
+		poe(x, 25)
+		await quadros(12)
+		var c := mapa.chefe
+		if x == 291.5:
+			c.fase = 2
+			c.comeca()
+		c.fila.clear()
+		c.passo = 0
+		c.muda("mascaras")
+		u.invul = 99.0
+		await quadros(45)
+		var perto := INF
+		var pos := [c.global_position.x]
+		for n in c.get_parent().get_children():
+			if n is Boto and n != c:
+				pos.append(n.global_position.x)
+		for q in pos:
+			perto = minf(perto, absf(q - u.global_position.x))
+		var par := INF
+		for a in pos.size():
+			for b in a:
+				par = minf(par, absf(pos[a] - pos[b]))
+		ok(pos.size() == 3 and perto >= 78.0 and par >= 60.0, "mascarados com Uira em %.1f: %d, o mais perto a %.0f px, entre eles %.0f" % [x, pos.size(), perto, par])
+		for n in c.get_parent().get_children():
+			if n is Boto and n != c:
+				n.queue_free()
+		await quadros(3)
+
+func _beira_agua() -> void:
+	await _beira_arena("porto")
+	var r: Objeto = mapa.rio()
+	var x1: float = r.global_position.x
+	var x2: float = x1 + r.o.w * 32.0
+	var v: Array = mapa.chefe._vaos()
+	ok(v.size() >= 3 and v[0] - x1 > 80.0 and x2 - v[-1] > 80.0, "ela emerge longe das pedras do cais: %s" % [v.map(func(q): return snappedf(q / 32.0, 0.1))])
+	u.set_physics_process(false)
+	u.global_position = Vector2(299.8 * 32, 22.1 * 32)
+	Jogo.dados.essencia = 50
+	mapa._morreu()
+	await quadros(2)
+	var p: Dictionary = Jogo.dados.perdida
+	ok(absf(mapa.chao_abaixo(p.x, p.y - 6.0) - p.y) < 4.0 and mapa.agua_em(Vector2(p.x, p.y)) == null, "essencia de quem morre no alto fica em chao firme (%.1f, %.1f)" % [p.x / 32.0, p.y / 32.0])
+	await _fecha_mapa()
+
+func _beira_arena(r: String) -> void:
+	seed(11)
+	await abre_fase(r)
+	var st: Array = mapa.m.santuarios[-1]
+	await _fecha_mapa()
+	await abre_fase(r, {"santuario": st[0], "santuarios": [st[0]]})
+	vai_dir(1)
+	for i in 900:
+		await quadros(1)
+		if mapa.na_arena:
+			break
+	vai_dir(0)
+	while mapa.chefe.estado in ["espera", "transforma"]:
+		await toque("confirmar", 2)
+		await quadros(6)
+	u.invul = 99.0

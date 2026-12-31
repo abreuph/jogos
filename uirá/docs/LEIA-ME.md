@@ -28,7 +28,7 @@ Todas as teclas e os botões do controle podem ser trocados em **Opções → Co
 
 Cada fase tem 3 ou 4 santuários em área segura, baús, 3 memórias, um personagem para conversar e mecânica própria:
 - **Ducke:** muralhas de raiz que só a Fúria quebra. O Mapinguari cai quando a boca do ventre é aparada.
-- **Distrito:** jatos, prensas, plataformas móveis e braseiros que só a Chama acende. O Boitatá luta em duas formas: serpente de fogo e fogo espiritual.
+- **Distrito:** jatos, prensas, plataformas móveis e braseiros que só a Chama acende. O Boitatá luta em duas formas: serpente de pedra e fogo, de uma cor só.
 - **Porto:** maré que sobe e desce, correnteza, boias e trechos submersos. O canto da Iara pesa as pernas por alguns segundos; a Máscara Espiritual encurta esse tempo.
 - **Ponta Negra:** espelhos que levam a outro cômodo, chão falso, pontes ocultas e placas para o reflexo. O Boto troca de lugar com os clones.
 - **Arena da Iara:** rio fundo. Ela nada por baixo e salta para fora; Uirá luta pulando entre vitórias-régias, o barco e as margens. Quem cai boia, gasta fôlego e sai pulando. Os sinos do barco calam o canto dela (11 s de descanso).

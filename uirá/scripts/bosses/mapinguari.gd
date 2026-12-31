@@ -164,6 +164,7 @@ func _e_agarrao(d: float) -> void:
 	if _passou(pr, d):
 		velocity.x = lado * 430
 		Som.toca("bote", 0.0, 0.7)
+		Efeito.solta(self, Vector2(lado * 40, -62), "garra", {"lado": lado, "tam": 88.0, "ang": -1.0, "cor": Color(1, 0.2, 0.16), "dur": 0.26, "materia": "terra"})
 	_para(d, 1100)
 	if te < pr + 0.26:
 		if _bate([8, -108, 128, 106], 8.0, {"indefensavel": true}) == "dano" and alvo is Uira and alvo.estado != "morto":

@@ -52,13 +52,20 @@ func _input(e: InputEvent) -> void:
 		return
 	Teclas.viu(e)
 	var antes := i
-	if (Jogo.apertou(e, "menu_baixo") or Jogo.apertou(e, "baixo")):
+	if e.is_action_pressed("voltar") and pode_voltar:      # antes das direcoes: elas podem estar no botao A ou B
+		Som.toca("menu", -8.0, 0.8)
+		get_viewport().set_input_as_handled()
+		escolheu.emit("voltar")
+		return
+	elif Teclas.confirma(e):
+		_confirma()
+	elif Jogo.apertou(e, "menu_baixo", "baixo"):
 		i = (i + 1) % itens.size()
-	elif (Jogo.apertou(e, "menu_cima") or Jogo.apertou(e, "cima")):
+	elif Jogo.apertou(e, "menu_cima", "cima"):
 		i = (i - 1 + itens.size()) % itens.size()
-	elif (Jogo.apertou(e, "menu_esquerda") or Jogo.apertou(e, "esquerda")):
+	elif Jogo.apertou(e, "menu_esquerda", "esquerda"):
 		ajustou.emit(itens[i][0], -1)
-	elif (Jogo.apertou(e, "menu_direita") or Jogo.apertou(e, "direita")):
+	elif Jogo.apertou(e, "menu_direita", "direita"):
 		ajustou.emit(itens[i][0], 1)
 	elif e is InputEventMouseMotion:
 		var k := _sob(e)
@@ -73,13 +80,6 @@ func _input(e: InputEvent) -> void:
 			_confirma()
 		get_viewport().set_input_as_handled()
 		return
-	elif e.is_action_pressed("voltar") and pode_voltar:
-		Som.toca("menu", -8.0, 0.8)
-		get_viewport().set_input_as_handled()
-		escolheu.emit("voltar")
-		return
-	elif e.is_action_pressed("confirmar"):
-		_confirma()
 	else:
 		return
 	if antes != i:

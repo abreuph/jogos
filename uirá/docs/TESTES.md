@@ -90,3 +90,22 @@ O robô vence de metade a três quartos das lutas contra o Curupira, conforme a 
 - `custo`: Porto 1,35 ms, Mindu 1,50 ms e Ponta Negra 1,25 ms por quadro. A velocidade no navegador não foi medida de novo nesta rodada.
 - **Quadros recusados na revisão:** gigante, afogado, guardião e autômato ficaram com os golpes anteriores; colosso e metamorfo não foram gerados.
 - **Não testado:** controle físico, celular, som por uma pessoa e dificuldade para uma pessoa.
+
+## Rodada final da Sunraku, fases 1 a 5 (31/12/2026)
+
+Alvo: a versão publicada em 30/12. Dois Emuls jogaram (fases 1 a 3 com os controles; fases 4 e 5 com a campanha inteira). Nenhum travamento, nenhum jogador preso, nenhuma perda de save.
+
+- **Regressões que estavam no ar:** monstro empurrado para dentro da área segura (`segura`) e analógico tremendo andando dois itens (`separa`). Os dois casos já existiam e não tinham sido repetidos antes de publicar. A bateria inteira passa a ser obrigatória antes de cada publicação.
+- **Controles:** pôr uma direção no botão A deixava os menus sem confirmar; dar a Correr a única tecla de Pular deixava Pular sem nada. `controles` agora sorteia 400 trocas e aperta A e B de verdade. Os testes usam `config_teste.cfg` e não tocam na configuração do jogador.
+- **Curupira:** quatro quadros gerados com defeito saíram (pé para a frente, mancha vermelha, perna sobrando, rosto borrado).
+- **Mapinguari:** o agarrão segura a mão baixa enquanto vale, com risco vermelho.
+- **Boitatá:** uma cor só, pedra e fogo, na luta inteira e depois de livre; retrato refeito com a cabeça da luta (`tools/arte/retrato_boitata.py`).
+- **Iara:** a rabada sai pela frente; ela não emerge colada no cais; vencer em cima da tábua não corta a cena.
+- **Boto:** mascarado não surge em cima de Uirá.
+- **Essência:** quem morre no alto, sobre água funda, deixa a essência na margem.
+- `beiradas vitoria|agua|boto`: caso novo. No código antigo, 7 falhas; no corrigido, nenhuma.
+- `combate`: o robô batia antes do topo do pulo em alvo alto. Ajustado o robô, 12 de 12.
+- `suave` precisa de janela e máquina livre. Nesta rodada ficou inconclusivo: oscilou igual na versão nova e na já publicada (desvio de 2,3 e 2,9 px).
+- `segura`: o trecho sem proteção seguia com Uirá já derrotado no santuário anterior; agora recomeça de pé. 6 de 6.
+- **Validação:** as correções voltaram para os Emuls. Três foram rejeitadas na primeira volta (vencer a Iara no pulo, área da cauda maior que o desenho, cena no alto do pulo) e aceitas na segunda. A dos menus criou um defeito novo (andar com J ou E confirmava), corrigido depois e conferido só pelo caso `controles`.
+- **Em aberto:** com chefe e Uirá em cantos opostos na vitória (mais de 810 px), o chefe fica fora da tela em Mindu, Ducke e Ponta; bicho que caísse do alto sobre a área segura pararia no ar (só montado de propósito).

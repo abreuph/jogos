@@ -158,8 +158,8 @@ func _physics_process(d: float) -> void:
 	call("_e_" + estado, d)
 	if (not c.get("voa", false) and estado != "escondido") or estado == "morto" or arco:
 		velocity.y += G * d
-	_firma(d)
 	var antes := global_position
+	_firma(d)
 	move_and_slide()
 	if not solto and mundo.area_segura(global_position) and not mundo.area_segura(antes):      # nem no embalo de um golpe ele entra na area segura
 		global_position.x = antes.x

@@ -295,11 +295,29 @@ func _e_mascaras(d: float) -> void:
 		Som.toca("clone", 2.0)
 		var onde: Array = [-1.0, 0.0, 1.0]
 		onde.shuffle()
+		var bd := 50.0 if fase == 1 else 108.0      # de bracos abertos ele ocupa mais
 		var ps := _pisos()      # um mascarado em cada piso do salao
 		var xs: Array = onde.map(func(k):
 			var p: Array = ps[int(k) + 1] if ps.size() == 3 else [esq + (k + 1.0) * (dir - esq) / 3.0, esq + (k + 2.0) * (dir - esq) / 3.0]
-			var q := clampf(alvo.global_position.x + k * 200.0, p[0] + 50.0, p[1] - 50.0)
-			return p[1] - 50.0 if absf(q - alvo.global_position.x) < 80.0 and p[1] - 50.0 - alvo.global_position.x > 80.0 else (p[0] + 50.0 if absf(q - alvo.global_position.x) < 80.0 else q))
+			var b := minf(bd, (p[1] - p[0]) * 0.5)
+			var q := clampf(alvo.global_position.x + k * 200.0, p[0] + b, p[1] - b)
+			return p[1] - b if absf(q - alvo.global_position.x) < 80.0 and p[1] - b - alvo.global_position.x > 80.0 else (p[0] + b if absf(q - alvo.global_position.x) < 80.0 else q))
+		for i in xs.size():      # piso curto com Uira no meio: esse mascarado surge noutro piso, longe dela e dos outros
+			if absf(xs[i] - alvo.global_position.x) >= 80.0:
+				continue
+			var melhor := -1.0
+			var onde_x: float = xs[i]
+			for p in ps:
+				var b := minf(bd, (p[1] - p[0]) * 0.5)
+				for q in [p[0] + b, (p[0] + p[1]) * 0.5, p[1] - b]:
+					var folga := absf(q - alvo.global_position.x)
+					for j in xs.size():
+						if j != i:
+							folga = minf(folga, absf(q - xs[j]))
+					if minf(folga, 160.0) > melhor:
+						melhor = minf(folga, 160.0)
+						onde_x = q
+			xs[i] = onde_x
 		global_position.x = xs[0]
 		reset_physics_interpolation()
 		_olha()

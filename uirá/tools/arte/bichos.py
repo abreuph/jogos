@@ -123,16 +123,20 @@ def patas(im, piv, barriga, A, alto, lam, n=8):
         T = cv2.remap(pm, (xx - dx * t).astype(np.float32), (yy - dy * t - bob * (1 - t)).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT); al = np.maximum(T[..., 3:], 1) / 255; T[..., :3] = np.clip(T[..., :3] / al, 0, 255); out.append(T.astype(np.float32))
     return out
 def boitata():
-    """Serpente: cabecas com o pescoco reto (cabeca_boitata.py), alinhadas entre si, e a faixa do corpo tirada do mesmo desenho: a emenda some. A versao 2 e o fogo espiritual, azul."""
+    """Serpente: cabecas com o pescoco reto (cabeca_boitata.py), alinhadas entre si, e a faixa do corpo tirada do mesmo desenho: a emenda some. Uma cor so, pedra e fogo, na luta inteira e depois de livre: a forma calma muda apenas os olhos."""
+    OLHO = dict(r_calma=('r_fechada', 1, [(898, 382, 44)]), v1_calma=('v_meio2', 2, [(474, 463, 44)]), v2_calma=('v_meio', 2, [(447, 478, 46)]), v3_calma=('v_frente', 1, [(331, 486, 40), (510, 486, 40)]))
     ESC, CEL, PIV = .31, (260, 200), (150, 105); feitos, anims, ind = [], {}, {}; NX, CX, CY = 640, 868, 374      # onde comeca a cabeca; meio da cabeca
     def abre(n, s):
-        im = np.array(Image.open(SAI / f'boitata/{n if n[0] == "v" else "r_" + n}_s{s}.png').convert('RGB')).astype(np.float32); r, g, b = im[..., 0], im[..., 1], im[..., 2]
+        n = n if n[0] == 'v' else 'r_' + n; le = lambda a, z: np.array(Image.open(SAI / f'boitata/{a}_s{z}.png').convert('RGB')).astype(np.float32); im = le(*(OLHO[n][:2] if n in OLHO else (n, s)))
+        if n in OLHO:      # o brilho vermelho do olho vira ouro claro
+            yy, xx = np.mgrid[0:im.shape[0], 0:im.shape[1]]; perto = np.any([np.hypot(xx - x, yy - y) < R for x, y, R in OLHO[n][2]], 0); k = perto & (im[..., 0] > 150) & (im[..., 0] > im[..., 2] + 70); l = (im[k] @ np.float32([.4, .5, .1]))[:, None] / 160
+            im[k] = np.clip(np.float32([[215, 180, 95]]) * (.55 + .75 * l), 0, 255)
+        r, g, b = im[..., 0], im[..., 1], im[..., 2]
         f = (b > r + 90) & (b > g + 70) & (b > 175) & (r < 70); q, l, st, _ = cv2.connectedComponentsWithStats(f.astype(np.uint8), connectivity=4); bd = set(np.concatenate([l[0], l[-1], l[:, 0], l[:, -1]])) - {0}; f = np.isin(l, list(bd)) & f
         for z in range(1, q):
-            if st[z, 4] > 120 and 'calma' not in n: f |= l == z
+            if st[z, 4] > 120: f |= l == z
         a = 1 - cv2.dilate(f.astype(np.uint8), np.ones((3, 3), np.uint8)); borda = cv2.dilate(f.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
-        if 'calma' not in n: s_ = borda & (b > np.maximum(r, g)); im[..., 2][s_] = np.maximum(r, g)[s_]
-        else: s_ = borda & (b > 200) & (r < 90); im[s_] *= .25
+        s_ = borda & (b > np.maximum(r, g)); im[..., 2][s_] = np.maximum(r, g)[s_]
         q, l, st, _ = cv2.connectedComponentsWithStats(a, connectivity=8)
         for z in range(1, q):
             if st[z, 4] < 60: a[l == z] = 0
@@ -162,8 +166,8 @@ def boitata():
     pal = paleta(feitos, 64); atlas('boitata', [aplica(x, pal) for x in feitos], anims, list(CEL), list(PIV), 8); from monta_cenario import laco
     def faixa(n, s, saida):
         c = abre(n, s)[200:450, 0:NX]; c = cv2.resize(c, None, fx=ESC, fy=ESC, interpolation=cv2.INTER_AREA); c = laco(c, 26); c = realca(c.astype(np.float32)); c[..., 3] = np.where(c[..., 3] > 120, 255, 0); c = c.clip(0, 255).astype(np.uint8); Image.fromarray(c).save(UIRA / f'assets/environments/{saida}.png'); return c
-    c = faixa('fechada', 1, 'boitata_corpo'); Image.fromarray(c[..., [2, 1, 0, 3]]).save(UIRA / 'assets/environments/boitata_corpo2.png'); faixa('calma', 1, 'boitata_corpox')
-    A = UIRA / 'assets/spritesheets'; q_ = np.array(Image.open(A / 'boitata.png').convert('RGBA')); Image.fromarray(q_[..., [2, 1, 0, 3]]).save(A / 'boitata2.png'); (A / 'boitata2.json').write_text((A / 'boitata.json').read_text('utf8'), 'utf8'); print('boitata pronto', c.shape)
+    c = faixa('fechada', 1, 'boitata_corpo')
+    print('boitata pronto', c.shape)
 def reflexo():
     """O Reflexo Quebrado e o proprio Uira de vidro: usa os mesmos golpes, com a cor da folha do autor (branco azulado e rachado)."""
     d = json.loads((UIRA / 'assets/spritesheets/uira.json').read_text('utf8')); a = np.array(Image.open(UIRA / 'assets/spritesheets/uira.png').convert('RGBA')).astype(np.float32); an = d['anims']; q = lambda n, i, j=None: an[n]['quadros'][i:j]

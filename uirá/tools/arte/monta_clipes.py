@@ -8,9 +8,9 @@ R = dict(
  curupira=dict(
     parado=(L, 'parado:0-15@4'), corre=(L, 'velha:corre@2.5'), prepara=(F, 'agacha:0@3,3-15/4@4,16@30'), investe=(L, 'velha:investe'), freia=(F, 'dispara:16@6 freia:15-16@4,16@20'),
     corte_prep=(F, 'arma:1-3@3,8-16/2@3,16@30'), corte1=(F, 'desce:2-8/2@2,9-16/3@4,16@20'), corte2=(F, 'sobe:3-6@2,8-16/4@4 volta2:7-13@3,16@20'),
-    pula=(F, 'pula:3@2,6-10/2@3,13-16@3,16@30'), cai=(F, 'mergulha:3-9/2@2.5,12@3,16@30'), cai_fim=(F, 'pousa:4-5@3,6@12 levanta:3-4@4,15-16@5,16@20'),
+    pula=(F, 'pula:3@2,6-10/2@3,13-16@3,16@30'), cai=(F, 'mergulha:3-9/2@2.5,12@3,16@30'), cai_fim=(F, 'pousa:4-5@3,6@12 levanta:3@6,15-16@5,16@20'),
     raiz_prep=(F, 'bate:5-10@3,16@20'), raiz=(L, 'solo:0-15@3'), soca=(F, 'soca:1-6@1.5,9@3,16@20'), clone=(L, 'ri:0-15@3'), ri=(L, 'ri:0-15@3'), assobia_prep=(F, 'leva:1@3,8-16/2@3,16@10'), assobia=(L, 'assobia:0-15@4'),
-    fogo0=(F, 'chama:0@4 velha:fogo0'), fogo1=(F, 'lanca:13-16@4'), dor=(F, 'apanha:0-16/2@4,16@30'), cansado=(L, 'tonto:0-15@5'), purifica=(L, 'paz:0-15@7'), livre=(L, 'livre:0-15@7')),
+    fogo0=(F, 'chama:0@4 velha:fogo0'), fogo1=(F, 'lanca:13-16@4'), dor=(F, 'apanha:0@7,8-16/2@4,16@30'), cansado=(L, 'tonto:0-15@5'), purifica=(L, 'paz:0-15@7'), livre=(L, 'livre:0-15@7')),
  iara=dict(
     parado=(L, 'parado:0-15@5'), anda=(L, 'parado:0-15@4'), nada=(L, 'nada:0-15@3'), conjura_prep=(F, 'ergue:0@3,2-10/2@3,16@30'), conjura=(F, 'lanca:0@2,8-15@2,16@14 volta:1-2@3,8-16/2@3'), mergulho=(F, 'vira:1-16/2@2.5,16@10'),
     sobe=(F, 'desvira:1-3@2,7-15/2@2.5,16@10'), cauda_prep=(F, 'recua:1-16/2@3,16@30'), cauda=(F, 'velha:cauda'), canta0=(F, 'leva:1-4@3,8-16/2@3,16@20'), canta=(L, 'canta:0-15@5'), dor=(F, 'apanha:0@3,5-15/2@4,16@30'), cansado=(L, 'tonto:0-15@5'),
@@ -26,7 +26,7 @@ R = dict(
     parado=(L, 'parado:0-15@5'), anda=(L, 'velha:anda'), corre=(L, 'velha:corre'),
     esmaga_prep=(F, 'ergue:0-6@3,14-16@3,16@40'), esmaga=(F, 'esmaga:3-13/2@1.4,14-16@2,16@26 levanta:1-16/2@4'),
     pisa=(F, 'pousa:8-13@2,14-16@3,16@30'), pula=(F, 'pula:1-3@3,9-15/2@3,16@40'), garra_prep=(F, 'puxa:0-3@4,8-14/2@4,16@40'), garra1=(F, 'garra:2-4/2@1.5,6-8@1.5,16@4 recolhe:2-16/3@3,16@30'), garra2=(F, 'sobe:1-16/3@1.5,16@8 volta:1-4@3,9-15/2@4'),
-    agarra_prep=(F, 'puxa:0-3@4,8-14/2@4,16@40'), agarra=(F, 'agarra:1-5/2@2,14-15@2,16@14 solta:1-2@3,9-15/2@4'), aperta=(L, 'aperta1:0-15/2@3'), ruge_prep=(F, 'inspira:0-16/2@3,16@20'), ruge=(L, 'ruge:0-15@3'),
+    agarra_prep=(F, 'puxa:0-3@4,8-14/2@4,16@40'), agarra=(F, 'agarra:1@3,3@15,1@4 solta:9-15/2@4'), aperta=(L, 'aperta1:0-15/2@3'), ruge_prep=(F, 'inspira:0-16/2@3,16@20'), ruge=(L, 'ruge:0-15@3'),
     dor=(F, 'apanha:1-2@3,7-13/2@4,16@40'), cansado=(L, 'tonto:0-15@5'), purifica=(L, 'purifica:0-15@7'), livre=(L, 'livre:0-15@7')),
 )
 FORA = dict(curupira=dict(esc=.2, fundo='magenta'), mapinguari=dict(esc=.36, vao=14, velk=.36 / .47), iara=dict(esc=.27, chao=False, vao=5), boto=dict(esc=.215, vao=0, fino=8), botof=dict(esc=.29, vao=0, fino=12))

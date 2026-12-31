@@ -1,7 +1,7 @@
 class_name Boitata
 extends Chefe
 ## Chefao 03. Cobra-grande de fogo. Rasteja em S com o pescoco erguido, como naja; vira de frente para a tela; recolhe o pescoco antes do bote.
-## As escamas aparam quase tudo; o nucleo aparece quando ela deita a cabeca, cansada. Fase 2: fogo azul. O corpo esta em serpente.gd.
+## As escamas aparam quase tudo; o nucleo aparece quando ela deita a cabeca, cansada. Uma cor so a luta inteira; na fase 2 o fogo arde mais forte. O corpo esta em serpente.gd.
 
 const NUCA := 34.0        # da nuca ao meio da cabeca
 var corpo: Serpente
@@ -17,6 +17,7 @@ var bico := 0.0           # inclinacao do focinho: positivo para baixo
 var bico_quer := 0.0
 var olha := -1.0
 var fogo := Color(1.0, 0.5, 0.15)
+var vivo := 0.0         # quanto a lava brilha a mais
 var carga := -1.0
 var de := Vector3.ZERO
 var ate := Vector3.ZERO
@@ -53,7 +54,7 @@ func _corpo() -> void:
 	corpo = Serpente.new()
 	corpo.chao = chao_y
 	corpo.lim = Vector2(esq + 24.0, dir - 24.0)
-	corpo.tex = load("res://assets/environments/boitata_corpo%s.png" % ("x" if Jogo.feito("boitata") else ""))
+	corpo.tex = load("res://assets/environments/boitata_corpo.png")
 	get_parent().add_child(corpo)
 	centelhas = Vfx.brasas(fogo, 34, Vector2(6, 6))
 	centelhas.z_index = 5
@@ -136,7 +137,7 @@ func _physics_process(d: float) -> void:
 	mt.set_shader_parameter("branco", branco)
 	mt.set_shader_parameter("carga", carga)
 	mt.set_shader_parameter("tom", spr.modulate)
-	mt.set_shader_parameter("brilho", 0.45 if estado in ["serpenteia", "explosao"] else 0.0)
+	mt.set_shader_parameter("brilho", maxf(vivo, 0.45 if estado in ["serpenteia", "explosao"] else 0.0))
 	mt.set_shader_parameter("fogo", fogo)
 	carga = -1.0
 	_lingua()
@@ -219,14 +220,10 @@ func _opcoes() -> Array:
 	return [["bote", "bote", "cansa"], ["rajada", "serpenteia", "cansa"], ["serpenteia", "bote", "cansa"], ["explosao", "enterra", "cansa"], ["brasas", "enterra", "cansa"], ["enterra", "explosao", "cansa"], ["brasas", "rajada", "cansa"]]
 
 func comeca() -> void:
-	if fase == 2 and fogo.r > 0.9:      # fogo espiritual
-		fogo = Color(0.35, 0.75, 1.0)
-		veste("boitata2")
-		corpo.tex = load("res://assets/environments/boitata_corpo2.png")
-		brasas.color = fogo
-		centelhas.color = fogo
-		lingua.default_color = fogo
-		spr.material.set_shader_parameter("chao", chao_y)
+	if fase == 2 and vivo == 0.0:      # a cor e a mesma; o fogo antigo so arde mais forte
+		vivo = 0.35
+		brasas.amount = 34
+		centelhas.amount = 60
 	super.comeca()
 
 ## Deita a cabeca no chao, arfando: e a hora de atacar.
@@ -508,10 +505,9 @@ func _e_enterra(d: float) -> void:
 			_fim()
 
 func _calma() -> void:
-	fogo = Color(1.0, 0.9, 0.6)
-	corpo.tex = load("res://assets/environments/boitata_corpox.png")
-	brasas.color = fogo
-	centelhas.color = fogo
+	vivo = 0.0
+	brasas.amount = 18
+	centelhas.amount = 20
 	corpo.brota = 0.0
 
 func _passeia(d: float) -> void:

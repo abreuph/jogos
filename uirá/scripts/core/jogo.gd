@@ -175,16 +175,19 @@ func apaga(n: int) -> void:
 # --- configuracoes ---
 func _le_cfg() -> void:
 	var c := ConfigFile.new()
-	if c.load(CFG) == OK:
+	if c.load(_arq_cfg()) == OK:
 		for k in cfg:
 			cfg[k] = c.get_value("geral", k, cfg[k])
 	aplica_cfg()
+
+func _arq_cfg() -> String:      # os testes nunca mexem nas teclas do jogador
+	return "user://config_teste.cfg" if teste else CFG
 
 func salva_cfg() -> void:
 	var c := ConfigFile.new()
 	for k in cfg:
 		c.set_value("geral", k, cfg[k])
-	c.save(CFG)
+	c.save(_arq_cfg())
 	aplica_cfg()
 
 func aplica_cfg() -> void:
@@ -201,7 +204,11 @@ func _unhandled_key_input(e: InputEvent) -> void:
 var _eixo_preso := {}
 
 ## Aperto unico: o analogico e os gatilhos mandam varios eventos por empurrao, e so o primeiro conta.
-func apertou(e: InputEvent, a: String) -> bool:
+## Os menus passam duas acoes (a fixa e a do jogador): as duas travam juntas, senao o tremor do analogico conta de novo pela segunda.
+func apertou(e: InputEvent, a: String, b := "") -> bool:
+	if b != "":
+		var foi := apertou(e, a)
+		return apertou(e, b) or foi
 	if not e.is_action_pressed(a):
 		return false
 	if not e is InputEventJoypadMotion:

@@ -65,7 +65,7 @@ func _draw() -> void:
 			_escreve(Vector2(COL[c], y + 15), s, tam, Estilo.CLARO if aqui else Color(Estilo.CLARO, 0.8), LARG, HORIZONTAL_ALIGNMENT_CENTER)
 	for k in 2:
 		_escreve(Vector2(0, _linha(_n()) + k * 22.0 + 15), ["Restaurar padrão", "Voltar"][k], 20, Estilo.OURO if i == _n() + k else Estilo.CLARO, 960, HORIZONTAL_ALIGNMENT_CENTER)
-	var pe := "ESC cancela" if captando else (_nota if _nota_t > 0.0 else "Correr também funciona com dois toques na direção")
+	var pe := ("ESC cancela" if col == 1 else "ESC ou B cancela") if captando else (_nota if _nota_t > 0.0 else "Correr também funciona com dois toques na direção")
 	_escreve(Vector2(0, 528), pe, 15, Estilo.VERDE if captando or _nota_t > 0.0 else Estilo.FRACO, 960, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _avisa(s: String) -> void:
@@ -90,16 +90,16 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventMouseButton:
 		if e.pressed and e.button_index == MOUSE_BUTTON_LEFT and _sob(e.position):
 			_confirma()
-	elif Jogo.apertou(e, "menu_baixo") or Jogo.apertou(e, "baixo"):
-		i = (i + 1) % total
-	elif Jogo.apertou(e, "menu_cima") or Jogo.apertou(e, "cima"):
-		i = (i - 1 + total) % total
-	elif Jogo.apertou(e, "menu_esquerda") or Jogo.apertou(e, "menu_direita") or Jogo.apertou(e, "esquerda") or Jogo.apertou(e, "direita"):
-		col = 1 - col
-	elif e.is_action_pressed("voltar") and not e.is_echo():
+	elif e.is_action_pressed("voltar") and not e.is_echo():      # antes das direcoes: elas podem estar no botao A ou B
 		_fecha()
-	elif e.is_action_pressed("confirmar") and not e.is_echo():
+	elif Teclas.confirma(e):
 		_confirma()
+	elif Jogo.apertou(e, "menu_baixo", "baixo"):
+		i = (i + 1) % total
+	elif Jogo.apertou(e, "menu_cima", "cima"):
+		i = (i - 1 + total) % total
+	elif Jogo.apertou(e, "menu_esquerda", "esquerda") or Jogo.apertou(e, "menu_direita", "direita"):
+		col = 1 - col
 	if a != Vector2(i, col):
 		Som.toca("menu", -12.0)
 	get_viewport().set_input_as_handled()
@@ -134,7 +134,7 @@ func _confirma() -> void:
 func _capta(e: InputEvent) -> void:
 	if _trava > 0.0:
 		return
-	if e is InputEventKey and e.pressed and e.physical_keycode == KEY_ESCAPE:
+	if e is InputEventKey and e.pressed and e.physical_keycode == KEY_ESCAPE or col == 0 and e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_B:
 		captando = false
 		_trava = 0.2
 		return
@@ -149,6 +149,11 @@ func _capta(e: InputEvent) -> void:
 		return
 	captando = false
 	_trava = 0.25
+	var orfa := Teclas.orfa(Teclas.ACOES[i][0], c)
+	if orfa != "":
+		Som.toca("nega", -8.0)
+		_avisa("%s ficaria sem nada: troque %s primeiro" % [orfa, orfa])
+		return
 	var cedeu := Teclas.troca(Teclas.ACOES[i][0], c)
 	Jogo.salva_cfg()
 	Som.toca("poder", -12.0)

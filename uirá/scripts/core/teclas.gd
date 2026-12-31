@@ -76,6 +76,26 @@ static func aplica() -> void:
 				InputMap.action_add_event(a, evento(c))
 	InputMap.action_add_event("pausar", evento("k4194305"))      # ESC sempre pausa
 
+## Confirmar nos menus. ENTER e A valem sempre; J, E e ESPACO so quando o jogador nao os usa para andar.
+static func confirma(e: InputEvent) -> bool:
+	if not e.is_action_pressed("confirmar") or e.is_echo():
+		return false
+	if e is InputEventKey and not e.physical_keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		for a in ["esquerda", "direita", "cima", "baixo"]:
+			if e.is_action(a):
+				return false
+	return true
+
+## Nome da acao que ficaria sem nenhuma tecla se "a" pegasse c, ou "". Correr (dois toques) e andar devagar podem ficar vazias.
+static func orfa(a: String, c: String) -> String:
+	var pad := do_controle(c)
+	if not nomes(a, pad).is_empty():      # tem uma antiga para dar em troca
+		return ""
+	for par in ACOES:
+		if par[0] != a and not par[0] in ["correr", "andar"] and de(par[0]).filter(func(x): return do_controle(x) == pad) == [c]:
+			return par[1]
+	return ""
+
 ## Troca a primeira entrada (de teclado/mouse ou do controle) da acao. Quem usava essa tecla fica com a antiga: nada fica sem tecla por acidente.
 ## Devolve a acao que cedeu a tecla, ou "".
 static func troca(a: String, c: String) -> String:

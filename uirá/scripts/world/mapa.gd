@@ -419,7 +419,7 @@ func _physics_process(d: float) -> void:
 	if na_arena and rio() and not conversa:      # mostra o rio inteiro, ate o leito
 		alvo.y = m.arena[2] * B - 56.0 + minf(0.0, uira.position.y - (m.arena[2] - 4) * B) * 0.7
 	if na_arena:
-		if is_instance_valid(chefe) and chefe.estado != "sumido" and not conversa:      # enquadra os dois: o golpe nunca comeca fora da tela
+		if is_instance_valid(chefe) and chefe.estado != "sumido":      # enquadra os dois, na luta e na conversa: o golpe nunca comeca fora da tela
 			alvo.x = uira.position.x + clampf((chefe.global_position.x - uira.position.x) * 0.5, -330.0, 330.0)
 		alvo.x = clampf(alvo.x, m.arena[0] * B + 480 - 30, m.arena[1] * B - 480 + 30)
 	cam.position.x = lerpf(cam.position.x, alvo.x, 1.0 - exp(-5.0 * d))
@@ -545,6 +545,9 @@ func _morreu() -> void:
 		if na_arena:
 			onde.x = clampf(onde.x, (m.arena[0] + 1) * B, (m.arena[1] - 1) * B)
 		var piso := chao_abaixo(onde.x, onde.y - 6.0)      # quem morre erguido no agarrao deixa a essencia no chao, nao no ar
+		if uira.seguro != Vector2.ZERO and (not is_finite(piso) or agua_em(Vector2(onde.x, piso - 8.0))):      # no alto, sobre agua funda: fica na margem
+			onde = uira.seguro
+			piso = chao_abaixo(onde.x, onde.y - 6.0)
 		if is_finite(piso):
 			onde.y = piso - 1.0
 		Jogo.dados.perdida = {"n": Jogo.dados.essencia, "mapa": id, "x": onde.x, "y": onde.y}
@@ -636,10 +639,14 @@ func _purifica() -> void:
 	hud.esconde_chefe()
 	hud.faixas(true)
 	var meio: float = (m.arena[0] + m.arena[1]) * 0.5 * B      # abre espaco entre os dois para a cena
-	if rio():
-		if agua_em(uira.position):
-			uira.volta_ao_seguro()
-	elif absf(chefe.position.x - uira.position.x) < 120.0:
+	for k in 150:      # quem venceu no ar primeiro cai: na tabua fica, na agua volta para a margem
+		if uira.no_chao or uira.estado == "nada":
+			break
+		await get_tree().physics_frame
+	if uira.estado == "nada":
+		uira.volta_ao_seguro()
+		uira.muda("livre")
+	if not rio() and absf(chefe.position.x - uira.position.x) < 120.0:
 		chefe.create_tween().tween_property(chefe, "position:x", uira.position.x + (130.0 if uira.position.x < meio else -130.0), 0.45)
 	for i in 5:
 		treme(6.0)
